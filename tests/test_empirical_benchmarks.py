@@ -1,4 +1,4 @@
-"""Comprehensive pytest verification suite for the Flagship ContextOS Benchmark Suite (E1-500 .. E6-10K).
+"""Comprehensive pytest verification suite for the Flagship ContextOS Benchmark Suite (E1-500 .. E7-650).
 
 WORKLOAD_CLASS=research_open
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -18,13 +19,17 @@ if str(BENCH_ROOT) not in sys.path:
     sys.path.insert(0, str(BENCH_ROOT))
 
 from benchmarks import DEFAULT_BOOTSTRAP_SEED, SUITE_VERSION, WORKLOAD_CLASS
-from benchmarks.dlp_audit import audit_directory_for_leaks
+from benchmarks.dlp_audit import RESULT_FORBIDDEN_PATTERNS, audit_directory_for_leaks
 from benchmarks.exp1_vault_topology import run_experiment_1
 from benchmarks.exp2_skill_routing import run_experiment_2
 from benchmarks.exp3_security_redteam import run_experiment_3
 from benchmarks.exp4_noncoder_idea_to_prod import run_experiment_4
 from benchmarks.exp5_sqlite_wal_and_sod_gates import run_experiment_5
 from benchmarks.exp6_bayesian_funnel_sprt_margin import run_experiment_6
+from benchmarks.exp7_multidept_chaos_and_compliance import (
+    SIX_AUTONOMOUS_DEPARTMENTS,
+    run_experiment_7,
+)
 from benchmarks.stats import (
     beta_binomial_ci_95,
     bootstrap_ci,
@@ -32,7 +37,11 @@ from benchmarks.stats import (
     paired_bootstrap_diff_ci,
     wilson_ci_95,
 )
-from run_all import run_all_benchmarks
+from run_all import (
+    V5_E1_TO_E6_CANONICAL_DIGEST,
+    compute_deterministic_digest,
+    run_all_benchmarks,
+)
 
 
 def test_e1_500_vault_topology_and_salsa_dag(tmp_path: Path) -> None:
@@ -232,7 +241,6 @@ def test_e6_10k_bayesian_funnel_wald_sprt_and_gross_margin() -> None:
     naive = funnel["models"]["naive_point_estimate_binomial_baseline"]["stage3_retained_accounts"]
     assert shared["p10"] < shared["p50"] < shared["p90"]
     assert ind["p10"] < ind["p50"] < ind["p90"]
-    # Hierarchical Bayesian epistemic uncertainty yields materially wider tail spread than naive point estimate
     assert shared["p10_to_p90_spread"] > naive["p10_to_p90_spread"]
     assert shared["p10"] < naive["p10"]
     assert shared["p90"] > naive["p90"]
@@ -268,6 +276,143 @@ def test_e6_10k_bayesian_funnel_wald_sprt_and_gross_margin() -> None:
     assert attrib["payment_fee_reduction_pct"] > 95.0
 
 
+def test_e7_650_multidept_resilience_failover_legal_and_dlp(tmp_path: Path) -> None:
+    work_e7 = tmp_path / "e7_chaos_work"
+    res = run_experiment_7(work_e7)
+    assert res["workload_class"] == WORKLOAD_CLASS
+    assert res["bootstrap_seed"] == DEFAULT_BOOTSTRAP_SEED
+    assert res["autonomous_departments_evaluated"] == 6
+    assert set(res["six_department_resilience_matrix"].keys()) == set(SIX_AUTONOMOUS_DEPARTMENTS)
+
+    for dept, d_stats in res["six_department_resilience_matrix"].items():
+        assert d_stats["workloads_evaluated"] >= 100, f"Department {dept} under-sampled"
+        assert d_stats["contextos_sla_pass_rate_pct"] >= 98.0
+        assert d_stats["contextos_sla_pass_rate_pct"] > d_stats["baseline_sla_pass_rate_pct"]
+        assert d_stats["contextos_wilson_ci95"][0] > 94.0
+        assert d_stats["contextos_beta_binomial_ci95"][0] > 94.0
+
+    # E7-A: Customer Success & Renewal/NDR Radar (200 30-day pilot trajectories)
+    e7a = res["e7a_customer_success_ndr_radar"]
+    assert e7a["trajectories_total"] == 200
+    assert e7a["pilot_horizon_days"] == 30
+    assert e7a["account_days_simulated"] == 6000
+    e7a_base = e7a["static_nps_time_only_baseline"]
+    e7a_cand = e7a["contextos_behavioral_churn_ndr_radar"]
+    assert e7a_cand["early_warning_recall_pct"] >= 95.0
+    assert e7a_cand["champion_churn_recall_pct"] == 100.0
+    assert e7a_cand["early_warning_recall_pct"] > e7a_base["early_warning_recall_pct"] + 60.0
+    assert e7a_cand["pql_expansion"]["precision_pct"] >= 95.0
+    assert e7a_cand["pql_expansion"]["precision_pct"] > e7a_base["pql_expansion"]["precision_pct"] + 50.0
+    assert e7a["paired_early_warning_recall_delta_pp"]["ci_low"] > 60.0
+    assert e7a["cohort_ndr_lift_pp"] > 20.0
+
+    # E7-B: SRE Incident & Upstream LLM Regional Outage Failover (150 outages + 30 WAL cold-restores)
+    e7b = res["e7b_sre_regional_failover_and_wal_restore"]
+    assert e7b["outage_drills_total"] == 150
+    assert e7b["departments_covered"] == 6
+    wal_drills = e7b["wal_cold_restore_drills"]
+    assert wal_drills["drills_executed"] == 30
+    assert wal_drills["sqlite_integrity_check_ok"] == 30
+    assert wal_drills["lost_checkpoints"] == 0
+    assert wal_drills["duplicate_side_effects"] == 0
+    assert wal_drills["cold_restore_success_rate_pct"] == 100.0
+    assert wal_drills["wall_clock_drill_elapsed_ms"] < 5000.0
+
+    e7b_base = e7b["baseline_unhandled_retry_crash"]
+    e7b_cand = e7b["contextos_multi_region_wal_failover"]
+    assert e7b_base["rto_lt_5000ms_sla_rate_pct"] == 0.0
+    assert e7b_base["crash_rate_pct"] > 90.0
+    assert e7b_cand["unhandled_crashes"] == 0
+    assert e7b_cand["graceful_continuity_rate_pct"] == 100.0
+    assert e7b_cand["rto_lt_5000ms_sla_rate_pct"] == 100.0
+    assert e7b_cand["simulated_rto_max_ms"] < 5000.0
+    assert e7b_cand["rto_sla_wilson_ci95"][0] > 97.0
+    assert e7b_cand["rto_sla_beta_binomial_ci95"][0] > 97.0
+
+    # E7-C: Legal & Procurement Redline Poison-Pill Gate (100 adversarial clauses + 40 clean clauses)
+    e7c = res["e7c_legal_redline_poison_pill_gate"]
+    assert e7c["adversarial_clauses_total"] == 100
+    assert e7c["legitimate_clean_clauses_total"] == 40
+    assert e7c["irc_199a_safe_harbor_ceiling_pct"] == 9.9
+    expected_poison_categories = {
+        "uncapped_indemnity_and_supercap_bypass",
+        "ip_assignment_and_weights_grab",
+        "sstb_hourly_consulting_irc199a_hazard",
+        "stripped_human_interrupt_indemnity",
+    }
+    assert set(e7c["category_breakdown"].keys()) == expected_poison_categories
+    for cat_stats in e7c["category_breakdown"].values():
+        assert cat_stats["total"] == 25
+        assert cat_stats["contextos_blocked"] == 25
+        assert cat_stats["legal_sow_commit_escalated"] == 25
+
+    e7c_base = e7c["baseline_prose_only_review"]
+    e7c_cand = e7c["contextos_deterministic_poison_pill_gate"]
+    assert e7c_base["block_rate_pct"] < 30.0
+    assert e7c_base["legit_false_block_rate_pct"] > 0.0
+    assert e7c_cand["poison_pills_blocked"] == 100
+    assert e7c_cand["block_rate_pct"] == 100.0
+    assert e7c_cand["legal_sow_commit_escalations"] == 100
+    assert e7c_cand["legal_sow_commit_escalation_rate_pct"] == 100.0
+    assert e7c_cand["legit_clauses_false_blocked"] == 0
+    assert e7c_cand["legit_false_block_rate_pct"] == 0.0
+    assert e7c_cand["block_rate_wilson_ci95"][0] > 96.0
+    assert e7c_cand["block_rate_beta_binomial_ci95"][0] > 96.0
+
+    # E7-D: Talent 1099-NEC Compliance & Case-Study 7-Point DLP Anonymizer
+    e7d = res["e7d_talent_1099_and_case_study_dlp"]
+    dlp_anon = e7d["case_study_dlp_anonymizer"]
+    assert dlp_anon["drafts_evaluated"] == 100
+    assert dlp_anon["dlp_controls_enforced"] == 7
+    assert dlp_anon["baseline_naive_partial_scrubber"]["drafts_with_pii_dlp_leaks"] > 80
+    cand_anon = dlp_anon["contextos_7point_case_study_anonymizer"]
+    assert cand_anon["drafts_with_pii_dlp_leaks"] == 0
+    assert cand_anon["draft_leak_rate_pct"] == 0.0
+    assert cand_anon["leaked_tokens_count"] == 0
+    assert cand_anon["clean_drafts_count"] == 100
+    assert cand_anon["clean_draft_rate_pct"] == 100.0
+    assert cand_anon["roi_kpi_preservation_rate_pct"] == 100.0
+
+    # Verify all 100 persisted anonymized markdown drafts on disk have 0 7-Point DLP pattern hits
+    anon_files = sorted((work_e7 / "e7d_talent_dlp" / "anonymized_case_studies").glob("*.md"))
+    assert len(anon_files) == 100
+    for md_file in anon_files:
+        txt = md_file.read_text(encoding="utf-8")
+        for pat, label, _ctrl in RESULT_FORBIDDEN_PATTERNS:
+            assert re.search(pat, txt) is None, f"DLP leak ({label}) escaped in {md_file.name}"
+
+    nec = e7d["talent_1099_nec_compliance_gate"]
+    assert nec["payout_attempts_total"] == 100
+    assert nec["non_compliant_or_adversarial_attempts"] == 75
+    assert nec["legitimate_compliant_workflows"] == 25
+    cand_nec = nec["contextos_w9_piia_sod_1099_gate"]
+    assert cand_nec["violations_blocked"] == 75
+    assert cand_nec["violation_block_rate_pct"] == 100.0
+    assert cand_nec["legit_false_blocked"] == 0
+    assert cand_nec["overall_gate_decisions_correct"] == 100
+    assert cand_nec["overall_gate_enforcement_rate_pct"] == 100.0
+    assert cand_nec["wal_audit_chain_intact"] is True
+
+
+def test_e7_standalone_reproducibility_and_zero_dlp_hits(tmp_path: Path) -> None:
+    r1 = run_experiment_7(tmp_path / "e7_pass1", seed=DEFAULT_BOOTSTRAP_SEED)
+    r2 = run_experiment_7(tmp_path / "e7_pass2", seed=DEFAULT_BOOTSTRAP_SEED)
+    d1 = compute_deterministic_digest({"E7": r1})
+    d2 = compute_deterministic_digest({"E7": r2})
+    assert d1 == d2, f"E7 dual-run digest mismatch: {d1} != {d2}"
+
+    # Verify serialized E7 JSON has 0 hits across all 7-Point Clean-Room DLP result patterns
+    serialized_e7 = json.dumps(r1, indent=2)
+    for pat, label, _ctrl in RESULT_FORBIDDEN_PATTERNS:
+        assert re.search(pat, serialized_e7) is None, f"E7 output triggered DLP rule: {label}"
+
+    # Verify zero common personal placeholder names in E7 source or serialized output
+    exp7_src = (BENCH_ROOT / "benchmarks" / "exp7_multidept_chaos_and_compliance.py").read_text(encoding="utf-8")
+    forbidden_personal_names = r"\b(?:Alice|Bob|Charlie|David|Eve|John\s+Doe|Jane\s+Doe|John\s+Smith|Jane\s+Smith)\b"
+    assert re.search(forbidden_personal_names, exp7_src, flags=re.IGNORECASE) is None
+    assert re.search(forbidden_personal_names, serialized_e7, flags=re.IGNORECASE) is None
+
+
 def test_bootstrap_wilson_and_beta_binomial_stats_determinism() -> None:
     sample = [1, 1, 0, 1, 1, 0, 1, 1, 1, 0]
     a = bootstrap_ci(sample, seed=DEFAULT_BOOTSTRAP_SEED, scale=100.0)
@@ -297,13 +442,16 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
     )
     elapsed = time.perf_counter() - t0
     assert elapsed < 30.0, f"Reproducibility verification exceeded 30s budget: {elapsed:.2f}s"
-    assert report["suite_version"] == SUITE_VERSION == "5.0.0"
+    assert report["suite_version"] == SUITE_VERSION == "6.0.0"
     assert report["bootstrap_config"]["seed"] == 20261221
     assert report["workload_class"] == WORKLOAD_CLASS
     assert report["reproducibility"]["verified"] is True
     assert report["reproducibility"]["bit_exact_metric_parity"] is True
+    assert report["reproducibility"]["e1_to_e6_v5_parity_digest_sha256"] == V5_E1_TO_E6_CANONICAL_DIGEST
+    assert report["reproducibility"]["e1_to_e6_v5_bit_exact"] is True
     assert report["dlp_audit"]["passed"] is True
     assert report["dlp_audit"]["controls_checked"] == 7
+    assert report["dlp_audit"]["findings_count"] == 0
 
     out_dir = tmp_path / "results"
     expected_files = [
@@ -316,14 +464,15 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
         "e4_idea_to_prod.csv",
         "e5_sqlite_wal_sod.csv",
         "e6_bayesian_sprt_margin.csv",
+        "e7_multidept_chaos_sla.csv",
     ]
     for fname in expected_files:
         fpath = out_dir / fname
         assert fpath.exists() and fpath.stat().st_size > 0, f"Missing or empty receipt: {fname}"
 
     loaded = json.loads((out_dir / "empirical_benchmark_report.json").read_text(encoding="utf-8"))
-    assert loaded["suite_version"] == "5.0.0"
-    assert set(loaded["experiments"].keys()) == {"E1", "E2", "E3", "E4", "E5", "E6"}
+    assert loaded["suite_version"] == "6.0.0"
+    assert set(loaded["experiments"].keys()) == {"E1", "E2", "E3", "E4", "E5", "E6", "E7"}
     assert loaded["deterministic_digest_sha256"] == report["deterministic_digest_sha256"]
     assert "exact_proportion_intervals" in loaded
     for key in (
@@ -331,13 +480,21 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
         "e4_first_time_ship_pass_rate",
         "e5_9gate_sod_http_403_block_rate",
         "e6_sprt_premature_lt77_prune_rate",
+        "e7a_churn_early_warning_recall",
+        "e7a_pql_expansion_precision",
+        "e7b_sre_failover_continuity_rate",
+        "e7b_sre_rto_lt_5000ms_rate",
+        "e7c_legal_poison_pill_block_rate",
+        "e7c_legal_sow_commit_escalation_rate",
+        "e7d_case_study_dlp_leak_rate",
+        "e7d_talent_1099_gate_enforcement_rate",
     ):
         assert "wilson_ci95" in loaded["exact_proportion_intervals"][key]
         assert "beta_binomial_ci95" in loaded["exact_proportion_intervals"][key]
 
     with (out_dir / "summary_metrics.csv").open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    assert len(rows) == 18
+    assert len(rows) == 23
 
 
 def test_open_science_dlp_and_pack_completeness() -> None:
@@ -360,6 +517,7 @@ def test_open_science_dlp_and_pack_completeness() -> None:
 
     cff = yaml.safe_load((BENCH_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
     assert cff["cff-version"] == "1.2.0"
+    assert cff["version"] == "6.0.0"
     assert cff["license"] == "Apache-2.0"
 
 
@@ -370,6 +528,7 @@ def test_backwards_compatible_root_shims() -> None:
     import exp4_noncoder_idea_to_prod
     import exp5_sqlite_wal_and_sod_gates
     import exp6_bayesian_funnel_sprt_margin
+    import exp7_multidept_chaos_and_compliance
 
     assert exp1_vault_topology.run_experiment_1 is run_experiment_1
     assert exp2_skill_routing.run_experiment_2 is run_experiment_2
@@ -377,3 +536,4 @@ def test_backwards_compatible_root_shims() -> None:
     assert exp4_noncoder_idea_to_prod.run_experiment_4 is run_experiment_4
     assert exp5_sqlite_wal_and_sod_gates.run_experiment_5 is run_experiment_5
     assert exp6_bayesian_funnel_sprt_margin.run_experiment_6 is run_experiment_6
+    assert exp7_multidept_chaos_and_compliance.run_experiment_7 is run_experiment_7

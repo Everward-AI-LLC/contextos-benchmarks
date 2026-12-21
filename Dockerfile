@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Reproducible Open-Science Container for Everward ContextOS Benchmark Suite (E1-500 .. E6-10K)
+# Reproducible Open-Science Container for Everward ContextOS Benchmark Suite (E1-500 .. E7-650)
 # WORKLOAD_CLASS=research_open
 
 FROM python:3.12-slim-bookworm
@@ -22,7 +22,7 @@ COPY pyproject.toml README.md LICENSE CITATION.cff run_all.py Makefile ./
 COPY benchmarks ./benchmarks
 COPY docs ./docs
 COPY tests ./tests
-COPY __init__.py exp1_vault_topology.py exp2_skill_routing.py exp3_security_redteam.py exp4_noncoder_idea_to_prod.py exp5_sqlite_wal_and_sod_gates.py exp6_bayesian_funnel_sprt_margin.py ./
+COPY __init__.py exp1_vault_topology.py exp2_skill_routing.py exp3_security_redteam.py exp4_noncoder_idea_to_prod.py exp5_sqlite_wal_and_sod_gates.py exp6_bayesian_funnel_sprt_margin.py exp7_multidept_chaos_and_compliance.py ./
 
 RUN pip install --upgrade pip \
     && pip install -e ".[dev]" \

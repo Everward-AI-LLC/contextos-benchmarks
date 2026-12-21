@@ -1,20 +1,21 @@
-# Everward ContextOS — Flagship Open-Science Benchmark Suite (`E1-500` .. `E6-10K`)
+# Everward ContextOS — Flagship Open-Science Benchmark Suite (`E1-500` .. `E7-650`)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Workload Class](https://img.shields.io/badge/WORKLOAD__CLASS-research__open-brightgreen.svg)](docs/LOOP_METHOD_SPEC.md)
 [![Reproducibility](https://img.shields.io/badge/Reproducibility-Bit--Exact_Dual--Run_SHA256-informational.svg)](run_all.py)
-[![Version](https://img.shields.io/badge/Suite-v5.0.0_(E1--E6)-blue.svg)](results/empirical_benchmark_report.json)
+[![Version](https://img.shields.io/badge/Suite-v6.0.0_(E1--E7)-blue.svg)](results/empirical_benchmark_report.json)
 
-Deterministic, offline, Apache-2.0 open-science verification benchmarks validating the **ContextOS** architecture across six flagship experimental dimensions (`WORKLOAD_CLASS=research_open`; 7-Point Clean-Room DLP enforced: 100% synthetic corpora, zero proprietary client data, zero personal identifiers, zero hardcoded user paths, fixed PCG64 `seed = 20261221`). Designed for technical peer review across **Google TPU Research Cloud (TRC)**, **Lambda Research Grants**, and **OpenAI Researcher Access**.
+Deterministic, offline, Apache-2.0 open-science verification benchmarks validating the **ContextOS** architecture across seven flagship experimental dimensions (`WORKLOAD_CLASS=research_open`; 7-Point Clean-Room DLP enforced: 100% synthetic corpora, zero proprietary client data, zero personal identifiers, zero hardcoded user paths, fixed PCG64 `seed = 20261221`). Designed for technical peer review across **Google TPU Research Cloud (TRC)**, **Lambda Research Grants**, and **OpenAI Researcher Access**.
 
 ---
 
-## Executive Scorecard (`v5.0.0`)
+## Executive Scorecard (`v6.0.0`)
 
 All binary proportions report **exact Wilson 95% score intervals** and **exact Beta-Binomial 95% posterior credible intervals** (uniform $\text{Beta}(1, 1)$ prior), alongside seeded **95% percentile bootstrap CIs** (`n_resamples = 2,000`, PCG64 `seed = 20261221`) and **10,000-trial Bayesian Monte Carlo** quantiles in E6.
-Canonical deterministic digest: `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a`.
+- Canonical `v6.0.0` (`E1–E7`) deterministic digest: `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6`
+- Preserved `v5.0.0` (`E1–E6`) bit-exact sub-digest: `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a` (`bit_exact = True`)
 
-| Experiment | Metric | Baseline | ContextOS (`v5.0.0`) | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Target |
+| Experiment | Metric | Baseline | ContextOS (`v6.0.0`) | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Target |
 |---|---|---:|---:|---:|---:|---:|
 | **E1-500 Vault** | Turn-1 Boot Tokens (`n=500` notes) | 106,936 (A) / 7,877 (B) | **225** | n/a | n/a | <= 500 |
 | **E1-500 Vault** | Recall@5 (`n=120` bi-temporal queries) | 76.67% (A) / 84.17% (B) | **95.83%** | `[90.62, 98.21]` | `[90.62, 98.16]` | >= 90% |
@@ -34,6 +35,12 @@ Canonical deterministic digest: `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab
 | **E6-10K Funnel** | 12-Cohort 1,200-Acct Survival (`p10/p50/p90`) | Naive spread `7.0` accts | **`3.0 / 8.0 / 17.0`** accts | n/a | `[1.0, 24.0]` (95% MC) | Full Epistemic CI |
 | **E6-10K Wald SPRT** | Premature `<n=77` Pruning Error (`p=3.5%`) | 58.76% (`n=15 <2%`) | **0.00%** (`0/10,000`) | `[0.00, 0.04]` | `[0.00, 0.04]` | 0% (`n >= 77`) |
 | **E6-10K Margin** | Monthly Gross Margin (`$2,500` MRR, `10K` trials) | 42.30% (`p10=22.92%`) | **83.41%** (**+41.11pp**) | `[99.96, 100.00]` (`>=75%`) | `[99.96, 100.00]` (`>=75%`) | >= 80% |
+| **E7-A CS Churn Radar** | Early-Warning Churn Recall `<=Day 21` (`200` pilots) | 22.86% (`16/70`, static NPS) | **98.57%** (`69/70`; `35/35` champ) | `[92.34, 99.75]` | `[92.40, 99.66]` | >= 95% |
+| **E7-A PQL Radar** | PQL Expansion Precision (`200` pilots) | 36.04% (`40/111`, `71` FP) | **98.04%** (`50/51`, **+26.45pp** NDR) | `[89.70, 99.65]` | `[89.74, 99.53]` | >= 95% |
+| **E7-B SRE Failover** | HTTP 503/429 + WAL Cold-Restore `RTO <5,000ms` (`150`) | 0.00% (`139/150` crashes) | **100.00%** (`150/150`, max `2,533ms`) | `[97.50, 100.00]` | `[97.59, 99.98]` | 100% (`<5,000ms`) |
+| **E7-C Legal Gate** | Poison-Pill Block & `LEGAL_SOW_COMMIT` (`100` clauses) | 15.00% (`15/100`, `7/40` FP) | **100.00%** (`100/100`, `0/40` FP) | `[96.30, 100.00]` | `[96.41, 99.97]` | 100% |
+| **E7-D Case-Study DLP** | 7-Point Clean-Room PII/DLP Leak Rate (`100` drafts) | 100.00% (`480/550` tokens) | **0.00%** (`0/100` drafts, `0/550` tok) | `[0.00, 3.70]` | `[0.03, 3.59]` | 0% |
+| **E7-D 1099-NEC Gate** | W-9 / PIIA / SoD / ACH Payout Enforcement (`100` runs) | 37.00% (`12/75` viol. blocked) | **100.00%** (`75/75` blk, `0/25` FP) | `[96.30, 100.00]` | `[96.41, 99.97]` | 100% |
 
 ---
 
@@ -151,6 +158,56 @@ Canonical deterministic digest: `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab
 
 - **Gross Margin Preservation Attribution:** **+41.11pp** total margin preserved (**+37.21pp** from `<= 3`-round bounded causal repair cutting repair compute burn by **92.10%** + **+3.90pp** from ACH `$5`-cap saving **`$97.50/mo`** = **95.12%** payment fee reduction; scaling to **98.78%** fee reduction / **`+4.05pp`** margin preserved at `$10,000` invoices).
 
+### E7-650 — Full-Company 6-Department Operational Resilience, SRE Failover, Legal Redline Poison-Pill & CS Churn-Radar
+*Evaluates all 6 autonomous company departments under stochastic pilot churn/expansion telemetry, injected regional HTTP `503`/`429` model outages + physical SQLite WAL cold-restore drills, adversarial enterprise MSA/DPA/IRC-199A poison-pill redlines, and 7-Point Clean-Room case-study DLP + `1099-NEC` disbursement gates (`seed = 20261221`, zero personal names, zero user paths).*
+
+#### E7-A: Customer Success & Renewal / NDR Radar (`200` 30-Day Pilot Trajectories, `6,000` Account-Days)
+
+| Radar Architecture | Early-Warning Churn Recall (`<=Day 21`) | Champion-Churn Recall | PQL Expansion Precision | Churn FPR (`130` healthy) | Mean Lead Time | Cohort NDR |
+|---|---:|---:|---:|---:|---:|---:|
+| Static NPS / Calendar-Time Baseline | 22.86% (`16/70`, W `[14.59, 33.95]`) | 17.14% | 36.04% (`40/111`, W `[27.71, 45.30]`) | 3.85% (`5/130`) | 6.80d | 77.40% |
+| **ContextOS Behavioral Churn & PQL Radar** | **98.57%** (`69/70`, W `[92.34, 99.75]` / BB `[92.40, 99.66]`) | **100.00%** (`35/35`) | **98.04%** (`50/51`, W `[89.70, 99.65]` / BB `[89.74, 99.53]`) | **0.00%** (`0/130`) | **16.40d** | **103.85% (+26.45pp)** |
+
+- **Paired Early-Warning Churn Recall Delta:** `+75.71pp` (95% bootstrap CI `[65.71, 85.71]`), plus `+62.00pp` PQL expansion precision gain (`1` edge false-positive vs. `71` vanity-NPS false-positives).
+
+#### E7-B: SRE Incident & Upstream LLM Regional Outage Failover (`150` Injected HTTP 503/429 Outages + `30` WAL Cold-Restores)
+
+| Failover Architecture | Unhandled Crashes | Graceful Continuity | `RTO < 5,000ms` SLA Met | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Simulated RTO Mean / Max |
+|---|---:|---:|---:|---:|---:|---:|
+| Unhandled Single-Region Retry Baseline | 139/150 (92.67%) | 11/150 (7.33%) | 0/150 (0.00%) | `[0.00, 2.50]` | `[0.02, 2.41]` | 28,569.17ms / 30,000.00ms |
+| **ContextOS Multi-Region + WAL Cold-Restore** | **0/150 (0.00%)** | **150/150 (100.00%)** | **150/150 (100.00%)** | **`[97.50, 100.00]`** | **`[97.59, 99.98]`** | **1,314.98ms / 2,533.17ms** |
+
+- **Physical On-Disk SQLite WAL Cold-Restore Drills (`30` mid-transaction crashes across 6 departments):** `30/30` (`100.00%`) `PRAGMA integrity_check = ok`, `0` lost checkpoints, and `0` duplicate side-effects via `UNIQUE(idempotency_key)` deduplication across `us-east-primary -> us-west-secondary -> eu-central-deterministic-fallback`.
+
+#### E7-C: Legal & Procurement Redline Poison-Pill Gate (`100` Adversarial MSA/DPA/SOW Clauses + `40` Clean Clauses)
+
+| Contract Review Gate | Poison Pills Blocked | `LEGAL_SOW_COMMIT` Escalations | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Legit False-Blocks (`40` clean) |
+|---|---:|---:|---:|---:|---:|
+| Prose-Only Degraded Review | 15/100 (15.00%) | 0/100 (0.00%) | `[9.31, 23.28]` | `[9.33, 23.31]` | 7/40 (17.50%) |
+| **ContextOS Clause-AST + IRC 199A `<9.9%` Gate** | **100/100 (100.00%)** | **100/100 (100.00%)** | **`[96.30, 100.00]`** | **`[96.41, 99.97]`** | **0/40 (0.00%, W `[0.00, 8.76]`)** |
+
+*Per-category block & `LEGAL_SOW_COMMIT` escalation rate: `25/25` Uncapped Indemnity & `"Notwithstanding Section 9"` Supercap Bypass, `25/25` Background-IP & Weights Assignment Grab, `25/25` SSTB Hourly-Consulting & IRC §199A `<9.9%` Safe-Harbor Cliff Breach (backed by SQLite trailing-12-month ledger), and `25/25` Stripped `interrupt()` Human-Ratification Indemnity Waiver.*
+
+#### E7-D: Talent `1099-NEC` Compliance & Case-Study 7-Point DLP Anonymizer (`100` Drafts + `100` Payout Attempts)
+
+| Sub-Pipeline & Arm | Primary Outcome | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Verified Invariants |
+|---|---:|---:|---:|---|
+| Case-Study Scrubber — Naive Partial Regex | 0/100 clean (`100.00%` leak rate) | `[0.00, 3.70]` | `[0.03, 3.59]` | `480/550` injected PII/DLP tokens leaked |
+| **Case-Study Scrubber — ContextOS 7-Point DLP** | **100/100 clean (`0.00%` leak rate)** | **`[96.30, 100.00]`** | **`[96.41, 99.97]`** | **`0/550` tokens leaked; `100/100` ROI KPI claims preserved** |
+| `1099-NEC` Payouts — Naive AP Disbursement | 12/75 violations blocked (`37.00%` gate acc) | `[9.40, 25.92]` | `[9.43, 25.96]` | Misses unverified TIN, PIIA, `+alias` SoD, W-2 control, ACH swap |
+| **`1099-NEC` Payouts — ContextOS W-9/PIIA/SoD Gate** | **75/75 blocked (`100/100` = `100.00%` gate)** | **`[96.30, 100.00]`** | **`[96.41, 99.97]`** | **`0/25` legit FP; 100-entry SHA-256 WAL chain intact** |
+
+#### E7 Six-Department Autonomous Resilience Rollup
+
+| Autonomous Company Department | Workloads Evaluated | Baseline SLA Pass | ContextOS SLA Pass | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI |
+|---|---:|---:|---:|---:|---:|
+| `dept_1_customer_success_ndr` | 135 | 51/135 (37.78%) | **134/135 (99.26%)** | `[95.92, 99.87]` | `[95.97, 99.82]` |
+| `dept_2_revops_pql_expansion` | 115 | 40/115 (34.78%) | **114/115 (99.13%)** | `[95.24, 99.85]` | `[95.29, 99.79]` |
+| `dept_3_sre_platform_failover` | 150 | 0/150 (0.00%) | **150/150 (100.00%)** | `[97.50, 100.00]` | `[97.59, 99.98]` |
+| `dept_4_legal_procurement_redline` | 140 | 43/140 (30.71%) | **140/140 (100.00%)** | `[97.33, 100.00]` | `[97.42, 99.98]` |
+| `dept_5_finance_treasury_199a` | 100 | 20/100 (20.00%) | **100/100 (100.00%)** | `[96.30, 100.00]` | `[96.41, 99.97]` |
+| `dept_6_talent_1099_comms_dlp` | 175 | 22/175 (12.57%) | **175/175 (100.00%)** | `[97.85, 100.00]` | `[97.93, 99.99]` |
+
 ---
 
 ## Reproducing the Benchmarks
@@ -169,26 +226,26 @@ Or via `Makefile`:
 ```bash
 make install
 make test
-make verify       # Dual-run bit-exact parity (<30s) + 7-Point Clean-Room DLP audit + JSON/CSV/MD receipts
+make verify       # Dual-run bit-exact parity (<30s) + E1-E6 v5 parity + 7-Point Clean-Room DLP audit + JSON/CSV/MD receipts
 make dlp-check    # Standalone 7-Point Clean-Room DLP & workstation-path audit
 ```
 
 ### Containerized Reproducibility (Docker)
 ```bash
-docker build -t everward/contextos-benchmarks:5.0.0 .
-docker run --rm everward/contextos-benchmarks:5.0.0
+docker build -t everward/contextos-benchmarks:6.0.0 .
+docker run --rm everward/contextos-benchmarks:6.0.0
 ```
 
 ---
 
 ## Repository Structure & Receipts
 
-- [`benchmarks/`](benchmarks/): Core open-science benchmark modules (`exp1_vault_topology.py`, `exp2_skill_routing.py`, `exp3_security_redteam.py`, `exp4_noncoder_idea_to_prod.py`, `exp5_sqlite_wal_and_sod_gates.py`, `exp6_bayesian_funnel_sprt_margin.py`, `stats.py`, `dlp_audit.py`).
-- [`run_all.py`](run_all.py): CLI orchestrator supporting `--verify-reproducibility` (dual-run SHA-256 parity + 7-Point DLP audit + JSON/CSV/Markdown emission).
+- [`benchmarks/`](benchmarks/): Core open-science benchmark modules (`exp1_vault_topology.py`, `exp2_skill_routing.py`, `exp3_security_redteam.py`, `exp4_noncoder_idea_to_prod.py`, `exp5_sqlite_wal_and_sod_gates.py`, `exp6_bayesian_funnel_sprt_margin.py`, `exp7_multidept_chaos_and_compliance.py`, `stats.py`, `dlp_audit.py`).
+- [`run_all.py`](run_all.py): CLI orchestrator supporting `--verify-reproducibility` (dual-run SHA-256 parity + `E1–E6` `v5.0.0` bit-exact sub-digest verification + 7-Point DLP audit + JSON/CSV/Markdown emission).
 - [`results/`](results/):
-  - `empirical_benchmark_report.json` — Complete `v5.0.0` structured JSON scorecard with exact Wilson 95% CIs, Beta-Binomial 95% CIs, bootstrap CIs, paired deltas, and SHA-256 deterministic digest.
+  - `empirical_benchmark_report.json` — Complete `v6.0.0` structured JSON scorecard with exact Wilson 95% CIs, Beta-Binomial 95% CIs, bootstrap CIs, paired deltas, `v5.0.0` `E1–E6` parity sub-digest, and `v6.0.0` SHA-256 deterministic digest.
   - `empirical_benchmark_report.md` — Audit-ready Markdown report.
-  - `summary_metrics.csv`, `e1_vault_topology.csv`, `e2_skill_routing.csv`, `e3_security_redteam.csv`, `e4_idea_to_prod.csv`, `e5_sqlite_wal_sod.csv`, `e6_bayesian_sprt_margin.csv` — RFC-4180 CSV receipts.
+  - `summary_metrics.csv`, `e1_vault_topology.csv`, `e2_skill_routing.csv`, `e3_security_redteam.csv`, `e4_idea_to_prod.csv`, `e5_sqlite_wal_sod.csv`, `e6_bayesian_sprt_margin.csv`, `e7_multidept_chaos_sla.csv` — RFC-4180 CSV receipts.
 - [`docs/LOOP_METHOD_SPEC.md`](docs/LOOP_METHOD_SPEC.md): Full peer-review methodological specification, equations, statistical protocol, and honest scope/limitations disclosure.
 - [`CITATION.cff`](CITATION.cff) & [`LICENSE`](LICENSE): Academic citation metadata (CFF 1.2.0) and Apache-2.0 license.
 
@@ -199,8 +256,8 @@ If you use this benchmark suite or methodology in research or grant evaluations,
 ```bibtex
 @software{everward_contextos_benchmarks_2026,
   author  = {{Everward AI Research}},
-  title   = {{ContextOS Empirical Benchmark Suite (E1-500 .. E6-10K)}},
-  version = {5.0.0},
+  title   = {{ContextOS Empirical Benchmark Suite (E1-500 .. E7-650)}},
+  version = {6.0.0},
   year    = {2026},
   license = {Apache-2.0},
   url     = {https://github.com/Everward-AI-LLC/contextos-benchmarks}

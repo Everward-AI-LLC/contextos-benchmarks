@@ -1,4 +1,4 @@
-name: ContextOS Flagship Open-Science Benchmarks CI (E1-500 .. E6-10K)
+name: ContextOS Flagship Open-Science Benchmarks CI (E1-500 .. E7-650)
 
 on:
   push:
@@ -47,3 +47,4 @@ jobs:
           test -s results/e4_idea_to_prod.csv
           test -s results/e5_sqlite_wal_sod.csv
           test -s results/e6_bayesian_sprt_margin.csv
+          test -s results/e7_multidept_chaos_sla.csv
