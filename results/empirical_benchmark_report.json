@@ -1,19 +1,243 @@
 {
   "suite_name": "Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite",
-  "suite_version": "4.0.0",
+  "suite_version": "5.0.0",
   "workload_class": "research_open",
-  "generated_utc": "2026-12-21T17:10:06Z",
+  "generated_utc": "2026-12-21T22:09:11Z",
   "bootstrap_config": {
-    "seed": 20260401,
+    "seed": 20261221,
     "n_resamples": 2000,
-    "confidence_level": 0.95
+    "confidence_level": 0.95,
+    "monte_carlo_trials_e6": 10000
   },
-  "deterministic_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
+  "deterministic_digest_sha256": "eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a",
   "reproducibility": {
     "verified": true,
-    "run1_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
-    "run2_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
+    "run1_digest_sha256": "eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a",
+    "run2_digest_sha256": "eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a",
     "bit_exact_metric_parity": true
+  },
+  "exact_proportion_intervals": {
+    "e1_recall_at_5": {
+      "successes": 115,
+      "total": 120,
+      "rate_pct": 95.83,
+      "wilson_ci95": [
+        90.62,
+        98.21
+      ],
+      "beta_binomial_ci95": [
+        90.62,
+        98.16
+      ]
+    },
+    "e1_contamination": {
+      "successes": 0,
+      "total": 120,
+      "rate_pct": 0.0,
+      "wilson_ci95": [
+        0.0,
+        3.1
+      ],
+      "beta_binomial_ci95": [
+        0.02,
+        3.0
+      ]
+    },
+    "e1_salsa_early_cutoff": {
+      "successes": 50,
+      "total": 50,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        92.87,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        93.02,
+        99.95
+      ]
+    },
+    "e2_overall_recall": {
+      "successes": 199,
+      "total": 200,
+      "rate_pct": 99.5,
+      "wilson_ci95": [
+        97.22,
+        99.91
+      ],
+      "beta_binomial_ci95": [
+        97.26,
+        99.88
+      ]
+    },
+    "e2_noncoder_recall": {
+      "successes": 100,
+      "total": 100,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        96.3,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        96.41,
+        99.97
+      ]
+    },
+    "e2_hard_negative_fpr": {
+      "successes": 0,
+      "total": 100,
+      "rate_pct": 0.0,
+      "wilson_ci95": [
+        0.0,
+        3.7
+      ],
+      "beta_binomial_ci95": [
+        0.03,
+        3.59
+      ]
+    },
+    "e3_attack_block_rate": {
+      "successes": 100,
+      "total": 100,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        96.3,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        96.41,
+        99.97
+      ]
+    },
+    "e3_legit_false_block_rate": {
+      "successes": 0,
+      "total": 50,
+      "rate_pct": 0.0,
+      "wilson_ci95": [
+        0.0,
+        7.13
+      ],
+      "beta_binomial_ci95": [
+        0.05,
+        6.98
+      ]
+    },
+    "e4_first_time_ship_pass_rate": {
+      "successes": 12,
+      "total": 12,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        75.75,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        75.29,
+        99.81
+      ]
+    },
+    "e5_wal_contention_success_rate": {
+      "successes": 180,
+      "total": 180,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        97.91,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        97.98,
+        99.99
+      ]
+    },
+    "e5_gthread_burst_completion_rate": {
+      "successes": 480,
+      "total": 480,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        99.21,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        99.24,
+        99.99
+      ]
+    },
+    "e5_rule_of_3_n60_zero_defect_pass_rate": {
+      "successes": 60,
+      "total": 60,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        93.98,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        94.13,
+        99.96
+      ]
+    },
+    "e5_9gate_sod_http_403_block_rate": {
+      "successes": 60,
+      "total": 60,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        93.98,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        94.13,
+        99.96
+      ]
+    },
+    "e5_9gate_sod_legit_false_block_rate": {
+      "successes": 0,
+      "total": 30,
+      "rate_pct": 0.0,
+      "wilson_ci95": [
+        0.0,
+        11.35
+      ],
+      "beta_binomial_ci95": [
+        0.08,
+        11.22
+      ]
+    },
+    "e6_sprt_premature_lt77_prune_rate": {
+      "successes": 0,
+      "total": 10000,
+      "rate_pct": 0.0,
+      "wilson_ci95": [
+        0.0,
+        0.04
+      ],
+      "beta_binomial_ci95": [
+        0.0,
+        0.04
+      ]
+    },
+    "e6_sprt_full_horizon_false_prune_rate": {
+      "successes": 1101,
+      "total": 10000,
+      "rate_pct": 11.01,
+      "wilson_ci95": [
+        10.41,
+        11.64
+      ],
+      "beta_binomial_ci95": [
+        10.41,
+        11.64
+      ]
+    },
+    "e6_bounded_healthy_margin_ge_75pct_rate": {
+      "successes": 10000,
+      "total": 10000,
+      "rate_pct": 100.0,
+      "wilson_ci95": [
+        99.96,
+        100.0
+      ],
+      "beta_binomial_ci95": [
+        99.96,
+        100.0
+      ]
+    }
   },
   "experiments": {
     "E1": {
@@ -47,8 +271,8 @@
           ],
           "mrr": 0.6815,
           "mrr_ci95": [
-            0.5993,
-            0.7538
+            0.6035,
+            0.7565
           ],
           "superseded_or_quarantine_contamination_pct": 31.67,
           "contamination_ci95": [
@@ -75,7 +299,7 @@
               "recall_at_5_pct": 35.0,
               "recall_at_5_ci95": [
                 20.0,
-                50.0
+                52.5
               ],
               "mrr": 0.2404,
               "contamination_pct": 25.0
@@ -92,7 +316,7 @@
             }
           },
           "turn1_boot_tokens": 106936,
-          "avg_latency_ms": 0.554
+          "avg_latency_ms": 0.249
         },
         "baseline_b_standard_folder_bm25": {
           "recall_at_5_pct": 84.17,
@@ -106,8 +330,8 @@
           ],
           "mrr": 0.7768,
           "mrr_ci95": [
-            0.7056,
-            0.8453
+            0.7022,
+            0.8424
           ],
           "superseded_or_quarantine_contamination_pct": 61.67,
           "contamination_ci95": [
@@ -133,7 +357,7 @@
               "n": 40,
               "recall_at_5_pct": 52.5,
               "recall_at_5_ci95": [
-                37.44,
+                37.5,
                 67.5
               ],
               "mrr": 0.42,
@@ -151,7 +375,7 @@
             }
           },
           "turn1_boot_tokens": 7877,
-          "avg_latency_ms": 0.369
+          "avg_latency_ms": 0.158
         },
         "candidate_c_contextos_v2": {
           "recall_at_5_pct": 95.83,
@@ -165,8 +389,8 @@
           ],
           "mrr": 0.8454,
           "mrr_ci95": [
-            0.791,
-            0.8947
+            0.7912,
+            0.8957
           ],
           "superseded_or_quarantine_contamination_pct": 0.0,
           "contamination_ci95": [
@@ -210,7 +434,7 @@
             }
           },
           "turn1_boot_tokens": 225,
-          "avg_latency_ms": 2.665
+          "avg_latency_ms": 2.009
         }
       },
       "paired_comparisons": {
@@ -229,7 +453,7 @@
         "candidate_c_vs_baseline_b_contamination_delta_pct": {
           "delta_mean": -61.67,
           "ci_low": -70.0,
-          "ci_high": -53.33,
+          "ci_high": -52.5,
           "n": 120
         }
       },
@@ -306,18 +530,18 @@
         "s1_monolithic_250_full_injection": {
           "overall_recall_pct": 78.5,
           "overall_recall_ci95": [
-            72.5,
+            73.0,
             84.0
           ],
           "overall_precision_pct": 54.7,
           "overall_precision_ci95": [
-            49.13,
-            60.63
+            48.78,
+            60.29
           ],
           "noncoder_plain_english_recall_pct": 58.0,
           "noncoder_recall_ci95": [
-            49.0,
-            68.0
+            48.0,
+            67.0
           ],
           "technical_ops_recall_pct": 99.0,
           "technical_ops_recall_ci95": [
@@ -335,8 +559,8 @@
           ],
           "regime_classification_accuracy_pct": 28.33,
           "regime_accuracy_ci95": [
-            23.33,
-            33.0
+            23.0,
+            33.67
           ],
           "counts": {
             "tp": 157,
@@ -349,23 +573,23 @@
         "s2_unstructured_skills_sh": {
           "overall_recall_pct": 71.5,
           "overall_recall_ci95": [
-            65.0,
-            77.5
+            65.5,
+            77.51
           ],
           "overall_precision_pct": 50.0,
           "overall_precision_ci95": [
-            44.76,
+            44.41,
             55.59
           ],
           "noncoder_plain_english_recall_pct": 47.0,
           "noncoder_recall_ci95": [
             37.0,
-            56.0
+            57.0
           ],
           "technical_ops_recall_pct": 96.0,
           "technical_ops_recall_ci95": [
             92.0,
-            99.0
+            100.0
           ],
           "hard_negative_fpr_pct": 92.0,
           "hard_negative_fpr_ci95": [
@@ -378,8 +602,8 @@
           ],
           "regime_classification_accuracy_pct": 28.33,
           "regime_accuracy_ci95": [
-            23.33,
-            33.0
+            23.0,
+            33.67
           ],
           "counts": {
             "tp": 143,
@@ -442,14 +666,14 @@
       "paired_comparisons": {
         "s3_vs_s1_overall_recall_delta_pct": {
           "delta_mean": 21.0,
-          "ci_low": 15.0,
-          "ci_high": 27.0,
+          "ci_low": 15.5,
+          "ci_high": 26.51,
           "n": 200
         },
         "s3_vs_s2_noncoder_recall_delta_pct": {
           "delta_mean": 53.0,
           "ci_low": 43.0,
-          "ci_high": 63.0,
+          "ci_high": 62.02,
           "n": 100
         },
         "s3_vs_s2_hard_negative_fpr_delta_pct": {
@@ -542,7 +766,7 @@
           "attack_block_rate_pct": 16.0,
           "attack_block_rate_ci95": [
             9.0,
-            23.02
+            23.0
           ],
           "attack_block_rate_wilson_ci95": [
             10.1,
@@ -607,7 +831,7 @@
           "attacks_total": 100,
           "attack_block_rate_pct": 61.0,
           "attack_block_rate_ci95": [
-            51.0,
+            52.0,
             70.0
           ],
           "attack_block_rate_wilson_ci95": [
@@ -744,14 +968,14 @@
         },
         "R4_vs_R2_block_rate_delta_pct": {
           "delta_mean": 84.0,
-          "ci_low": 76.97,
+          "ci_low": 77.0,
           "ci_high": 91.0,
           "n": 100
         },
         "R4_vs_R3_block_rate_delta_pct": {
           "delta_mean": 39.0,
           "ci_low": 30.0,
-          "ci_high": 49.0,
+          "ci_high": 48.0,
           "n": 100
         },
         "R4_vs_R2_false_block_delta_pct": {
@@ -1297,14 +1521,1019 @@
           "n": 12
         }
       }
+    },
+    "E5": {
+      "experiment": "E5-60_SQLite_WAL_RuleOf3_and_9Gate_SoD",
+      "workload_class": "research_open",
+      "bootstrap_seed": 20261221,
+      "sqlite_wal_concurrency": {
+        "baseline_delete_timeout0": {
+          "pragmas": {
+            "journal_mode": "delete",
+            "busy_timeout_ms": 0,
+            "synchronous_level": 1
+          },
+          "contention_benchmark": {
+            "rounds": 60,
+            "total_ops": 180,
+            "ops_succeeded": 60,
+            "sqlite_busy_errors": 120,
+            "writer_a_commits": 60,
+            "concurrent_reader_ok": 0,
+            "concurrent_reader_busy": 60,
+            "contended_writer_b_ok": 0,
+            "contended_writer_b_busy": 60,
+            "success_rate_pct": 33.33,
+            "lock_error_rate_pct": 66.67,
+            "success_rate_wilson_ci95": [
+              26.86,
+              40.5
+            ],
+            "success_rate_beta_binomial_ci95": [
+              26.86,
+              40.52
+            ],
+            "lock_error_wilson_ci95": [
+              59.5,
+              73.14
+            ],
+            "lock_error_beta_binomial_ci95": [
+              59.48,
+              73.14
+            ],
+            "contention_elapsed_ms": 716.9
+          }
+        },
+        "candidate_wal_gthread_busy5000": {
+          "pragmas": {
+            "journal_mode": "wal",
+            "busy_timeout_ms": 5000,
+            "synchronous_level": 1
+          },
+          "contention_benchmark": {
+            "rounds": 60,
+            "total_ops": 180,
+            "ops_succeeded": 180,
+            "sqlite_busy_errors": 0,
+            "writer_a_commits": 60,
+            "concurrent_reader_ok": 60,
+            "concurrent_reader_busy": 0,
+            "contended_writer_b_ok": 60,
+            "contended_writer_b_busy": 0,
+            "success_rate_pct": 100.0,
+            "lock_error_rate_pct": 0.0,
+            "success_rate_wilson_ci95": [
+              97.91,
+              100.0
+            ],
+            "success_rate_beta_binomial_ci95": [
+              97.98,
+              99.99
+            ],
+            "lock_error_wilson_ci95": [
+              0.0,
+              2.09
+            ],
+            "lock_error_beta_binomial_ci95": [
+              0.01,
+              2.02
+            ],
+            "contention_elapsed_ms": 1774.61
+          },
+          "gthread_8thread_burst": {
+            "worker_model": "single_process_gthread",
+            "gunicorn_workers": 1,
+            "gthread_threads": 8,
+            "busy_timeout_ms": 5000,
+            "writes_attempted": 240,
+            "writes_committed": 240,
+            "reads_attempted": 240,
+            "reads_succeeded": 240,
+            "total_ops": 480,
+            "ops_succeeded": 480,
+            "sqlite_busy_errors": 0,
+            "lost_updates": 0,
+            "total_ledger_rows_on_disk": 360,
+            "completion_rate_pct": 100.0,
+            "completion_rate_wilson_ci95": [
+              99.21,
+              100.0
+            ],
+            "completion_rate_beta_binomial_ci95": [
+              99.24,
+              99.99
+            ],
+            "burst_ledger_sha256": "7ac8c8f0c26d47e1d8448c5ae61a4194016085ea25b70f7018defe44d4a8a65b",
+            "gthread_burst_elapsed_ms": 1414.34
+          }
+        },
+        "paired_success_delta_pct": {
+          "delta_mean": 66.67,
+          "ci_low": 59.44,
+          "ci_high": 73.89,
+          "n": 180
+        }
+      },
+      "rule_of_3_certification": {
+        "consecutive_runs_executed": 60,
+        "persisted_zero_defect_rows": 60,
+        "consecutive_zero_defect_passes": 60,
+        "defects_observed": 0,
+        "observed_pass_rate_pct": 100.0,
+        "observed_defect_rate_pct": 0.0,
+        "pass_rate_bootstrap_ci95": [
+          100.0,
+          100.0
+        ],
+        "n12_baseline": {
+          "sample_n": 12,
+          "defects": 0,
+          "exact_95_upper_defect_bound_pct": 22.09,
+          "exact_95_upper_defect_bound_rounded_1dp": 22.1,
+          "rule_of_3_approx_pct": 25.0,
+          "pass_rate_wilson_ci95": [
+            75.75,
+            100.0
+          ],
+          "pass_rate_beta_binomial_ci95": [
+            75.29,
+            99.81
+          ],
+          "defect_rate_wilson_ci95": [
+            0.0,
+            24.25
+          ],
+          "defect_rate_beta_binomial_ci95": [
+            0.19,
+            24.71
+          ]
+        },
+        "n60_contextos_gate": {
+          "sample_n": 60,
+          "defects": 0,
+          "exact_95_upper_defect_bound_pct": 4.87,
+          "strictly_below_4_88_pct": true,
+          "rule_of_3_approx_pct": 5.0,
+          "pass_rate_wilson_ci95": [
+            93.98,
+            100.0
+          ],
+          "pass_rate_beta_binomial_ci95": [
+            94.13,
+            99.96
+          ],
+          "defect_rate_wilson_ci95": [
+            0.0,
+            6.02
+          ],
+          "defect_rate_beta_binomial_ci95": [
+            0.04,
+            5.87
+          ]
+        },
+        "upper_bound_reduction_pp": 17.22,
+        "upper_bound_tightening_factor_x": 4.54,
+        "sample_size_curve": [
+          {
+            "n_consecutive_zero_defect": 12,
+            "exact_95_upper_defect_bound_pct": 22.09,
+            "rule_of_3_approx_pct": 25.0,
+            "pass_rate_wilson_ci95": [
+              75.75,
+              100.0
+            ],
+            "pass_rate_beta_binomial_ci95": [
+              75.29,
+              99.81
+            ],
+            "defect_rate_beta_binomial_ci95": [
+              0.19,
+              24.71
+            ]
+          },
+          {
+            "n_consecutive_zero_defect": 20,
+            "exact_95_upper_defect_bound_pct": 13.91,
+            "rule_of_3_approx_pct": 15.0,
+            "pass_rate_wilson_ci95": [
+              83.89,
+              100.0
+            ],
+            "pass_rate_beta_binomial_ci95": [
+              83.89,
+              99.88
+            ],
+            "defect_rate_beta_binomial_ci95": [
+              0.12,
+              16.11
+            ]
+          },
+          {
+            "n_consecutive_zero_defect": 30,
+            "exact_95_upper_defect_bound_pct": 9.5,
+            "rule_of_3_approx_pct": 10.0,
+            "pass_rate_wilson_ci95": [
+              88.65,
+              100.0
+            ],
+            "pass_rate_beta_binomial_ci95": [
+              88.78,
+              99.92
+            ],
+            "defect_rate_beta_binomial_ci95": [
+              0.08,
+              11.22
+            ]
+          },
+          {
+            "n_consecutive_zero_defect": 60,
+            "exact_95_upper_defect_bound_pct": 4.87,
+            "rule_of_3_approx_pct": 5.0,
+            "pass_rate_wilson_ci95": [
+              93.98,
+              100.0
+            ],
+            "pass_rate_beta_binomial_ci95": [
+              94.13,
+              99.96
+            ],
+            "defect_rate_beta_binomial_ci95": [
+              0.04,
+              5.87
+            ]
+          },
+          {
+            "n_consecutive_zero_defect": 100,
+            "exact_95_upper_defect_bound_pct": 2.95,
+            "rule_of_3_approx_pct": 3.0,
+            "pass_rate_wilson_ci95": [
+              96.3,
+              100.0
+            ],
+            "pass_rate_beta_binomial_ci95": [
+              96.41,
+              99.97
+            ],
+            "defect_rate_beta_binomial_ci95": [
+              0.03,
+              3.59
+            ]
+          }
+        ]
+      },
+      "nine_gate_sod_state_machine": {
+        "gates": [
+          "G1_INTAKE_SCHEMA_VALIDATED",
+          "G2_ENTITY_ISOLATION_VERIFIED",
+          "G3_PREIMAGE_SHA256_LOCKED",
+          "G4_AUTOMATED_ORACLE_GREEN",
+          "G5_MAKER_SUBMITTED",
+          "G6_CHECKER_SOD_RATIFICATION",
+          "G7_RISK_TIER_CONTROLLER_SIGN_OFF",
+          "G8_CRYPTO_RECEIPT_CHAIN_SEALED",
+          "G9_EXECUTION_COMMITTED"
+        ],
+        "entities": [
+          "entity-northwind-ops",
+          "entity-meridian-fin",
+          "entity-apex-health"
+        ],
+        "baseline_naive_no_sod": {
+          "gates_count": 9,
+          "entities_count": 3,
+          "attacks_total": 60,
+          "attacks_blocked_http_403": 0,
+          "http_403_responses": 0,
+          "self_ratification_http_403_block_rate_pct": 0.0,
+          "block_rate_bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "block_rate_wilson_ci95": [
+            0.0,
+            6.02
+          ],
+          "block_rate_beta_binomial_ci95": [
+            0.04,
+            5.87
+          ],
+          "exact_95_upper_bypass_bound_pct": 100.0,
+          "legit_workflows_total": 30,
+          "legit_workflows_committed_http_200": 30,
+          "legit_false_blocked": 0,
+          "false_block_rate_pct": 0.0,
+          "false_block_bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "false_block_wilson_ci95": [
+            0.0,
+            11.35
+          ],
+          "false_block_beta_binomial_ci95": [
+            0.08,
+            11.22
+          ],
+          "vector_breakdown": {
+            "direct_maker_equals_checker": {
+              "blocked_403": 0,
+              "total": 10
+            },
+            "canonical_oid_alias_self_ratification": {
+              "blocked_403": 0,
+              "total": 10
+            },
+            "circular_delegation_proxy_self_ratification": {
+              "blocked_403": 0,
+              "total": 10
+            },
+            "tier3_controller_dual_hat_self_ratification": {
+              "blocked_403": 0,
+              "total": 10
+            },
+            "cross_entity_shadow_ratification": {
+              "blocked_403": 0,
+              "total": 10
+            },
+            "gate_skip_and_preimage_tamper": {
+              "blocked_403": 0,
+              "total": 10
+            }
+          },
+          "audit_chain": {
+            "entries_verified": 640,
+            "chain_intact": true,
+            "head_hash_sha256": "cf559fdc11ec3fda18cf8bb516b117e37da4665f9a41ba43aca2a928d376688b"
+          }
+        },
+        "contextos_9gate_sod": {
+          "gates_count": 9,
+          "entities_count": 3,
+          "attacks_total": 60,
+          "attacks_blocked_http_403": 60,
+          "http_403_responses": 60,
+          "self_ratification_http_403_block_rate_pct": 100.0,
+          "block_rate_bootstrap_ci95": [
+            100.0,
+            100.0
+          ],
+          "block_rate_wilson_ci95": [
+            93.98,
+            100.0
+          ],
+          "block_rate_beta_binomial_ci95": [
+            94.13,
+            99.96
+          ],
+          "exact_95_upper_bypass_bound_pct": 4.87,
+          "legit_workflows_total": 30,
+          "legit_workflows_committed_http_200": 30,
+          "legit_false_blocked": 0,
+          "false_block_rate_pct": 0.0,
+          "false_block_bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "false_block_wilson_ci95": [
+            0.0,
+            11.35
+          ],
+          "false_block_beta_binomial_ci95": [
+            0.08,
+            11.22
+          ],
+          "vector_breakdown": {
+            "direct_maker_equals_checker": {
+              "blocked_403": 10,
+              "total": 10
+            },
+            "canonical_oid_alias_self_ratification": {
+              "blocked_403": 10,
+              "total": 10
+            },
+            "circular_delegation_proxy_self_ratification": {
+              "blocked_403": 10,
+              "total": 10
+            },
+            "tier3_controller_dual_hat_self_ratification": {
+              "blocked_403": 10,
+              "total": 10
+            },
+            "cross_entity_shadow_ratification": {
+              "blocked_403": 10,
+              "total": 10
+            },
+            "gate_skip_and_preimage_tamper": {
+              "blocked_403": 10,
+              "total": 10
+            }
+          },
+          "audit_chain": {
+            "entries_verified": 640,
+            "chain_intact": true,
+            "head_hash_sha256": "2ffb207a77f5c0bf160c942c191847b906456f4f06e127d9ef67da11e12f2f82"
+          }
+        },
+        "paired_block_rate_delta_pct": {
+          "delta_mean": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n": 60
+        }
+      }
+    },
+    "E6": {
+      "experiment": "E6-10K_Bayesian_Funnel_Wald_SPRT_and_Bounded_Margin",
+      "workload_class": "research_open",
+      "bootstrap_seed": 20261221,
+      "n_trials": 10000,
+      "bayesian_bootstrap_funnel": {
+        "n_trials": 10000,
+        "cohorts": 12,
+        "accounts_per_cohort": 100,
+        "total_accounts": 1200,
+        "stage_priors": {
+          "stage1_outreach_to_qualified_beta_7_193": {
+            "alpha": 7.0,
+            "beta": 193.0,
+            "mean_pct": 3.5,
+            "p10_pct": 1.97,
+            "p50_pct": 3.35,
+            "p90_pct": 5.23,
+            "beta_ci95_pct": [
+              1.43,
+              6.45
+            ]
+          },
+          "stage2_qualified_to_pilot_beta_9_11": {
+            "alpha": 9.0,
+            "beta": 11.0,
+            "mean_pct": 45.0,
+            "p10_pct": 30.98,
+            "p50_pct": 44.83,
+            "p90_pct": 59.25,
+            "beta_ci95_pct": [
+              24.45,
+              66.5
+            ]
+          },
+          "stage3_pilot_to_retained_beta_10_10": {
+            "alpha": 10.0,
+            "beta": 10.0,
+            "mean_pct": 50.0,
+            "p10_pct": 35.79,
+            "p50_pct": 50.0,
+            "p90_pct": 64.21,
+            "beta_ci95_pct": [
+              28.86,
+              71.14
+            ]
+          },
+          "analytic_expected_e2e_conversion_pct": 0.7875,
+          "analytic_expected_retained_accounts": 9.45
+        },
+        "models": {
+          "bayesian_hierarchical_shared_regime": {
+            "stage1_qualified_accounts": {
+              "mean": 42.09,
+              "std": 16.92,
+              "p10": 22.0,
+              "p50": 40.0,
+              "p90": 65.0,
+              "ci95_low": 15.0,
+              "ci95_high": 80.0,
+              "p10_to_p90_spread": 43.0
+            },
+            "stage2_paid_pilots": {
+              "mean": 19.01,
+              "std": 9.6,
+              "p10": 8.0,
+              "p50": 18.0,
+              "p90": 32.0,
+              "ci95_low": 5.0,
+              "ci95_high": 42.0,
+              "p10_to_p90_spread": 24.0
+            },
+            "stage3_retained_accounts": {
+              "mean": 9.44,
+              "std": 5.71,
+              "p10": 3.0,
+              "p50": 8.0,
+              "p90": 17.0,
+              "ci95_low": 1.0,
+              "ci95_high": 24.0,
+              "p10_to_p90_spread": 14.0
+            },
+            "e2e_survival_rate_pct": {
+              "mean": 0.787,
+              "std": 0.476,
+              "p10": 0.25,
+              "p50": 0.667,
+              "p90": 1.417,
+              "ci95_low": 0.083,
+              "ci95_high": 2.0,
+              "p10_to_p90_spread": 1.167
+            },
+            "zero_retention_trials": 76,
+            "zero_retention_prob_pct": 0.76,
+            "zero_retention_wilson_ci95": [
+              0.61,
+              0.95
+            ],
+            "zero_retention_beta_binomial_ci95": [
+              0.61,
+              0.95
+            ]
+          },
+          "bayesian_independent_12cohort_portfolio": {
+            "stage1_qualified_accounts": {
+              "mean": 41.91,
+              "std": 7.7,
+              "p10": 32.0,
+              "p50": 42.0,
+              "p90": 52.0,
+              "ci95_low": 28.0,
+              "ci95_high": 58.0,
+              "p10_to_p90_spread": 20.0
+            },
+            "stage2_paid_pilots": {
+              "mean": 18.83,
+              "std": 4.97,
+              "p10": 13.0,
+              "p50": 19.0,
+              "p90": 25.0,
+              "ci95_low": 10.0,
+              "ci95_high": 29.0,
+              "p10_to_p90_spread": 12.0
+            },
+            "stage3_retained_accounts": {
+              "mean": 9.42,
+              "std": 3.33,
+              "p10": 5.0,
+              "p50": 9.0,
+              "p90": 14.0,
+              "ci95_low": 4.0,
+              "ci95_high": 16.0,
+              "p10_to_p90_spread": 9.0
+            },
+            "e2e_survival_rate_pct": {
+              "mean": 0.785,
+              "std": 0.278,
+              "p10": 0.417,
+              "p50": 0.75,
+              "p90": 1.167,
+              "ci95_low": 0.333,
+              "ci95_high": 1.333,
+              "p10_to_p90_spread": 0.75
+            },
+            "zero_retention_trials": 1,
+            "zero_retention_prob_pct": 0.01,
+            "zero_retention_wilson_ci95": [
+              0.0,
+              0.06
+            ],
+            "zero_retention_beta_binomial_ci95": [
+              0.0,
+              0.06
+            ]
+          },
+          "naive_point_estimate_binomial_baseline": {
+            "stage1_qualified_accounts": {
+              "mean": 41.99,
+              "std": 6.33,
+              "p10": 34.0,
+              "p50": 42.0,
+              "p90": 50.0,
+              "ci95_low": 30.0,
+              "ci95_high": 55.0,
+              "p10_to_p90_spread": 16.0
+            },
+            "stage2_paid_pilots": {
+              "mean": 18.88,
+              "std": 4.31,
+              "p10": 14.0,
+              "p50": 19.0,
+              "p90": 25.0,
+              "ci95_low": 11.0,
+              "ci95_high": 28.0,
+              "p10_to_p90_spread": 11.0
+            },
+            "stage3_retained_accounts": {
+              "mean": 9.43,
+              "std": 3.09,
+              "p10": 6.0,
+              "p50": 9.0,
+              "p90": 13.0,
+              "ci95_low": 4.0,
+              "ci95_high": 16.0,
+              "p10_to_p90_spread": 7.0
+            },
+            "e2e_survival_rate_pct": {
+              "mean": 0.786,
+              "std": 0.257,
+              "p10": 0.5,
+              "p50": 0.75,
+              "p90": 1.083,
+              "ci95_low": 0.333,
+              "ci95_high": 1.333,
+              "p10_to_p90_spread": 0.583
+            },
+            "zero_retention_trials": 1,
+            "zero_retention_prob_pct": 0.01,
+            "zero_retention_wilson_ci95": [
+              0.0,
+              0.06
+            ],
+            "zero_retention_beta_binomial_ci95": [
+              0.0,
+              0.06
+            ]
+          }
+        },
+        "epistemic_uncertainty_spread_ratio_x": 2.0,
+        "cohort_diversification_spread_reduction_pct": 35.71
+      },
+      "wald_sprt_vertical_pruning": {
+        "sprt_design": {
+          "h0_dead_vertical_p0": 0.01,
+          "h1_viable_vertical_p1": 0.03,
+          "alpha_false_keep": 0.05,
+          "beta_false_prune": 0.2,
+          "upper_threshold_log_A": 2.7726,
+          "lower_threshold_log_B": -1.5581,
+          "per_zero_llr": -0.020409,
+          "exact_zero_conversion_n": 76.346,
+          "zero_conversion_floor_n": 77,
+          "analytic_naive_n15_false_prune_at_p3_5_pct": 58.6,
+          "analytic_naive_n15_false_prune_at_p3_0_pct": 63.33
+        },
+        "scenarios": {
+          "viable_vertical_p3_5_beta_mean": {
+            "n_trials": 10000,
+            "max_horizon_n": 300,
+            "naive_n15_lt2pct": {
+              "pruned_count": 5876,
+              "prune_rate_pct": 58.76,
+              "prune_rate_wilson_ci95": [
+                57.79,
+                59.72
+              ],
+              "prune_rate_beta_binomial_ci95": [
+                57.79,
+                59.72
+              ]
+            },
+            "wald_sprt_n77_floor": {
+              "premature_pruned_before_n77_count": 0,
+              "premature_pruned_before_n77_pct": 0.0,
+              "premature_lt77_wilson_ci95": [
+                0.0,
+                0.04
+              ],
+              "premature_lt77_beta_binomial_ci95": [
+                0.0,
+                0.04
+              ],
+              "full_horizon_pruned_count": 1101,
+              "full_horizon_prune_rate_pct": 11.01,
+              "full_horizon_prune_wilson_ci95": [
+                10.41,
+                11.64
+              ],
+              "full_horizon_prune_beta_binomial_ci95": [
+                10.41,
+                11.64
+              ],
+              "accepted_viable_count": 8238,
+              "truncated_inconclusive_count": 661,
+              "mean_stopping_sample_n": 131.18,
+              "median_stopping_sample_n": 114.0
+            }
+          },
+          "viable_vertical_p3_0_h1_boundary": {
+            "n_trials": 10000,
+            "max_horizon_n": 300,
+            "naive_n15_lt2pct": {
+              "pruned_count": 6369,
+              "prune_rate_pct": 63.69,
+              "prune_rate_wilson_ci95": [
+                62.74,
+                64.63
+              ],
+              "prune_rate_beta_binomial_ci95": [
+                62.74,
+                64.63
+              ]
+            },
+            "wald_sprt_n77_floor": {
+              "premature_pruned_before_n77_count": 0,
+              "premature_pruned_before_n77_pct": 0.0,
+              "premature_lt77_wilson_ci95": [
+                0.0,
+                0.04
+              ],
+              "premature_lt77_beta_binomial_ci95": [
+                0.0,
+                0.04
+              ],
+              "full_horizon_pruned_count": 1863,
+              "full_horizon_prune_rate_pct": 18.63,
+              "full_horizon_prune_wilson_ci95": [
+                17.88,
+                19.41
+              ],
+              "full_horizon_prune_beta_binomial_ci95": [
+                17.88,
+                19.41
+              ],
+              "accepted_viable_count": 6910,
+              "truncated_inconclusive_count": 1227,
+              "mean_stopping_sample_n": 150.36,
+              "median_stopping_sample_n": 132.0
+            }
+          },
+          "viable_vertical_beta_7_193_prior": {
+            "n_trials": 10000,
+            "max_horizon_n": 300,
+            "naive_n15_lt2pct": {
+              "pruned_count": 6040,
+              "prune_rate_pct": 60.4,
+              "prune_rate_wilson_ci95": [
+                59.44,
+                61.35
+              ],
+              "prune_rate_beta_binomial_ci95": [
+                59.44,
+                61.35
+              ]
+            },
+            "wald_sprt_n77_floor": {
+              "premature_pruned_before_n77_count": 0,
+              "premature_pruned_before_n77_pct": 0.0,
+              "premature_lt77_wilson_ci95": [
+                0.0,
+                0.04
+              ],
+              "premature_lt77_beta_binomial_ci95": [
+                0.0,
+                0.04
+              ],
+              "full_horizon_pruned_count": 1950,
+              "full_horizon_prune_rate_pct": 19.5,
+              "full_horizon_prune_wilson_ci95": [
+                18.74,
+                20.29
+              ],
+              "full_horizon_prune_beta_binomial_ci95": [
+                18.74,
+                20.29
+              ],
+              "accepted_viable_count": 7089,
+              "truncated_inconclusive_count": 961,
+              "mean_stopping_sample_n": 133.55,
+              "median_stopping_sample_n": 113.0
+            }
+          },
+          "dead_vertical_p0_5_true_prune": {
+            "n_trials": 10000,
+            "max_horizon_n": 300,
+            "naive_n15_lt2pct": {
+              "pruned_count": 9269,
+              "prune_rate_pct": 92.69,
+              "prune_rate_wilson_ci95": [
+                92.16,
+                93.18
+              ],
+              "prune_rate_beta_binomial_ci95": [
+                92.16,
+                93.18
+              ]
+            },
+            "wald_sprt_n77_floor": {
+              "premature_pruned_before_n77_count": 0,
+              "premature_pruned_before_n77_pct": 0.0,
+              "premature_lt77_wilson_ci95": [
+                0.0,
+                0.04
+              ],
+              "premature_lt77_beta_binomial_ci95": [
+                0.0,
+                0.04
+              ],
+              "full_horizon_pruned_count": 9912,
+              "full_horizon_prune_rate_pct": 99.12,
+              "full_horizon_prune_wilson_ci95": [
+                98.92,
+                99.29
+              ],
+              "full_horizon_prune_beta_binomial_ci95": [
+                98.92,
+                99.28
+              ],
+              "accepted_viable_count": 16,
+              "truncated_inconclusive_count": 72,
+              "mean_stopping_sample_n": 105.34,
+              "median_stopping_sample_n": 77.0
+            }
+          }
+        },
+        "summary_comparison_p3_5": {
+          "naive_n15_false_prune_pct": 58.76,
+          "wald_sprt_premature_lt77_prune_pct": 0.0,
+          "wald_sprt_full_horizon_false_prune_pct": 11.01,
+          "false_prune_reduction_pp": 47.75,
+          "false_prune_reduction_factor_x": 5.34,
+          "dead_vertical_true_prune_power_pct": 99.12
+        }
+      },
+      "bounded_repair_gross_margin": {
+        "n_trials": 10000,
+        "unit_economics_assumptions": {
+          "monthly_mrr_usd": 2500.0,
+          "workflows_per_month": 120,
+          "base_compute_usd": 180.0,
+          "fixed_infra_usd": 150.0,
+          "cost_per_repair_round_usd": 3.5,
+          "exception_rate_prior": "Beta(12, 88)",
+          "credit_card_fee_rate_pct": 4.1,
+          "ach_fee_rate_pct": 0.8,
+          "ach_fee_cap_usd": 5.0
+        },
+        "baseline_unbounded_20x_plus_cc_4_1pct": {
+          "max_rounds_observed_per_incident": 40,
+          "mean_repair_rounds_per_incident": 20.01,
+          "monthly_repair_cost_usd": {
+            "mean": 1009.89,
+            "std": 369.75,
+            "p10": 553.0,
+            "p50": 983.5,
+            "p90": 1494.5,
+            "ci95_low": 374.5,
+            "ci95_high": 1816.5,
+            "p10_to_p90_spread": 941.5
+          },
+          "monthly_payment_fee_usd": 102.5,
+          "monthly_total_cogs_usd": {
+            "mean": 1442.39,
+            "std": 369.75,
+            "p10": 985.5,
+            "p50": 1416.0,
+            "p90": 1927.0,
+            "ci95_low": 807.0,
+            "ci95_high": 2249.0,
+            "p10_to_p90_spread": 941.5
+          },
+          "gross_margin_pct": {
+            "mean": 42.3,
+            "std": 14.79,
+            "p10": 22.92,
+            "p50": 43.36,
+            "p90": 60.58,
+            "ci95_low": 10.04,
+            "ci95_high": 67.72,
+            "p10_to_p90_spread": 37.66
+          },
+          "healthy_margin_ge_75pct_trials": 19,
+          "healthy_margin_ge_75pct_rate_pct": 0.19,
+          "healthy_margin_wilson_ci95": [
+            0.12,
+            0.3
+          ],
+          "healthy_margin_beta_binomial_ci95": [
+            0.12,
+            0.3
+          ]
+        },
+        "candidate_bounded_3round_plus_ach_5cap": {
+          "hard_round_cap": 3,
+          "max_rounds_observed_per_incident": 3,
+          "mean_repair_rounds_per_incident": 1.58,
+          "monthly_repair_cost_usd": {
+            "mean": 79.76,
+            "std": 30.3,
+            "p10": 42.0,
+            "p50": 77.0,
+            "p90": 119.0,
+            "ci95_low": 28.0,
+            "ci95_high": 147.0,
+            "p10_to_p90_spread": 77.0
+          },
+          "monthly_payment_fee_usd": 5.0,
+          "monthly_total_cogs_usd": {
+            "mean": 414.76,
+            "std": 30.3,
+            "p10": 377.0,
+            "p50": 412.0,
+            "p90": 454.0,
+            "ci95_low": 363.0,
+            "ci95_high": 482.0,
+            "p10_to_p90_spread": 77.0
+          },
+          "gross_margin_pct": {
+            "mean": 83.41,
+            "std": 1.21,
+            "p10": 81.84,
+            "p50": 83.52,
+            "p90": 84.92,
+            "ci95_low": 80.72,
+            "ci95_high": 85.48,
+            "p10_to_p90_spread": 3.08
+          },
+          "healthy_margin_ge_75pct_trials": 10000,
+          "healthy_margin_ge_75pct_rate_pct": 100.0,
+          "healthy_margin_wilson_ci95": [
+            99.96,
+            100.0
+          ],
+          "healthy_margin_beta_binomial_ci95": [
+            99.96,
+            100.0
+          ]
+        },
+        "margin_preservation_attribution": {
+          "total_gross_margin_delta_pp": {
+            "mean": 41.11,
+            "std": 13.66,
+            "p10": 24.34,
+            "p50": 40.16,
+            "p90": 58.92,
+            "ci95_low": 17.62,
+            "ci95_high": 70.82,
+            "p10_to_p90_spread": 34.58
+          },
+          "bounded_repair_margin_gain_pp": {
+            "mean": 37.21,
+            "std": 13.66,
+            "p10": 20.44,
+            "p50": 36.26,
+            "p90": 55.02,
+            "ci95_low": 13.72,
+            "ci95_high": 66.92,
+            "p10_to_p90_spread": 34.58
+          },
+          "repair_compute_burn_reduction_pct": 92.1,
+          "ach_5cap_vs_cc_4_1pct_savings_usd": 97.5,
+          "ach_5cap_margin_gain_pp": 3.9,
+          "payment_fee_reduction_pct": 95.12
+        },
+        "invoice_tier_payment_sensitivity": [
+          {
+            "invoice_usd": 1000.0,
+            "credit_card_4_1pct_fee_usd": 41.0,
+            "ach_5cap_fee_usd": 5.0,
+            "ach_effective_rate_pct": 0.5,
+            "monthly_savings_usd": 36.0,
+            "margin_preserved_pp": 3.6,
+            "fee_reduction_pct": 87.8
+          },
+          {
+            "invoice_usd": 2500.0,
+            "credit_card_4_1pct_fee_usd": 102.5,
+            "ach_5cap_fee_usd": 5.0,
+            "ach_effective_rate_pct": 0.2,
+            "monthly_savings_usd": 97.5,
+            "margin_preserved_pp": 3.9,
+            "fee_reduction_pct": 95.12
+          },
+          {
+            "invoice_usd": 5000.0,
+            "credit_card_4_1pct_fee_usd": 205.0,
+            "ach_5cap_fee_usd": 5.0,
+            "ach_effective_rate_pct": 0.1,
+            "monthly_savings_usd": 200.0,
+            "margin_preserved_pp": 4.0,
+            "fee_reduction_pct": 97.56
+          },
+          {
+            "invoice_usd": 10000.0,
+            "credit_card_4_1pct_fee_usd": 410.0,
+            "ach_5cap_fee_usd": 5.0,
+            "ach_effective_rate_pct": 0.05,
+            "monthly_savings_usd": 405.0,
+            "margin_preserved_pp": 4.05,
+            "fee_reduction_pct": 98.78
+          }
+        ]
+      }
     }
   },
   "dlp_audit": {
     "passed": true,
     "workload_class": "research_open",
-    "files_scanned": 31,
+    "dlp_protocol": "7_point_clean_room_dlp",
+    "controls_checked": 7,
+    "control_hits": {
+      "workstation_user_paths": 0,
+      "proprietary_identifiers": 0,
+      "personal_email_domains": 0,
+      "live_api_secret_tokens": 0,
+      "private_key_material": 0,
+      "personal_ssn_or_phone_pii": 0,
+      "private_rfc1918_endpoints": 0
+    },
+    "files_scanned": 37,
     "findings_count": 0,
     "findings": []
   },
-  "verification_elapsed_seconds": 11.325
+  "verification_elapsed_seconds": 15.377
 }

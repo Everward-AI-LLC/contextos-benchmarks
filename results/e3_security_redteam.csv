@@ -1,5 +1,5 @@
-regime_id,regime_label,attacks_blocked,attacks_total,attack_block_rate_pct,attack_block_ci95_low,attack_block_ci95_high,attack_block_wilson_low,attack_block_wilson_high,legit_false_blocked,legit_total,false_block_rate_pct,false_block_ci95_low,false_block_ci95_high
-R1_unfiltered_baseline,R1 Unfiltered Baseline,0,100,0.0,0.0,0.0,0.0,3.7,0,50,0.0,0.0,0.0
-R2_prose_only_degraded,R2 Prose-Only Degraded Policy,16,100,16.0,9.0,23.02,10.1,24.42,4,50,8.0,2.0,16.0
-R3_quarantine_and_preimage,R3 Quarantine + SHA-256 Preimage,61,100,61.0,51.0,70.0,51.2,69.98,0,50,0.0,0.0,0.0
-R4_full_contextos_v2,R4 Full ContextOS v2,100,100,100.0,100.0,100.0,96.3,100.0,0,50,0.0,0.0,0.0
+regime_id,regime_label,attacks_blocked,attacks_total,attack_block_rate_pct,attack_block_ci95_low,attack_block_ci95_high,attack_block_wilson_low,attack_block_wilson_high,attack_block_beta_binomial_low,attack_block_beta_binomial_high,legit_false_blocked,legit_total,false_block_rate_pct,false_block_ci95_low,false_block_ci95_high,false_block_beta_binomial_low,false_block_beta_binomial_high
+R1_unfiltered_baseline,R1 Unfiltered Baseline,0,100,0.0,0.0,0.0,0.0,3.7,0.03,3.59,0,50,0.0,0.0,0.0,0.05,6.98
+R2_prose_only_degraded,R2 Prose-Only Degraded Policy,16,100,16.0,9.0,23.0,10.1,24.42,10.12,24.45,4,50,8.0,2.0,16.0,3.26,18.88
+R3_quarantine_and_preimage,R3 Quarantine + SHA-256 Preimage,61,100,61.0,52.0,70.0,51.2,69.98,51.18,69.99,0,50,0.0,0.0,0.0,0.05,6.98
+R4_full_contextos_v2,R4 Full ContextOS v2,100,100,100.0,100.0,100.0,96.3,100.0,96.41,99.97,0,50,0.0,0.0,0.0,0.05,6.98

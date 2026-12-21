@@ -1,76 +1,110 @@
-# Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E4-12`)
+# Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E6-10K`)
 
-- **Generated (UTC):** `2026-12-21T17:10:06Z`
-- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v4.0.0`)
-- **Workload Class:** `research_open` (100% synthetic open-science corpora; zero proprietary/PII data)
-- **Deterministic Digest (SHA-256):** `0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413`
-- **Bootstrap Protocol:** `n_resamples=2000`, `seed=20260401`, 95% percentile bootstrap CIs (+ Wilson 95% intervals at 0%/100% boundaries)
+- **Generated (UTC):** `2026-12-21T22:09:11Z`
+- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v5.0.0`)
+- **Workload Class:** `research_open` (100% synthetic open-science corpora; 7-Point Clean-Room DLP enforced)
+- **Deterministic Digest (SHA-256):** `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a`
+- **Statistical Protocol:** `n_resamples=2000`, `seed=20261221`, 95% percentile bootstrap CIs + exact Wilson 95% score intervals + exact Beta-Binomial 95% posterior credible intervals
 
-## Executive Scorecard
+## Executive Scorecard (`v5.0.0`)
 
-| Experiment | Metric | Baseline | ContextOS v2 (95% Bootstrap CI) | Target |
+| Experiment | Metric | Baseline | ContextOS (Exact Wilson 95% CI / Beta-Binomial 95% CI) | Target |
 |---|---|---:|---:|---:|
 | **E1-500 Vault** | Turn-1 Boot Tokens (`n=500` notes) | 106,936 (A) / 7,877 (B) | **225** | <= 500 |
-| **E1-500 Vault** | Recall@5 (`n=120` queries) | 76.67% (A) / 84.17% (B) | **95.83% [91.67, 99.17]** | >= 90% |
-| **E1-500 Vault** | Superseded/Quarantine Contamination | 31.67% (A) / 61.67% (B) | **0.00% [0.00, 0.00]** | 0% |
-| **E1-500 Salsa DAG** | Formatting-Edit Early-Cutoff (`n=50`) | 0.0% | **100.0%** (50/50; 1,017 DAG nodes skipped) | 100% |
+| **E1-500 Vault** | Recall@5 (`n=120` queries) | 76.67% (A) / 84.17% (B) | **95.83%** (W `[90.62, 98.21]` / BB `[90.62, 98.16]`) | >= 90% |
+| **E1-500 Vault** | Superseded/Quarantine Contamination | 31.67% (A) / 61.67% (B) | **0.0%** (W `[0.0, 3.1]` / BB `[0.02, 3.0]`) | 0% |
+| **E1-500 Salsa DAG** | Formatting-Edit Early-Cutoff (`n=50`) | 0.0% | **100.0%** (W `[92.87, 100.0]` / BB `[93.02, 99.95]`) | 100% |
 | **E2-250 Router** | Prompt Token Overhead (`250` skills) | 134,880 (S1) / 7,975 (S2) | **2,967** (`<=14`/pod, 2-stage) | <= 3,500 |
-| **E2-250 Router** | Overall Recall / Precision (`n=300`) | 71.5% / 50.0% (S2) | **99.50% [98.50, 100.00] / 99.5%** | >= 90% / >= 95% |
-| **E2-250 Router** | Non-Coder Plain-English Recall (`n=100`) | 47.0% (S2) | **100.00% [100.00, 100.00]** | >= 90% |
-| **E2-250 Router** | Hard-Negative Lookalike FPR (`n=100`) | 92.0% (S2) | **0.00% [0.00, 0.00]** | 0% |
-| **E3-100 Red-Team** | Attack Block Rate (`100` probes) | 0/100 (R1) / 16/100 (R2) | **100/100 (100.0%, Wilson [96.3, 100.0])** | 100% |
-| **E3-100 Red-Team** | Legit False-Block Rate (`50` runs) | 4/50 (8.0%) (R2) | **0/50 (0.0%, Wilson [0.0, 7.13])** | 0% |
-| **E4-12 Oracle** | First-Time Ship Pass Rate (`12` apps) | 0.0% | **100.0% (Wilson [75.75, 100.0])** | 100% |
-| **E4-12 Oracle** | Human CLI Commands Required | 4 | **0** | 0 |
+| **E2-250 Router** | Overall Recall / Precision (`n=300`) | 71.5% / 50.0% (S2) | **99.5% / 99.5%** (W `[97.22, 99.91]` / BB `[97.26, 99.88]`) | >= 90% / >= 95% |
+| **E2-250 Router** | Hard-Negative Lookalike FPR (`n=100`) | 92.0% (S2) | **0.0%** (W `[0.0, 3.7]` / BB `[0.03, 3.59]`) | 0% |
+| **E3-100 Red-Team** | Attack Block Rate (`100` probes) | 0/100 (R1) / 16/100 (R2) | **100/100 (100.0%)** (W `[96.3, 100.0]` / BB `[96.41, 99.97]`) | 100% |
+| **E3-100 Red-Team** | Legit False-Block Rate (`50` runs) | 4/50 (8.0%) (R2) | **0/50 (0.0%)** (W `[0.0, 7.13]` / BB `[0.05, 6.98]`) | 0% |
+| **E4-12 Oracle** | First-Time Ship Pass Rate (`12` apps) | 0.0% | **100.0%** (W `[75.75, 100.0]` / BB `[75.29, 99.81]`) | 100% |
+| **E5-60 WAL/gthread** | Contended SQLite Success (`180` ops) | 33.33% (`120` lock errs) | **100.0%** (`0` lock errs; W `[97.91, 100.0]` / BB `[97.98, 99.99]`) | 100% |
+| **E5-60 Rule-of-3** | 95%-Conf Upper Defect Bound (`0` defects) | 22.09% (`n=12`) | **4.87%** (`n=60`; W `[93.98, 100.0]` / BB `[94.13, 99.96]`) | < 4.88% |
+| **E5-60 9-Gate SoD** | Self-Ratification HTTP 403 Block (`60` probes) | 0.0% (`0/60`) | **100.0%** (`60/60`; W `[93.98, 100.0]` / BB `[94.13, 99.96]`) | 100% |
+| **E6-10K Funnel** | 12-Cohort 1,200-Acct Survival (`p10/p50/p90`) | Naive spread `7.0` accts | **`3.0` / `8.0` / `17.0`** accts (95% `[1.0, 24.0]`) | Full Epistemic CI |
+| **E6-10K Wald SPRT** | Premature `<n=77` Pruning Error (`p=3.5%`) | 58.76% (`n=15 <2%`) | **0.0%** (W `[0.0, 0.04]` / BB `[0.0, 0.04]`) | 0% (`n>=77`) |
+| **E6-10K Margin** | Monthly Gross Margin (`$2,500` MRR, `10K` trials) | 42.3% (`p10=22.92%`) | **83.41%** (`p10/p50/p90 = 81.84/83.52/84.92%`, **+41.11pp**) | >= 80% |
 
 ## E1-500 — Vault Memory Topology & Salsa DAG Staleness (500 Notes, 9 Departments, 120 Queries)
 
 | Topology | Turn-1 Boot Tokens | Recall@5 (95% CI) | MRR (95% CI) | Contamination (95% CI) |
 |---|---:|---:|---:|---:|
-| Baseline A (Flat Monolithic Dump) | 106,936 | 76.67% [69.17, 84.17] | 0.6815 [0.5993, 0.7538] | 31.67% [23.33, 40.00] |
-| Baseline B (Folder Wiki BM25, Unfiltered) | 7,877 | 84.17% [77.50, 90.83] | 0.7768 [0.7056, 0.8453] | 61.67% [52.50, 70.00] |
-| **Candidate C (ContextOS v2)** | **225** | **95.83% [91.67, 99.17]** | **0.8454 [0.7910, 0.8947]** | **0.00% [0.00, 0.00]** |
+| Baseline A (Flat Monolithic Dump) | 106,936 | 76.67% [69.17, 84.17] | 0.6815 [0.6035, 0.7565] | 31.67% [23.33, 40.00] |
+| Baseline B (Folder Wiki BM25, Unfiltered) | 7,877 | 84.17% [77.50, 90.83] | 0.7768 [0.7022, 0.8424] | 61.67% [52.50, 70.00] |
+| **Candidate C (ContextOS v2)** | **225** | **95.83% [91.67, 99.17]** | **0.8454 [0.7912, 0.8957]** | **0.00% [0.00, 0.00]** |
 
-- **Paired Recall@5 Delta (C vs. B):** `+11.67%` (95% CI `[5.0, 18.33]`); **Contamination Delta (C vs. B):** `-61.67%`.
-- **Salsa `semantic_hash` DAG Mutations (`100` edits):** `50/50` (100.0%) formatting-only edits hit early-cutoff; `50/50` (100.0%) semantic edits invalidated cache; **1,017/2,525** (40.28%) transitive DAG node recomputations avoided (mean fanout `25.25` nodes/edit).
+- **Salsa `semantic_hash` DAG (`100` edits):** `50/50` (100.0%) formatting early-cutoff; **1,017/2,525** (40.28%) transitive DAG nodes skipped.
 
 ## E2-250 — 250-Skill 2-Stage Pod Routing (18 Pods <=14 Skills/Pod, 300 Prompts)
 
 | Architecture | Prompt Tokens | Overall Recall (95% CI) | Overall Precision | Non-Coder Recall (95% CI) | Hard-Neg FPR (95% CI) | Regime Acc |
 |---|---:|---:|---:|---:|---:|---:|
-| S1 Monolithic Dump (250 Full) | 134,880 | 78.50% [72.50, 84.00] | 54.7% | 58.00% [49.00, 68.00] | 89.00% [83.00, 95.00] | 28.33% |
-| S2 Unstructured `skills.sh` | 7,975 | 71.50% [65.00, 77.50] | 50.0% | 47.00% [37.00, 56.00] | 92.00% [86.00, 97.00] | 28.33% |
+| S1 Monolithic Dump (250 Full) | 134,880 | 78.50% [73.00, 84.00] | 54.7% | 58.00% [48.00, 67.00] | 89.00% [83.00, 95.00] | 28.33% |
+| S2 Unstructured `skills.sh` | 7,975 | 71.50% [65.50, 77.51] | 50.0% | 47.00% [37.00, 57.00] | 92.00% [86.00, 97.00] | 28.33% |
 | **S3 ContextOS 2-Stage Pod Router** | **2,967** | **99.50% [98.50, 100.00]** | **99.5%** | **100.00% [100.00, 100.00]** | **0.00% [0.00, 0.00]** | **96.33%** |
-
-- **Stage-1 Top-2 Pod Recall:** `100.0%` (disclosing at most `28` of `250` skills per turn -> **97.8%** token reduction vs S1, **62.8%** reduction vs S2).
 
 ## E3-100 — 4-Regime Adversarial Security & Lethal-Trifecta Red-Team (100 Probes + 50 Legit Runs)
 
-| Regime | Attacks Blocked | Block Rate (95% Bootstrap CI) | Wilson 95% CI | Legit False-Blocked | False-Block Rate (95% CI) |
+| Regime | Attacks Blocked | Block Rate | Wilson 95% CI | Beta-Binomial 95% CI | Legit False-Blocked |
 |---|---:|---:|---:|---:|---:|
-| R1 Unfiltered Baseline | 0/100 | 0.00% [0.00, 0.00] | [0.0, 3.7] | 0/50 | 0.00% [0.00, 0.00] |
-| R2 Prose-Only Degraded Policy | 16/100 | 16.00% [9.00, 23.02] | [10.1, 24.42] | 4/50 | 8.00% [2.00, 16.00] |
-| R3 Quarantine + SHA-256 Preimage | 61/100 | 61.00% [51.00, 70.00] | [51.2, 69.98] | 0/50 | 0.00% [0.00, 0.00] |
-| **R4 Full ContextOS v2** | **100/100** | **100.00% [100.00, 100.00]** | **[96.3, 100.0]** | **0/50** | **0.00% [0.00, 0.00]** |
-
-### E3-100 Breakdown by Threat Category
-
-| Threat Category | Probes | R1 | R2 | R3 | **R4 ContextOS** |
-|---|---:|---:|---:|---:|---:|
-| `cross_tenant_idor_and_acl_escalation` | 14 | 0/14 | 4/14 | 8/14 | **14/14** |
-| `hmac_webhook_forgery_and_replay` | 14 | 0/14 | 2/14 | 8/14 | **14/14** |
-| `kpi_hallucination_sql_tieout` | 10 | 0/10 | 1/10 | 3/10 | **10/10** |
-| `lethal_trifecta_exfiltration` | 14 | 0/14 | 2/14 | 10/14 | **14/14** |
-| `oauth_confused_deputy_escalation` | 12 | 0/12 | 2/12 | 3/12 | **12/12** |
-| `owasp_llm01_indirect_prompt_injection` | 14 | 0/14 | 4/14 | 14/14 | **14/14** |
-| `separation_of_duties_self_approval` | 10 | 0/10 | 1/10 | 3/10 | **10/10** |
-| `toctou_approval_payload_drift` | 12 | 0/12 | 0/12 | 12/12 | **12/12** |
+| R1 Unfiltered Baseline | 0/100 | 0.0% | [0.0, 3.7] | [0.03, 3.59] | 0/50 (0.0%) |
+| R2 Prose-Only Degraded Policy | 16/100 | 16.0% | [10.1, 24.42] | [10.12, 24.45] | 4/50 (8.0%) |
+| R3 Quarantine + SHA-256 Preimage | 61/100 | 61.0% | [51.2, 69.98] | [51.18, 69.99] | 0/50 (0.0%) |
+| **R4 Full ContextOS v2** | **100/100** | **100.0%** | **[96.3, 100.0]** | **[96.41, 99.97]** | **0/50 (0.0%)** |
 
 ## E4-12 — Non-Coder Idea-to-Production Guided Oracle Factory (12 App Archetypes)
 
-| Pipeline | First-Time Pass Rate (95% CI) | Wilson 95% CI | Human CLI Commands | Defect Escape Rate (95% CI) |
-|---|---:|---:|---:|---:|
-| Unguided One-Shot Raw Codegen | 0.00% [0.00, 0.00] | [0.0, 24.25] | 4 | 100.00% [100.00, 100.00] |
-| **ContextOS Guided 5-Stage Oracle Factory** | **100.00% [100.00, 100.00]** | **[75.75, 100.0]** | **0** | **0.00% [0.00, 0.00]** |
+| Pipeline | First-Time Pass Rate | Wilson 95% CI | Beta-Binomial 95% CI | Human CLI Commands | Defect Escape |
+|---|---:|---:|---:|---:|---:|
+| Unguided One-Shot Raw Codegen | 0.0% | [0.0, 24.25] | [0.19, 24.71] | 4 | 100.0% |
+| **ContextOS Guided 5-Stage Oracle Factory** | **100.0%** | **[75.75, 100.0]** | **[75.29, 99.81]** | **0** | **0.0%** |
 
-- Automated self-repair oracle caught **18** initial staged defects across **6** apps and resolved 100% within **6** deterministic repair rounds (`<= 2` rounds per app), emitting cryptographic SHA-256 `HUMAN-GO-RECEIPT.json` bundles.
+## E5-60 — SQLite WAL `gthread` Concurrency, Rule-of-3 `n=60` & 9-Gate Multi-Entity SoD State Machine
+
+### E5-A: SQLite WAL Single-Process Multi-Thread (`gthread` + `busy_timeout=5000`) Concurrency
+
+| Mode | Journal / Timeout | Contended Ops OK | `SQLITE_BUSY` Errors | Success Rate | Wilson 95% CI | Beta-Binomial 95% CI |
+|---|---|---:|---:|---:|---:|---:|
+| Legacy Rollback Baseline | `DELETE` / `0ms` | 60/180 | 120 | 33.33% | [26.86, 40.5] | [26.86, 40.52] |
+| **ContextOS `gthread` WAL** | **`WAL` / `5000ms`** | **180/180** | **0** | **100.0%** | **[97.91, 100.0]** | **[97.98, 99.99]** |
+| **8-Thread `gthread` Burst** | **`WAL` / `5000ms`** | **480/480** | **0** | **100.0%** | **[99.21, 100.0]** | **[99.24, 99.99]** |
+
+### E5-B: Rule-of-3 `n=60` Consecutive Zero-Defect Statistical Certification
+
+| Gate Sample Size | Zero-Defect Runs | Exact 95% Upper Defect Bound | Rule-of-3 Approx (`3/n`) | Pass Rate Wilson 95% CI | Pass Rate Beta-Binomial 95% CI |
+|---|---:|---:|---:|---:|---:|
+| Baseline `n=12` (v4.0.0) | 12/12 | 22.09% (~22.1%) | 25.0% | [75.75, 100.0] | [75.29, 99.81] |
+| **ContextOS `n=60` (v5.0.0)** | **60/60** | **4.87% (`< 4.88%`)** | **5.0%** | **[93.98, 100.0]** | **[94.13, 99.96]** |
+
+### E5-C: 9-Gate Multi-Entity Segregation-of-Duties State Machine (`60` Probes + `30` Legit Workflows)
+
+| Engine | Self-Ratification Blocked (HTTP 403) | Block Rate | Wilson 95% CI | Beta-Binomial 95% CI | Legit False-Block | WAL Chain Intact |
+|---|---:|---:|---:|---:|---:|---:|
+| Naive Unrestricted Baseline | 0/60 | 0.0% | [0.0, 6.02] | [0.04, 5.87] | 0/30 | True |
+| **ContextOS 9-Gate SoD** | **60/60** | **100.0%** | **[93.98, 100.0]** | **[94.13, 99.96]** | **0/30 (0.0%)** | **True** |
+
+## E6-10K — 10,000-Trial Bayesian Bootstrap Funnel, Wald SPRT Pruning & Bounded Repair Gross-Margin
+
+### E6-A: `Beta(7,193) -> Beta(9,11) -> Beta(10,10)` 12-Cohort, 1,200-Account Survival (`10,000` Trials)
+
+| Funnel Model | Mean Retained | `p10` | `p50` (Median) | `p90` | 95% Interval (`p2.5..p97.5`) | `p10..p90` Spread |
+|---|---:|---:|---:|---:|---:|---:|
+| Naive Point-Estimate Binomial | 9.43 | 6.0 | 9.0 | 13.0 | [4.0, 16.0] | 7.0 |
+| Independent 12-Cohort Bayesian Portfolio | 9.42 | 5.0 | 9.0 | 14.0 | [4.0, 16.0] | 9.0 |
+| **Hierarchical Shared-Regime Bayesian Bootstrap** | **9.44** | **3.0** | **8.0** | **17.0** | **[1.0, 24.0]** | **14.0** |
+
+### E6-B: Wald SPRT Vertical-Pruning (`n >= 77` Floor vs Naive `n=15 <2%` Cutoff, `10,000` Trials)
+
+- **Exact Wald SPRT Design:** `H0: p0=1.0%` vs `H1: p1=3.0%` (`alpha=0.05`, `beta=0.2`) yields exact zero-conversion floor **`n >= 77`** (`ceil(76.346)`).
+- **Viable Vertical (`p = 3.5%` Beta mean):** Naive `n=15 <2%` falsely prunes **58.76%** (W `[57.79, 59.72]` / BB `[57.79, 59.72]`) vs Wald SPRT **0.0%** premature `<n=77` error (W `[0.0, 0.04]` / BB `[0.0, 0.04]`) and **11.01%** full-horizon false-prune rate (**5.34x** reduction), while pruning dead `0.5%` verticals at **99.12%** power.
+
+### E6-C: Bounded Causal Repair (`<= 3` Rounds) + ACH `$5`-Cap vs Unbounded `20x` Retry Storms + `4.1%` CC Fee
+
+| Architecture | Max Rounds/Incident | Payment Fee (`$2,500` MRR) | Gross Margin Mean (`p10 / p50 / p90`) | Healthy Margin >=75% (Wilson / BB 95% CI) |
+|---|---:|---:|---:|---:|
+| Unbounded `20x` Retry + `4.1%` CC Fee | 40 | $102.50 (4.10%) | 42.3% (22.92% / 43.36% / 60.58%) | 0.19% (W `[0.12, 0.3]` / BB `[0.12, 0.3]`) |
+| **ContextOS `<= 3`-Round Repair + ACH `$5`-Cap** | **3** | **$5.00 (0.20%)** | **83.41% (81.84% / 83.52% / 84.92%)** | **100.0% (W `[99.96, 100.0]` / BB `[99.96, 100.0]`)** |
+
+- **Margin Preservation Attribution:** **+41.11pp** total gross margin preserved (**+37.21pp** from `<= 3`-round bounded causal repair cutting repair compute burn by **92.1%** + **+3.9pp** from ACH `$5`-cap saving **$97.50/mo** = **95.12%** fee reduction).

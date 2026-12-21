@@ -1,0 +1,8 @@
+sub_benchmark,arm,n_trials,metric,mean,p10,p50,p90,ci95_low,ci95_high
+bayesian_funnel_12cohort_1200accts,bayesian_hierarchical_shared_regime,10000,retained_accounts,9.44,3.0,8.0,17.0,1.0,24.0
+bayesian_funnel_12cohort_1200accts,bayesian_independent_12cohort_portfolio,10000,retained_accounts,9.42,5.0,9.0,14.0,4.0,16.0
+bayesian_funnel_12cohort_1200accts,naive_point_estimate_binomial,10000,retained_accounts,9.43,6.0,9.0,13.0,4.0,16.0
+wald_sprt_vertical_pruning_p3_5,naive_n15_lt2pct_cutoff,10000,false_prune_rate_pct,58.76,57.79,58.76,59.72,57.79,59.72
+wald_sprt_vertical_pruning_p3_5,wald_sprt_n77_premature_lt77,10000,premature_prune_lt77_pct,0.0,0.0,0.0,0.04,0.0,0.04
+bounded_repair_gross_margin,baseline_unbounded_20x_plus_cc_4_1pct,10000,gross_margin_pct,42.3,22.92,43.36,60.58,10.04,67.72
+bounded_repair_gross_margin,contextos_bounded_3round_plus_ach_5cap,10000,gross_margin_pct,83.41,81.84,83.52,84.92,80.72,85.48

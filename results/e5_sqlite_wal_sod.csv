@@ -1,0 +1,8 @@
+sub_benchmark,arm,sample_n,metric_name,value,wilson_ci95_low,wilson_ci95_high,beta_binomial_ci95_low,beta_binomial_ci95_high,extra_detail
+wal_contention_180ops,baseline_delete_busy0,180,contention_success_rate_pct,33.33,26.86,40.5,26.86,40.52,sqlite_busy_errors=120
+wal_contention_180ops,contextos_wal_gthread_busy5000,180,contention_success_rate_pct,100.0,97.91,100.0,97.98,99.99,sqlite_busy_errors=0
+gthread_8thread_burst_480ops,contextos_wal_gthread_busy5000,480,burst_completion_rate_pct,100.0,99.21,100.0,99.24,99.99,lost_updates=0
+rule_of_3_zero_defect_gate,baseline_n12_zero_defect,12,exact_95_upper_defect_bound_pct,22.09,0.0,24.25,0.19,24.71,rule_of_3_approx=25.0%
+rule_of_3_zero_defect_gate,contextos_n60_zero_defect,60,exact_95_upper_defect_bound_pct,4.87,0.0,6.02,0.04,5.87,rule_of_3_approx=5.0%
+nine_gate_sod_state_machine,baseline_naive_no_sod,60,self_ratification_http_403_block_rate_pct,0.0,0.0,6.02,0.04,5.87,legit_false_blocked=0/30
+nine_gate_sod_state_machine,contextos_9gate_sod,60,self_ratification_http_403_block_rate_pct,100.0,93.98,100.0,94.13,99.96,legit_false_blocked=0/30

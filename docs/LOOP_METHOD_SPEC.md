@@ -1,26 +1,28 @@
 # ContextOS Empirical Benchmark Suite — Methodological & Protocol Specification (`LOOP_METHOD_SPEC`)
 
-- **Specification Version:** `4.0.0`
+- **Specification Version:** `5.0.0`
 - **Workload Class:** `WORKLOAD_CLASS=research_open`
 - **License:** Apache-2.0
-- **Statistical Seed:** PCG64 `seed = 20260401`, `n_resamples = 2,000` (95% percentile bootstrap CIs + Wilson 95% binomial score intervals)
+- **Statistical Seed:** PCG64 `seed = 20261221`, `n_resamples = 2,000` (95% percentile bootstrap CIs + exact Wilson 95% binomial score intervals + exact Beta-Binomial 95% posterior credible intervals + `10,000`-trial Monte Carlo in E6)
 - **Target Review Programs:** Google TPU Research Cloud (TRC), Lambda Research Grants, OpenAI Researcher Access
 
 ---
 
 ## 1. Purpose & Open-Science Design Guardrails
 
-Modern agentic workflows fail in four structural ways that standard single-turn chat benchmarks rarely isolate:
+Modern agentic workflows fail in six structural ways that standard single-turn chat benchmarks rarely isolate:
 
 1. **Temporal & Trust Contamination in Long-Term Memory (E1-500):** Flat retrieval indexes blend superseded historical rules and untrusted external clips into active agent context while inflating Turn-1 boot tokens linearly with corpus size.
 2. **Flat Tool/Skill Routing Collapse at Scale (E2-250):** Injecting hundreds of full tool definitions or unstructured short descriptions degrades plain-English recall, inflates token cost linearly, and triggers high false-positive rates on hard-negative lookalikes.
 3. **Composable Security & Confused-Deputy Failures (E3-100):** Prose-only prompt guardrails fail against indirect prompt injection (OWASP LLM01), Lethal Trifecta exfiltration (`untrusted_input + sensitive_vault + external_sink`), TOCTOU approval drift, HMAC replay, OAuth confused-deputy escalation, cross-tenant IDOR, self-approval SoD bypasses, and untied KPI hallucinations.
 4. **Unverified One-Shot Application Synthesis (E4-12):** Unguided single-shot code generation routinely escapes broken syntax, missing SHA-256 CSP headers, WCAG contrast/tap-target violations, and leaked secrets while requiring manual CLI intervention.
+5. **Embedded State-Store Lock Contention, Small-Sample Certification & Self-Ratification Governance (E5-60):** Default rollback-journal SQLite deployments hit `SQLITE_BUSY` failures under concurrent writes/reads, `n=12` zero-defect checks leave a `22.1%` 95%-confidence upper defect risk, and naive approval workflows allow self-ratification via alias/delegation/dual-hat bypasses.
+6. **Epistemic Funnel Risk, Premature Vertical Pruning & Unbounded Agent Margin Erosion (E6-10K):** Point-estimate funnels understate downside survival variance, naive `n=15 <2%` cutoffs prematurely kill viable verticals (`>58%` false-prune error), and unbounded `20x` agent retry storms combined with `4.1%` credit-card fees erode enterprise SaaS gross margins below `50%`.
 
-### Hard Open-Science Guardrails
-- **100% Synthetic Data:** Every markdown document, skill specification, attack fixture, tenant ID, `.test` domain, and application archetype is deterministically generated in-repo under `WORKLOAD_CLASS=research_open`.
-- **Zero Proprietary or Personal Leakage:** No client data, no personal founder/partner identifiers, no personal email domains, and no hardcoded workstation paths exist in code, tests, docs, or generated receipts. This invariant is enforced automatically on every verification pass by `benchmarks/dlp_audit.py`.
-- **Offline Determinism:** Zero live external network calls or stochastic remote LLM API calls are required to execute or audit the suite. Every cryptographic primitive (HMAC-SHA256, SHA-256 preimage, SQLite FTS5, Node.js `node --check`, WCAG luminance math) runs natively against real local artifacts.
+### Hard Open-Science Guardrails (7-Point Clean-Room DLP)
+- **100% Synthetic Data:** Every markdown document, skill specification, attack fixture, legal entity, `.test` domain, and financial/application archetype is deterministically generated in-repo under `WORKLOAD_CLASS=research_open`.
+- **Zero Proprietary or Personal Leakage:** Enforced automatically across all source, doc, and generated `results/` files by `benchmarks/dlp_audit.py` across 7 clean-room controls: (1) workstation/user paths, (2) proprietary identifiers, (3) personal email domains, (4) live API secret tokens, (5) PEM private key material, (6) SSN/PII patterns, and (7) private RFC-1918 endpoints.
+- **Offline Determinism:** Zero live external network calls or stochastic remote LLM API calls are required to execute or audit the suite. Every cryptographic primitive (HMAC-SHA256, SHA-256 preimage, SQLite WAL & FTS5, Node.js `node --check`, WCAG luminance math, exact regularized incomplete beta, Wald SPRT) runs natively against local artifacts.
 
 ---
 
@@ -110,18 +112,62 @@ Across 12 diverse enterprise application archetypes (quote margin checker, onboa
 
 ---
 
-## 6. Statistical & Reproducibility Verification Protocol
+## 6. Experiment E5-60: SQLite WAL `gthread` Concurrency, Rule-of-3 `n=60` Certification & 9-Gate SoD State Machine
 
-1. **95% Bootstrap Confidence Intervals:** Every rate and continuous metric computes a 2,000-resample percentile bootstrap 95% CI using a fixed PCG64 seed (`20260401`) in `benchmarks/stats.py`.
-2. **Wilson 95% Score Intervals:** Because bootstrap percentile intervals collapse to `[100.0, 100.0]` or `[0.0, 0.0]` at boundary proportions, every binary rate also reports the exact 95% Wilson score interval to give peer reviewers honest finite-sample lower/upper bounds (e.g., `100/100` -> `[96.30, 100.00]`; `12/12` -> `[75.75, 100.00]`).
-3. **Paired Bootstrap Delta CIs:** Key comparisons report paired item-level differences $\Delta = \text{Candidate} - \text{Baseline}$ with 95% bootstrap CIs.
-4. **Dual-Run Parity Verification (`--verify-reproducibility`):** `run_all.py --verify-reproducibility` executes E1–E4 twice in isolated temporary directories, strips only wall-clock latency/timestamp fields, computes canonical SHA-256 digests over all metrics, asserts `digest_run1 == digest_run2`, runs the full repo + results DLP leak audit, and writes JSON, Markdown, and CSV receipts in `< 30s`.
+### 6.1 SQLite WAL Single-Process Multi-Thread (`gthread` + `busy_timeout=5000`) Concurrency
+E5-60 compares two real on-disk SQLite configurations under identical `PRAGMA synchronous=NORMAL` settings:
+- **Legacy Baseline:** `PRAGMA journal_mode=DELETE; PRAGMA busy_timeout=0;` (`timeout=0.0`).
+- **ContextOS Single-Process Multi-Thread (`gthread`):** `workers=1, threads=8`, `PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;`.
+
+Across `60` synchronized multi-thread lock-contention rounds (`180` real SQLite operations per mode) plus an `8`-thread `gthread` burst of `480` mixed read/write operations (`240` writes + `240` concurrent snapshot reads), E5 verifies `0/180` and `0/480` `SQLITE_BUSY` errors, `0` lost updates, and deterministic SHA-256 ledger integrity vs. `120/180` (`66.67%`) lock errors under the legacy rollback journal.
+
+### 6.2 Rule-of-3 `n=60` Consecutive Zero-Defect Statistical Certification
+When $0$ defects occur across $n$ independent clean-room release verification builds, the exact one-sided $(1 - \alpha)$ binomial upper bound on true defect probability $p$ solves $(1 - p_{\text{upper}})^n = \alpha$:
+
+$$p_{\text{upper}}(n; 95\%) = 1 - 0.05^{1/n}$$
+
+- At $n = 12$ (v4.0.0 baseline): $p_{\text{upper}}(12) = 1 - 0.05^{1/12} = 22.09\%$ ($\approx 22.1\%$; Rule-of-3 $3/12 = 25.00\%$).
+- At $n = 60$ (v5.0.0 gate): $p_{\text{upper}}(60) = 1 - 0.05^{1/60} = 4.87\%$ ($< 4.88\%$; Rule-of-3 $3/60 = 5.00\%$), a **4.54x** tightening of worst-case defect risk (`-17.22pp`).
+
+### 6.3 9-Gate Multi-Entity Segregation-of-Duties (SoD) State Machine
+Backed by a SHA-256 hash-chained SQLite WAL audit log across 3 isolated synthetic legal entities (`entity-northwind-ops`, `entity-meridian-fin`, `entity-apex-health`), the state machine enforces strict linear progression across `G1_INTAKE_SCHEMA_VALIDATED` through `G9_EXECUTION_COMMITTED`. Across `60` adversarial probes (direct `Maker == Checker`, canonical OID `+alias`/dot/case variants, circular delegation proxies, Tier-3 Controller dual-hat, cross-entity shadow ratification, and gate-skip/preimage tamper) plus `30` legitimate dual-control workflows, E5 proves `60/60` (`100.0%`) HTTP `403 Forbidden` blocking and `0/30` (`0.0%`) false-blocking.
 
 ---
 
-## 7. Honest Scope & Limitations Disclosure
+## 7. Experiment E6-10K: 10,000-Trial Bayesian Bootstrap Funnel, Wald SPRT Vertical-Pruning & Gross-Margin Control
+
+### 7.1 10,000-Trial Bayesian Bootstrap Funnel (`Beta(7,193) -> Beta(9,11) -> Beta(10,10)`)
+Over `10,000` seeded PCG64 trials (`seed = 20261221`) across `12` cohorts $\times 100$ accounts $= 1,200$ accounts, E6 models a 3-stage acquisition-to-retention funnel:
+- Stage 1 (Outreach $\to$ Qualified): $p_1 \sim \text{Beta}(7, 193)$ ($\mathbb{E}[p_1] = 3.50\%$)
+- Stage 2 (Qualified $\to$ Paid Pilot): $p_2 \sim \text{Beta}(9, 11)$ ($\mathbb{E}[p_2] = 45.00\%$)
+- Stage 3 (Paid Pilot $\to$ Retained Annual Account): $p_3 \sim \text{Beta}(10, 10)$ ($\mathbb{E}[p_3] = 50.00\%$)
+
+Comparing Hierarchical Shared-Regime Bayesian Bootstrap, Independent 12-Cohort Diversified Portfolio, and Naive Point-Estimate Binomial baselines demonstrates that naive point estimates understate the `p10..p90` survival spread by `2.00x` (`7.0` vs. `14.0` accounts).
+
+### 7.2 Wald SPRT Vertical-Pruning (`n >= 77` Zero-Conversion Floor)
+Testing $H_0: p_0 = 1.0\%$ (unviable vertical floor) vs. $H_1: p_1 = 3.0\%$ (viable target) at $\alpha = 0.05, \beta = 0.20$ yields Wald lower boundary $B = \beta / (1 - \alpha) = 0.210526$ and exact minimum zero-conversion sample size:
+
+$$n_{\min} = \left\lceil \frac{\ln(\beta / (1 - \alpha))}{\ln((1 - p_1) / (1 - p_0))} \right\rceil = \left\lceil \frac{\ln(0.20 / 0.95)}{\ln(0.97 / 0.99)} \right\rceil = \lceil 76.346 \rceil = 77$$
+
+Across `10,000` sequential trials on viable `3.5%` verticals, naive `n=15 <2%` cutoffs falsely prune `58.76%` of viable verticals (analytic $(1-0.035)^{15} = 58.60\%$), whereas Wald SPRT eliminates `100%` of premature `<n=77` pruning (`0.00%`, Wilson `[0.00, 0.04]`) and cuts full-horizon false-prune errors by `5.34x` (`11.01%`) while pruning dead `0.5%` verticals with `99.12%` power.
+
+### 7.3 Bounded Causal Repair (`<= 3` Rounds) + ACH `$5`-Cap Gross-Margin Control
+Across `10,000` Monte Carlo enterprise account-months (`$2,500/mo` synthetic invoice, `120` monthly workflows, exception rate $\text{Beta}(12, 88)$), E6 compares unbounded `20x` agent retry storms + `4.1%` credit-card fees (`$102.50/mo`) against ContextOS `<= 3`-round bounded causal repair + ACH `0.8%` capped at `$5.00` (`$5.00/mo`), quantifying `+41.11pp` gross-margin preservation (`83.41%` vs. `42.30%`), `92.10%` repair-compute burn reduction, and `95.12%` payment-fee reduction.
+
+---
+
+## 8. Statistical & Reproducibility Verification Protocol
+
+1. **95% Bootstrap Confidence Intervals:** Continuous metrics and paired deltas compute `2,000`-resample percentile bootstrap 95% CIs using fixed PCG64 `seed = 20261221` in `benchmarks/stats.py`.
+2. **Exact Wilson 95% Score Intervals & Exact Beta-Binomial 95% Credible Intervals:** Every headline binary proportion reports both the exact Wilson 95% score interval and the exact equal-tailed Beta-Binomial 95% posterior credible interval under a uniform $\text{Beta}(1, 1)$ prior, computed analytically via modified Lentz continued-fraction evaluation of the regularized incomplete beta function $I_x(a, b)$ and monotone bisection (`benchmarks/stats.py`).
+3. **Dual-Run Parity Verification (`--verify-reproducibility`):** `run_all.py --verify-reproducibility` executes E1–E6 twice in isolated temporary directories, strips only wall-clock latency/timestamp fields, computes canonical SHA-256 digests over all metrics, asserts `digest_run1 == digest_run2`, runs the 7-Point Clean-Room DLP leak audit, and writes JSON, Markdown, and CSV receipts in `< 30s`.
+
+---
+
+## 9. Honest Scope & Limitations Disclosure
 
 For transparent technical peer review (TRC / Lambda / OpenAI Researcher Access):
-- **Deterministic Offline Proxies vs. Frontier Neural Models:** E1-500 and E2-250 evaluate architectural invariants (bi-temporal filtering, Salsa AST early-cutoff, 2-stage `<=14`-skill pod disclosure, negative exclusions, and token scaling laws) using deterministic local TF-IDF / truncated SVD-LSA / SQLite FTS5 scoring rather than non-deterministic hosted neural embeddings or live LLM weights. Results isolate architectural gains cleanly; end-to-end live LLM evaluations on frontier checkpoints are complementary future work (and a primary motivation for compute grant requests).
-- **Synthetic Enterprise Corpus:** All 500 notes, 250 skills, 100 adversarial probes, and 12 app archetypes are open-science synthetic fixtures (`WORKLOAD_CLASS=research_open`). While modeled closely on real enterprise failure modes (OWASP LLM01, Lethal Trifecta, TOCTOU, OAuth confused-deputy, IDOR), real production corpora may contain additional domain noise or unseen adversarial encodings.
-- **E4-12 Deterministic Self-Repair:** E4-12 measures the deterministic oracle verification and rule-based repair loop over realistic staged defect classes rather than sampling stochastic frontier LLM code completions live during CI.
+- **Deterministic Offline Proxies vs. Frontier Neural Models:** E1-500 and E2-250 evaluate architectural invariants (bi-temporal filtering, Salsa AST early-cutoff, 2-stage `<=14`-skill pod disclosure, negative exclusions, and token scaling laws) using deterministic local TF-IDF / truncated SVD-LSA / SQLite FTS5 scoring rather than non-deterministic hosted neural embeddings or live LLM weights. Results isolate architectural gains cleanly; end-to-end live LLM evaluations on frontier checkpoints are complementary future work.
+- **Synthetic Enterprise Corpora & Unit-Economics Parameters:** All 500 notes, 250 skills, 100 adversarial probes, 12 app archetypes, 3 legal entities, and E6 SaaS/funnel/cost distributions are open-science synthetic fixtures (`WORKLOAD_CLASS=research_open`). Real production workloads vary by domain, LLM token pricing, and cohort seasonality.
+- **E4-12 & E5-60 Deterministic Verification:** E4-12 and E5-60 verify deterministic oracle repair loops, real on-disk SQLite WAL concurrency, and 9-gate SoD enforcement locally rather than depending on live external payment processors or cloud-hosted multi-region databases.
+
