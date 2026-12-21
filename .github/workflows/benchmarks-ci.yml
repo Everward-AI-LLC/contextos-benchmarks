@@ -1,10 +1,13 @@
-name: ContextOS Empirical Benchmarks CI (E1-E4)
+name: ContextOS Flagship Open-Science Benchmarks CI (E1-500 .. E4-12)
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
     branches: [main]
+
+env:
+  WORKLOAD_CLASS: research_open
 
 jobs:
   empirical-benchmarks:
@@ -14,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - uses: actions/setup-python@v5
         with:
@@ -25,6 +28,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Execute E1..E4 Empirical Benchmark Suite
+      - name: Run full pytest verification suite
         run: |
           pytest -v --basetemp=/tmp/everward-bench-pytest
+
+      - name: Verify dual-run reproducibility (<30s) & zero DLP leaks
+        run: |
+          python run_all.py --verify-reproducibility
+
+      - name: Verify CSV, JSON, and Markdown receipt presence
+        run: |
+          test -s results/empirical_benchmark_report.json
+          test -s results/empirical_benchmark_report.md
+          test -s results/summary_metrics.csv
+          test -s results/e1_vault_topology.csv
+          test -s results/e2_skill_routing.csv
+          test -s results/e3_security_redteam.csv
+          test -s results/e4_idea_to_prod.csv

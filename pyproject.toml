@@ -1,11 +1,14 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "everward-empirical-bench"
-version = "3.0.0"
-description = "Deterministic Empirical Benchmark Suite (E1..E4) for Everward ContextOS"
+version = "4.0.0"
+description = "Flagship Open-Science Deterministic Benchmark Suite (E1-500 .. E4-12) for Everward ContextOS"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
@@ -16,6 +19,10 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["benchmarks*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
