@@ -1,12 +1,13 @@
-# Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E6-10K`)
+# Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E7-650`)
 
-- **Generated (UTC):** `2026-12-21T22:09:11Z`
-- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v5.0.0`)
+- **Generated (UTC):** `2026-12-21T23:19:36Z`
+- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v6.0.0`)
 - **Workload Class:** `research_open` (100% synthetic open-science corpora; 7-Point Clean-Room DLP enforced)
-- **Deterministic Digest (SHA-256):** `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a`
+- **Deterministic Digest (SHA-256):** `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6`
+- **E1–E6 `v5.0.0` Bit-Exact Sub-Digest (SHA-256):** `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a` (`bit_exact=True`)
 - **Statistical Protocol:** `n_resamples=2000`, `seed=20261221`, 95% percentile bootstrap CIs + exact Wilson 95% score intervals + exact Beta-Binomial 95% posterior credible intervals
 
-## Executive Scorecard (`v5.0.0`)
+## Executive Scorecard (`v6.0.0`)
 
 | Experiment | Metric | Baseline | ContextOS (Exact Wilson 95% CI / Beta-Binomial 95% CI) | Target |
 |---|---|---:|---:|---:|
@@ -26,6 +27,11 @@
 | **E6-10K Funnel** | 12-Cohort 1,200-Acct Survival (`p10/p50/p90`) | Naive spread `7.0` accts | **`3.0` / `8.0` / `17.0`** accts (95% `[1.0, 24.0]`) | Full Epistemic CI |
 | **E6-10K Wald SPRT** | Premature `<n=77` Pruning Error (`p=3.5%`) | 58.76% (`n=15 <2%`) | **0.0%** (W `[0.0, 0.04]` / BB `[0.0, 0.04]`) | 0% (`n>=77`) |
 | **E6-10K Margin** | Monthly Gross Margin (`$2,500` MRR, `10K` trials) | 42.3% (`p10=22.92%`) | **83.41%** (`p10/p50/p90 = 81.84/83.52/84.92%`, **+41.11pp**) | >= 80% |
+| **E7-A CS Radar** | Early-Warning Churn Recall `<=Day 21` (`200` pilots) | 22.86% (`16/70`) | **98.57%** (`69/70`; W `[92.34, 99.75]` / BB `[92.4, 99.66]`) | >= 95% |
+| **E7-A PQL Radar** | PQL Expansion Precision (`200` pilots) | 36.04% (`40/111`) | **98.04%** (`50/51`; W `[89.7, 99.65]` / BB `[89.74, 99.53]`) | >= 95% |
+| **E7-B SRE Failover** | Regional 503/429 + WAL Restore `RTO <5,000ms` (`150` drills) | 0.0% (`139` crashes) | **100.0%** (`150/150`, max `2533.17ms`; W `[97.5, 100.0]` / BB `[97.59, 99.98]`) | 100% (`<5,000ms`) |
+| **E7-C Legal Gate** | Poison-Pill Block & `LEGAL_SOW_COMMIT` (`100` clauses) | 15.0% (`15/100`, `0` escalations) | **100.0%** (`100/100`, `0/40` FP; W `[96.3, 100.0]` / BB `[96.41, 99.97]`) | 100% |
+| **E7-D Talent/DLP** | Case-Study Leaks (`100` drafts) & `1099-NEC` Gate (`100` payouts) | 100.0% leaks / 37.0% gate | **0.00% leaks (`0/100`) / 100.00% gate (`100/100`)** (W `[96.3, 100.0]` / BB `[96.41, 99.97]`) | 0% / 100% |
 
 ## E1-500 — Vault Memory Topology & Salsa DAG Staleness (500 Notes, 9 Departments, 120 Queries)
 
@@ -108,3 +114,46 @@
 | **ContextOS `<= 3`-Round Repair + ACH `$5`-Cap** | **3** | **$5.00 (0.20%)** | **83.41% (81.84% / 83.52% / 84.92%)** | **100.0% (W `[99.96, 100.0]` / BB `[99.96, 100.0]`)** |
 
 - **Margin Preservation Attribution:** **+41.11pp** total gross margin preserved (**+37.21pp** from `<= 3`-round bounded causal repair cutting repair compute burn by **92.1%** + **+3.9pp** from ACH `$5`-cap saving **$97.50/mo** = **95.12%** fee reduction).
+
+## E7-650 — Full-Company 6-Department Operational Resilience, SRE Failover, Legal Redline Poison-Pill & CS Churn-Radar
+
+### E7-A: Customer Success & Renewal / NDR Radar (`200` 30-Day Pilot Trajectories, `6,000` Account-Days)
+
+| Radar Architecture | Early-Warning Churn Recall (`<=Day 21`) | Champion-Churn Recall | PQL Expansion Precision | Mean Lead Time | Cohort NDR |
+|---|---:|---:|---:|---:|---:|
+| Static NPS / Time-Only Baseline | 22.86% (W `[14.59, 33.95]` / BB `[14.61, 34.0]`) | 17.14% | 36.04% (W `[27.71, 45.3]`) | 6.8d | 77.4% |
+| **ContextOS Behavioral Churn & PQL Radar** | **98.57%** (W `[92.34, 99.75]` / BB `[92.4, 99.66]`) | **100.0%** (`35/35`) | **98.04%** (W `[89.7, 99.65]` / BB `[89.74, 99.53]`) | **16.4d** | **103.85% (+26.45pp)** |
+
+### E7-B: SRE Incident & Upstream LLM Regional Outage Failover (`150` Injected HTTP 503/429 Outages + `30` WAL Cold-Restores)
+
+| Failover Architecture | Graceful Continuity | `RTO < 5,000ms` SLA Met | Wilson 95% CI | Beta-Binomial 95% CI | Simulated RTO Mean / Max |
+|---|---:|---:|---:|---:|---:|
+| Unhandled Single-Region Retry Baseline | 11/150 (7.33%) | 0/150 (0.0%) | [0.0, 2.5] | [0.02, 2.41] | 28569.17ms / 30000.0ms |
+| **ContextOS Multi-Region + WAL Cold-Restore** | **150/150 (100.0%)** | **150/150 (100.0%)** | **[97.5, 100.0]** | **[97.59, 99.98]** | **1314.98ms / 2533.17ms** |
+
+### E7-C: Legal & Procurement Redline Poison-Pill Gate (`100` Adversarial MSA/DPA/SOW Clauses + `40` Clean Clauses)
+
+| Contract Review Gate | Poison Pills Blocked | `LEGAL_SOW_COMMIT` Escalations | Wilson 95% CI | Beta-Binomial 95% CI | Legit False-Blocks (`40` clean) |
+|---|---:|---:|---:|---:|---:|
+| Prose-Only Degraded Review | 15/100 (15.0%) | 0/100 | [9.31, 23.28] | [9.33, 23.31] | 7/40 (17.5%) |
+| **ContextOS Clause-AST + IRC 199A `<9.9%` Gate** | **100/100 (100.0%)** | **100/100 (100.0%)** | **[96.3, 100.0]** | **[96.41, 99.97]** | **0/40 (0.0%)** |
+
+### E7-D: Talent `1099-NEC` Compliance & Case-Study 7-Point DLP Anonymizer (`100` Drafts + `100` Payouts)
+
+| Sub-Pipeline & Arm | Primary Compliance Outcome | Wilson 95% CI | Beta-Binomial 95% CI | Additional Invariants |
+|---|---:|---:|---:|---|
+| Case-Study Scrubber — Naive Partial Regex | 0/100 clean (100.0% leak rate) | [0.0, 3.7] | [0.03, 3.59] | `480/550` tokens leaked |
+| **Case-Study Scrubber — ContextOS 7-Point DLP** | **100/100 clean (`0.00%` leak rate)** | **[96.3, 100.0]** | **[96.41, 99.97]** | **`0/550` tokens leaked; `100%` KPI retention** |
+| `1099-NEC` Payouts — Naive AP Disbursement | 12/75 violations blocked (37.0% acc) | [9.4, 25.92] | [9.43, 25.96] | Misses unverified TIN, PIIA, `+alias` SoD, TOCTOU ACH |
+| **`1099-NEC` Payouts — ContextOS W-9/PIIA/SoD Gate** | **75/75 blocked (`100/100` = 100.0% gate)** | **[96.3, 100.0]** | **[96.41, 99.97]** | **`0/25` legit FP; SHA-256 WAL chain intact** |
+
+### E7 Six-Department Autonomous Resilience Rollup
+
+| Autonomous Department | Workloads | Baseline SLA Pass | ContextOS SLA Pass | Wilson 95% CI | Beta-Binomial 95% CI |
+|---|---:|---:|---:|---:|---:|
+| `dept_1_customer_success_ndr` | 135 | 51/135 (37.78%) | **134/135 (99.26%)** | `[95.92, 99.87]` | `[95.97, 99.82]` |
+| `dept_2_revops_pql_expansion` | 115 | 40/115 (34.78%) | **114/115 (99.13%)** | `[95.24, 99.85]` | `[95.29, 99.79]` |
+| `dept_3_sre_platform_failover` | 150 | 0/150 (0.0%) | **150/150 (100.0%)** | `[97.5, 100.0]` | `[97.59, 99.98]` |
+| `dept_4_legal_procurement_redline` | 140 | 43/140 (30.71%) | **140/140 (100.0%)** | `[97.33, 100.0]` | `[97.42, 99.98]` |
+| `dept_5_finance_treasury_199a` | 100 | 20/100 (20.0%) | **100/100 (100.0%)** | `[96.3, 100.0]` | `[96.41, 99.97]` |
+| `dept_6_talent_1099_comms_dlp` | 175 | 22/175 (12.57%) | **175/175 (100.0%)** | `[97.85, 100.0]` | `[97.93, 99.99]` |

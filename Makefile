@@ -1,7 +1,7 @@
 .PHONY: install test bench verify dlp-check docker-build docker-run clean
 
 PYTHON ?= python3
-IMAGE_NAME ?= everward/contextos-benchmarks:5.0.0
+IMAGE_NAME ?= everward/contextos-benchmarks:6.0.0
 export WORKLOAD_CLASS := research_open
 
 install:
