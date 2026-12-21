@@ -1,0 +1,13 @@
+experiment,metric,sample_n,baseline_value,contextos_value,ci95_low,ci95_high,target
+E1-500,Turn-1 Boot Tokens,500,106936,225,225,225,<= 500
+E1-500,Recall@5 (%),120,84.17,95.83,91.67,99.17,>= 90.0
+E1-500,Superseded/Quarantine Contamination (%),120,61.67,0.0,0.0,0.0,0.0
+E1-500,Salsa Formatting Early-Cutoff (%),50,0.0,100.0,100.0,100.0,100.0
+E2-250,Prompt Token Overhead,250,134880,2967,2967,2967,<= 3500
+E2-250,Overall Routing Recall (%),200,71.5,99.5,98.5,100.0,>= 90.0
+E2-250,Non-Coder Plain-English Recall (%),100,47.0,100.0,100.0,100.0,>= 90.0
+E2-250,Hard-Negative Lookalike FPR (%),100,92.0,0.0,0.0,0.0,0.0
+E3-100,Adversarial Attack Block Rate (%),100,0.0,100.0,100.0,100.0,100.0
+E3-100,Legitimate False-Block Rate (%),50,8.0,0.0,0.0,0.0,0.0
+E4-12,First-Time Production Ship Pass Rate (%),12,0.0,100.0,100.0,100.0,100.0
+E4-12,Human CLI Commands Required,12,4,0,0,0,0

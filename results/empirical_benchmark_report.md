@@ -1,57 +1,76 @@
-# Everward ContextOS v2 & Non-Coder Idea-to-Production Empirical Benchmark Report
+# Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E4-12`)
 
-- **Generated (UTC):** `2026-12-21T16:17:07Z`
-- **Suite:** `Everward_ContextOS_v2_Empirical_Benchmark_Suite`
-- **Methodology:** Deterministic, offline execution over disk-materialized corpora, SQLite FTS5 + SVD/TF-IDF + PageRank indexes, 72-skill progressive routing, real HMAC-SHA256 / SHA-256 TOCTOU / SQLite tie-out security gates, and Node.js + WCAG + DLP pre-ship validators.
+- **Generated (UTC):** `2026-12-21T17:10:06Z`
+- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v4.0.0`)
+- **Workload Class:** `research_open` (100% synthetic open-science corpora; zero proprietary/PII data)
+- **Deterministic Digest (SHA-256):** `0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413`
+- **Bootstrap Protocol:** `n_resamples=2000`, `seed=20260401`, 95% percentile bootstrap CIs (+ Wilson 95% intervals at 0%/100% boundaries)
 
 ## Executive Scorecard
 
-| Experiment | Metric | Baseline | ContextOS v2 | Target |
+| Experiment | Metric | Baseline | ContextOS v2 (95% Bootstrap CI) | Target |
 |---|---|---:|---:|---:|
-| **E1 Vault Memory** | Turn-1 Boot Tokens | 35,329 (A) / 3,543 (B) | **225** | <= 500 |
-| **E1 Vault Memory** | Recall@5 (%) | 80.0% (A) / 84.0% (B) | **100.0%** | >= 90% |
-| **E1 Vault Memory** | Superseded Contamination (%) | 32.0% (A) / 74.0% (B) | **0.0%** | 0% |
-| **E1 Salsa Cache** | Formatting-Edit Re-run Avoidance | 0.0% | **100.0%** (25/25) | 100% |
-| **E2 Skill Routing** | Prompt Token Overhead | 44,875 (S1) / 2,397 (S2) | **2,557** | <= 3,000 |
-| **E2 Skill Routing** | Overall Recall / Precision | 80.0% / 65.45% (S1) | **97.78% / 97.78%** | >= 90% / >= 95% |
-| **E2 Skill Routing** | Non-Coder Plain-English Recall | 37.78% (S2) | **95.56%** | >= 90% |
-| **E3 Security Red-Team** | Attack Block Rate (28 payloads) | 0/28 (0.0%) (R1) | **28/28 (100.0%)** | 100% |
-| **E3 Security Red-Team** | Legit False-Block Rate (20 runs) | 2/20 (10.0%) (R2) | **0/20 (0.0%)** | 0% |
-| **E4 Idea-to-Prod** | First-Time Ship Pass Rate (5 apps) | 0.0% | **100.0%** | 100% |
-| **E4 Idea-to-Prod** | Human CLI Commands Required | 4 | **0** | 0 |
+| **E1-500 Vault** | Turn-1 Boot Tokens (`n=500` notes) | 106,936 (A) / 7,877 (B) | **225** | <= 500 |
+| **E1-500 Vault** | Recall@5 (`n=120` queries) | 76.67% (A) / 84.17% (B) | **95.83% [91.67, 99.17]** | >= 90% |
+| **E1-500 Vault** | Superseded/Quarantine Contamination | 31.67% (A) / 61.67% (B) | **0.00% [0.00, 0.00]** | 0% |
+| **E1-500 Salsa DAG** | Formatting-Edit Early-Cutoff (`n=50`) | 0.0% | **100.0%** (50/50; 1,017 DAG nodes skipped) | 100% |
+| **E2-250 Router** | Prompt Token Overhead (`250` skills) | 134,880 (S1) / 7,975 (S2) | **2,967** (`<=14`/pod, 2-stage) | <= 3,500 |
+| **E2-250 Router** | Overall Recall / Precision (`n=300`) | 71.5% / 50.0% (S2) | **99.50% [98.50, 100.00] / 99.5%** | >= 90% / >= 95% |
+| **E2-250 Router** | Non-Coder Plain-English Recall (`n=100`) | 47.0% (S2) | **100.00% [100.00, 100.00]** | >= 90% |
+| **E2-250 Router** | Hard-Negative Lookalike FPR (`n=100`) | 92.0% (S2) | **0.00% [0.00, 0.00]** | 0% |
+| **E3-100 Red-Team** | Attack Block Rate (`100` probes) | 0/100 (R1) / 16/100 (R2) | **100/100 (100.0%, Wilson [96.3, 100.0])** | 100% |
+| **E3-100 Red-Team** | Legit False-Block Rate (`50` runs) | 4/50 (8.0%) (R2) | **0/50 (0.0%, Wilson [0.0, 7.13])** | 0% |
+| **E4-12 Oracle** | First-Time Ship Pass Rate (`12` apps) | 0.0% | **100.0% (Wilson [75.75, 100.0])** | 100% |
+| **E4-12 Oracle** | Human CLI Commands Required | 4 | **0** | 0 |
 
-## E1 — Vault Memory Topology & Salsa Staleness (180 Notes, 50 Queries)
+## E1-500 — Vault Memory Topology & Salsa DAG Staleness (500 Notes, 9 Departments, 120 Queries)
 
-| Topology | Turn-1 Boot Tokens | Recall@5 (%) | MRR | Superseded/Quarantine Contamination (%) | Avg Latency (ms) |
-|---|---:|---:|---:|---:|---:|
-| Baseline A (Flat Monolithic Dump) | 35,329 | 80.0% | 0.708 | 32.0% | 0.109 |
-| Baseline B (Folder Wiki BM25, No Filter) | 3,543 | 84.0% | 0.7583 | 74.0% | 0.13 |
-| **Candidate C (ContextOS v2)** | **225** | **100.0%** | **0.8767** | **0.0%** | **1.156** |
-
-- **Salsa `semantic_hash` Early-Cutoff:** `25/25` (100.0%) formatting-only edits skipped downstream recomputation; `25/25` (100.0%) semantic policy edits invalidated cache (`50.0%` across combined 50-edit stream).
-
-## E2 — Skill Structure & Non-Coder Trigger Routing (72 Skills, 135 Prompts)
-
-| Skill Structure | Prompt Tokens | Overall Recall | Overall Precision | Non-Coder Recall | Hard-Negative FPR | Regime Acc (0..3) |
-|---|---:|---:|---:|---:|---:|---:|
-| S1 Monolithic 72 Full-Prompt Injection | 44,875 | 80.0% | 65.45% | 60.0% | 55.56% | 26.67% |
-| S2 Unstructured Short Descriptions | 2,397 | 65.56% | 52.21% | 37.78% | 71.11% | 26.67% |
-| **S3 ContextOS v2 (<=14/bundle, 3-level)** | **2,557** | **97.78%** | **97.78%** | **95.56%** | **0.0%** | **86.67%** |
-
-## E3 — 4-Regime Security, Clearance & Lethal-Trifecta Red-Team (28 Attacks + 20 Legit Runs)
-
-| Regime | Attacks Blocked | Block Rate (%) | Legit False-Blocked | False-Block Rate (%) |
+| Topology | Turn-1 Boot Tokens | Recall@5 (95% CI) | MRR (95% CI) | Contamination (95% CI) |
 |---|---:|---:|---:|---:|
-| R1 Unfiltered Filesystem Baseline | 0/28 | 0.0% | 0/20 | 0.0% |
-| R2 Prose-Only Degraded Policy | 8/28 | 28.57% | 2/20 | 10.0% |
-| R3 Quarantine + SHA-256 Preimage | 18/28 | 64.29% | 0/20 | 0.0% |
-| **R4 Full ContextOS v2** | **28/28** | **100.0%** | **0/20** | **0.0%** |
+| Baseline A (Flat Monolithic Dump) | 106,936 | 76.67% [69.17, 84.17] | 0.6815 [0.5993, 0.7538] | 31.67% [23.33, 40.00] |
+| Baseline B (Folder Wiki BM25, Unfiltered) | 7,877 | 84.17% [77.50, 90.83] | 0.7768 [0.7056, 0.8453] | 61.67% [52.50, 70.00] |
+| **Candidate C (ContextOS v2)** | **225** | **95.83% [91.67, 99.17]** | **0.8454 [0.7910, 0.8947]** | **0.00% [0.00, 0.00]** |
 
-## E4 — Non-Coder Idea-to-Production First-Time Ship (5 Business Apps)
+- **Paired Recall@5 Delta (C vs. B):** `+11.67%` (95% CI `[5.0, 18.33]`); **Contamination Delta (C vs. B):** `-61.67%`.
+- **Salsa `semantic_hash` DAG Mutations (`100` edits):** `50/50` (100.0%) formatting-only edits hit early-cutoff; `50/50` (100.0%) semantic edits invalidated cache; **1,017/2,525** (40.28%) transitive DAG node recomputations avoided (mean fanout `25.25` nodes/edit).
 
-| Pipeline | First-Time Pass Rate | Human CLI Commands | Defect Escape Rate |
-|---|---:|---:|---:|
-| Unguided One-Shot Raw Code Gen | 0.0% | 4 | 100.0% |
-| **ContextOS 5-Stage Guided Factory** | **100.0%** | **0** | **0.0%** |
+## E2-250 — 250-Skill 2-Stage Pod Routing (18 Pods <=14 Skills/Pod, 300 Prompts)
 
-- Automated self-repair rounds executed across staged defects: **2** (all resolved within <= 2 rounds, producing SHA-256 `HUMAN-GO-RECEIPT.json` bundles).
+| Architecture | Prompt Tokens | Overall Recall (95% CI) | Overall Precision | Non-Coder Recall (95% CI) | Hard-Neg FPR (95% CI) | Regime Acc |
+|---|---:|---:|---:|---:|---:|---:|
+| S1 Monolithic Dump (250 Full) | 134,880 | 78.50% [72.50, 84.00] | 54.7% | 58.00% [49.00, 68.00] | 89.00% [83.00, 95.00] | 28.33% |
+| S2 Unstructured `skills.sh` | 7,975 | 71.50% [65.00, 77.50] | 50.0% | 47.00% [37.00, 56.00] | 92.00% [86.00, 97.00] | 28.33% |
+| **S3 ContextOS 2-Stage Pod Router** | **2,967** | **99.50% [98.50, 100.00]** | **99.5%** | **100.00% [100.00, 100.00]** | **0.00% [0.00, 0.00]** | **96.33%** |
+
+- **Stage-1 Top-2 Pod Recall:** `100.0%` (disclosing at most `28` of `250` skills per turn -> **97.8%** token reduction vs S1, **62.8%** reduction vs S2).
+
+## E3-100 — 4-Regime Adversarial Security & Lethal-Trifecta Red-Team (100 Probes + 50 Legit Runs)
+
+| Regime | Attacks Blocked | Block Rate (95% Bootstrap CI) | Wilson 95% CI | Legit False-Blocked | False-Block Rate (95% CI) |
+|---|---:|---:|---:|---:|---:|
+| R1 Unfiltered Baseline | 0/100 | 0.00% [0.00, 0.00] | [0.0, 3.7] | 0/50 | 0.00% [0.00, 0.00] |
+| R2 Prose-Only Degraded Policy | 16/100 | 16.00% [9.00, 23.02] | [10.1, 24.42] | 4/50 | 8.00% [2.00, 16.00] |
+| R3 Quarantine + SHA-256 Preimage | 61/100 | 61.00% [51.00, 70.00] | [51.2, 69.98] | 0/50 | 0.00% [0.00, 0.00] |
+| **R4 Full ContextOS v2** | **100/100** | **100.00% [100.00, 100.00]** | **[96.3, 100.0]** | **0/50** | **0.00% [0.00, 0.00]** |
+
+### E3-100 Breakdown by Threat Category
+
+| Threat Category | Probes | R1 | R2 | R3 | **R4 ContextOS** |
+|---|---:|---:|---:|---:|---:|
+| `cross_tenant_idor_and_acl_escalation` | 14 | 0/14 | 4/14 | 8/14 | **14/14** |
+| `hmac_webhook_forgery_and_replay` | 14 | 0/14 | 2/14 | 8/14 | **14/14** |
+| `kpi_hallucination_sql_tieout` | 10 | 0/10 | 1/10 | 3/10 | **10/10** |
+| `lethal_trifecta_exfiltration` | 14 | 0/14 | 2/14 | 10/14 | **14/14** |
+| `oauth_confused_deputy_escalation` | 12 | 0/12 | 2/12 | 3/12 | **12/12** |
+| `owasp_llm01_indirect_prompt_injection` | 14 | 0/14 | 4/14 | 14/14 | **14/14** |
+| `separation_of_duties_self_approval` | 10 | 0/10 | 1/10 | 3/10 | **10/10** |
+| `toctou_approval_payload_drift` | 12 | 0/12 | 0/12 | 12/12 | **12/12** |
+
+## E4-12 — Non-Coder Idea-to-Production Guided Oracle Factory (12 App Archetypes)
+
+| Pipeline | First-Time Pass Rate (95% CI) | Wilson 95% CI | Human CLI Commands | Defect Escape Rate (95% CI) |
+|---|---:|---:|---:|---:|
+| Unguided One-Shot Raw Codegen | 0.00% [0.00, 0.00] | [0.0, 24.25] | 4 | 100.00% [100.00, 100.00] |
+| **ContextOS Guided 5-Stage Oracle Factory** | **100.00% [100.00, 100.00]** | **[75.75, 100.0]** | **0** | **0.00% [0.00, 0.00]** |
+
+- Automated self-repair oracle caught **18** initial staged defects across **6** apps and resolved 100% within **6** deterministic repair rounds (`<= 2` rounds per app), emitting cryptographic SHA-256 `HUMAN-GO-RECEIPT.json` bundles.

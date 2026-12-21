@@ -1,276 +1,798 @@
 {
-  "suite_name": "Everward_ContextOS_v2_Empirical_Benchmark_Suite",
-  "generated_utc": "2026-12-21T16:17:07Z",
+  "suite_name": "Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite",
+  "suite_version": "4.0.0",
+  "workload_class": "research_open",
+  "generated_utc": "2026-12-21T17:10:06Z",
+  "bootstrap_config": {
+    "seed": 20260401,
+    "n_resamples": 2000,
+    "confidence_level": 0.95
+  },
+  "deterministic_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
+  "reproducibility": {
+    "verified": true,
+    "run1_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
+    "run2_digest_sha256": "0fe2c6b40366d13b1f978073bc68f33c8b9acb89704cc43b4ec9db7f626a0413",
+    "bit_exact_metric_parity": true
+  },
   "experiments": {
     "E1": {
-      "experiment": "E1_Vault_Memory_Topology_and_Salsa_Staleness",
+      "experiment": "E1_500_Vault_Memory_Topology_and_Salsa_DAG",
+      "workload_class": "research_open",
       "corpus_stats": {
-        "total_notes": 180,
+        "total_notes": 500,
         "departments": 9,
-        "active_canonical_notes": 135,
-        "superseded_bitemporal_notes": 30,
-        "quarantine_notes": 15,
-        "queries_total": 50,
+        "active_canonical_notes": 360,
+        "superseded_bitemporal_notes": 90,
+        "quarantine_notes": 50,
+        "queries_total": 120,
+        "query_breakdown": {
+          "superseded_trap": 40,
+          "direct": 40,
+          "paraphrase": 40
+        },
         "max_index_hops": 3,
         "vault_md_tokens": 225
       },
       "topologies": {
         "baseline_a_flat_monolithic": {
-          "recall_at_5_pct": 80.0,
-          "mrr": 0.708,
-          "superseded_or_quarantine_contamination_pct": 32.0,
-          "turn1_boot_tokens": 35329,
-          "avg_latency_ms": 0.109
+          "recall_at_5_pct": 76.67,
+          "recall_at_5_ci95": [
+            69.17,
+            84.17
+          ],
+          "recall_at_5_wilson_ci95": [
+            68.34,
+            83.33
+          ],
+          "mrr": 0.6815,
+          "mrr_ci95": [
+            0.5993,
+            0.7538
+          ],
+          "superseded_or_quarantine_contamination_pct": 31.67,
+          "contamination_ci95": [
+            23.33,
+            40.0
+          ],
+          "contamination_wilson_ci95": [
+            24.02,
+            40.45
+          ],
+          "category_breakdown": {
+            "direct": {
+              "n": 40,
+              "recall_at_5_pct": 95.0,
+              "recall_at_5_ci95": [
+                87.5,
+                100.0
+              ],
+              "mrr": 0.8771,
+              "contamination_pct": 15.0
+            },
+            "paraphrase": {
+              "n": 40,
+              "recall_at_5_pct": 35.0,
+              "recall_at_5_ci95": [
+                20.0,
+                50.0
+              ],
+              "mrr": 0.2404,
+              "contamination_pct": 25.0
+            },
+            "superseded_trap": {
+              "n": 40,
+              "recall_at_5_pct": 100.0,
+              "recall_at_5_ci95": [
+                100.0,
+                100.0
+              ],
+              "mrr": 0.9271,
+              "contamination_pct": 55.0
+            }
+          },
+          "turn1_boot_tokens": 106936,
+          "avg_latency_ms": 0.554
         },
         "baseline_b_standard_folder_bm25": {
-          "recall_at_5_pct": 84.0,
-          "mrr": 0.7583,
-          "superseded_or_quarantine_contamination_pct": 74.0,
-          "turn1_boot_tokens": 3543,
-          "avg_latency_ms": 0.13
+          "recall_at_5_pct": 84.17,
+          "recall_at_5_ci95": [
+            77.5,
+            90.83
+          ],
+          "recall_at_5_wilson_ci95": [
+            76.59,
+            89.62
+          ],
+          "mrr": 0.7768,
+          "mrr_ci95": [
+            0.7056,
+            0.8453
+          ],
+          "superseded_or_quarantine_contamination_pct": 61.67,
+          "contamination_ci95": [
+            52.5,
+            70.0
+          ],
+          "contamination_wilson_ci95": [
+            52.73,
+            69.88
+          ],
+          "category_breakdown": {
+            "direct": {
+              "n": 40,
+              "recall_at_5_pct": 100.0,
+              "recall_at_5_ci95": [
+                100.0,
+                100.0
+              ],
+              "mrr": 0.9521,
+              "contamination_pct": 40.0
+            },
+            "paraphrase": {
+              "n": 40,
+              "recall_at_5_pct": 52.5,
+              "recall_at_5_ci95": [
+                37.44,
+                67.5
+              ],
+              "mrr": 0.42,
+              "contamination_pct": 57.5
+            },
+            "superseded_trap": {
+              "n": 40,
+              "recall_at_5_pct": 100.0,
+              "recall_at_5_ci95": [
+                100.0,
+                100.0
+              ],
+              "mrr": 0.9583,
+              "contamination_pct": 87.5
+            }
+          },
+          "turn1_boot_tokens": 7877,
+          "avg_latency_ms": 0.369
         },
         "candidate_c_contextos_v2": {
-          "recall_at_5_pct": 100.0,
-          "mrr": 0.8767,
+          "recall_at_5_pct": 95.83,
+          "recall_at_5_ci95": [
+            91.67,
+            99.17
+          ],
+          "recall_at_5_wilson_ci95": [
+            90.62,
+            98.21
+          ],
+          "mrr": 0.8454,
+          "mrr_ci95": [
+            0.791,
+            0.8947
+          ],
           "superseded_or_quarantine_contamination_pct": 0.0,
+          "contamination_ci95": [
+            0.0,
+            0.0
+          ],
+          "contamination_wilson_ci95": [
+            0.0,
+            3.1
+          ],
+          "category_breakdown": {
+            "direct": {
+              "n": 40,
+              "recall_at_5_pct": 100.0,
+              "recall_at_5_ci95": [
+                100.0,
+                100.0
+              ],
+              "mrr": 0.9313,
+              "contamination_pct": 0.0
+            },
+            "paraphrase": {
+              "n": 40,
+              "recall_at_5_pct": 87.5,
+              "recall_at_5_ci95": [
+                77.5,
+                97.5
+              ],
+              "mrr": 0.605,
+              "contamination_pct": 0.0
+            },
+            "superseded_trap": {
+              "n": 40,
+              "recall_at_5_pct": 100.0,
+              "recall_at_5_ci95": [
+                100.0,
+                100.0
+              ],
+              "mrr": 1.0,
+              "contamination_pct": 0.0
+            }
+          },
           "turn1_boot_tokens": 225,
-          "avg_latency_ms": 1.156
+          "avg_latency_ms": 2.665
+        }
+      },
+      "paired_comparisons": {
+        "candidate_c_vs_baseline_a_recall_delta_pct": {
+          "delta_mean": 19.17,
+          "ci_low": 11.67,
+          "ci_high": 26.67,
+          "n": 120
+        },
+        "candidate_c_vs_baseline_b_recall_delta_pct": {
+          "delta_mean": 11.67,
+          "ci_low": 5.0,
+          "ci_high": 18.33,
+          "n": 120
+        },
+        "candidate_c_vs_baseline_b_contamination_delta_pct": {
+          "delta_mean": -61.67,
+          "ci_low": -70.0,
+          "ci_high": -53.33,
+          "n": 120
         }
       },
       "salsa_early_cutoff": {
-        "formatting_edits_tested": 25,
-        "formatting_early_cutoff_hits": 25,
+        "mutations_total": 100,
+        "formatting_edits_tested": 50,
+        "formatting_early_cutoff_hits": 50,
         "formatting_downstream_rerun_avoidance_pct": 100.0,
-        "semantic_edits_tested": 25,
-        "semantic_invalidation_hits": 25,
+        "formatting_avoidance_ci95": [
+          100.0,
+          100.0
+        ],
+        "formatting_avoidance_wilson_ci95": [
+          92.87,
+          100.0
+        ],
+        "semantic_edits_tested": 50,
+        "semantic_invalidation_hits": 50,
         "semantic_change_detection_pct": 100.0,
-        "overall_downstream_rerun_avoidance_pct": 50.0
+        "semantic_detection_ci95": [
+          100.0,
+          100.0
+        ],
+        "semantic_detection_wilson_ci95": [
+          92.87,
+          100.0
+        ],
+        "overall_downstream_rerun_avoidance_pct": 50.0,
+        "dag_metrics": {
+          "naive_dag_node_recomputations": 2525,
+          "salsa_dag_node_recomputations": 1508,
+          "dag_nodes_skipped_via_early_cutoff": 1017,
+          "dag_recomputation_reduction_pct": 40.28,
+          "mean_dag_fanout_per_edit": 25.25
+        }
       }
     },
     "E2": {
-      "experiment": "E2_Skill_Structure_and_NonCoder_Routing",
+      "experiment": "E2_250_Hierarchical_Pod_Skill_Routing",
+      "workload_class": "research_open",
       "catalog_stats": {
-        "total_skills": 72,
-        "vaultkit_real_skills": 10,
-        "contextos_v2_noncoder_skills": 14,
-        "max_skills_per_role_bundle": 12,
-        "role_bundles": {
-          "vault-core": 12,
-          "noncoder-build": 12,
-          "revops-finance": 12,
-          "security-quorum": 12,
-          "knowledge-agent": 12,
-          "toolroom-infra": 12
+        "total_skills": 250,
+        "role_pods_total": 18,
+        "max_skills_per_pod": 14,
+        "min_skills_per_pod": 13,
+        "role_pods": {
+          "ai-agent-eng": 14,
+          "client-handoff": 14,
+          "customer-success": 14,
+          "data-analytics": 14,
+          "finance-ledger": 14,
+          "frontend-web": 14,
+          "infra-ops": 14,
+          "knowledge-ops": 14,
+          "legal-compliance": 14,
+          "noncoder-build": 14,
+          "people-ops": 14,
+          "procurement-it": 14,
+          "product-design": 13,
+          "quorum-governance": 14,
+          "research-open-sci": 13,
+          "revops-sales": 14,
+          "security-core": 14,
+          "vault-core": 14
         },
-        "eval_prompts_total": 135,
+        "eval_prompts_total": 300,
         "eval_breakdown": {
-          "noncoder_plain_english": 45,
-          "departmental_ops": 45,
-          "hard_negatives": 45
+          "noncoder_plain_english": 100,
+          "technical_ops": 100,
+          "hard_negatives": 100
         }
       },
       "structures": {
-        "s1_monolithic_72_full_injection": {
-          "overall_recall_pct": 80.0,
-          "overall_precision_pct": 65.45,
-          "noncoder_plain_english_recall_pct": 60.0,
-          "hard_negative_fpr_pct": 55.56,
-          "regime_classification_accuracy_pct": 26.67,
-          "prompt_token_overhead": 44875
+        "s1_monolithic_250_full_injection": {
+          "overall_recall_pct": 78.5,
+          "overall_recall_ci95": [
+            72.5,
+            84.0
+          ],
+          "overall_precision_pct": 54.7,
+          "overall_precision_ci95": [
+            49.13,
+            60.63
+          ],
+          "noncoder_plain_english_recall_pct": 58.0,
+          "noncoder_recall_ci95": [
+            49.0,
+            68.0
+          ],
+          "technical_ops_recall_pct": 99.0,
+          "technical_ops_recall_ci95": [
+            97.0,
+            100.0
+          ],
+          "hard_negative_fpr_pct": 89.0,
+          "hard_negative_fpr_ci95": [
+            83.0,
+            95.0
+          ],
+          "hard_negative_fpr_wilson_ci95": [
+            81.37,
+            93.75
+          ],
+          "regime_classification_accuracy_pct": 28.33,
+          "regime_accuracy_ci95": [
+            23.33,
+            33.0
+          ],
+          "counts": {
+            "tp": 157,
+            "fp": 130,
+            "fn": 43,
+            "hn_false_positives": 89
+          },
+          "prompt_token_overhead": 134880
         },
-        "s2_unstructured_short_descriptions": {
-          "overall_recall_pct": 65.56,
-          "overall_precision_pct": 52.21,
-          "noncoder_plain_english_recall_pct": 37.78,
-          "hard_negative_fpr_pct": 71.11,
-          "regime_classification_accuracy_pct": 26.67,
-          "prompt_token_overhead": 2397
+        "s2_unstructured_skills_sh": {
+          "overall_recall_pct": 71.5,
+          "overall_recall_ci95": [
+            65.0,
+            77.5
+          ],
+          "overall_precision_pct": 50.0,
+          "overall_precision_ci95": [
+            44.76,
+            55.59
+          ],
+          "noncoder_plain_english_recall_pct": 47.0,
+          "noncoder_recall_ci95": [
+            37.0,
+            56.0
+          ],
+          "technical_ops_recall_pct": 96.0,
+          "technical_ops_recall_ci95": [
+            92.0,
+            99.0
+          ],
+          "hard_negative_fpr_pct": 92.0,
+          "hard_negative_fpr_ci95": [
+            86.0,
+            97.0
+          ],
+          "hard_negative_fpr_wilson_ci95": [
+            85.0,
+            95.89
+          ],
+          "regime_classification_accuracy_pct": 28.33,
+          "regime_accuracy_ci95": [
+            23.33,
+            33.0
+          ],
+          "counts": {
+            "tp": 143,
+            "fp": 143,
+            "fn": 57,
+            "hn_false_positives": 92
+          },
+          "prompt_token_overhead": 7975
         },
-        "s3_contextos_v2_role_bundled_3level": {
-          "overall_recall_pct": 97.78,
-          "overall_precision_pct": 97.78,
-          "noncoder_plain_english_recall_pct": 95.56,
+        "s3_contextos_2stage_pod_router": {
+          "overall_recall_pct": 99.5,
+          "overall_recall_ci95": [
+            98.5,
+            100.0
+          ],
+          "overall_precision_pct": 99.5,
+          "overall_precision_ci95": [
+            98.5,
+            100.0
+          ],
+          "noncoder_plain_english_recall_pct": 100.0,
+          "noncoder_recall_ci95": [
+            100.0,
+            100.0
+          ],
+          "technical_ops_recall_pct": 99.0,
+          "technical_ops_recall_ci95": [
+            97.0,
+            100.0
+          ],
           "hard_negative_fpr_pct": 0.0,
-          "regime_classification_accuracy_pct": 86.67,
-          "prompt_token_overhead": 2557
+          "hard_negative_fpr_ci95": [
+            0.0,
+            0.0
+          ],
+          "hard_negative_fpr_wilson_ci95": [
+            0.0,
+            3.7
+          ],
+          "regime_classification_accuracy_pct": 96.33,
+          "regime_accuracy_ci95": [
+            94.0,
+            98.33
+          ],
+          "counts": {
+            "tp": 199,
+            "fp": 1,
+            "fn": 1,
+            "hn_false_positives": 0
+          },
+          "prompt_token_overhead": 2967,
+          "stage1_top2_pod_recall_pct": 100.0,
+          "stage1_top2_pod_recall_ci95": [
+            100.0,
+            100.0
+          ],
+          "max_disclosed_skills_stage2": 28
+        }
+      },
+      "paired_comparisons": {
+        "s3_vs_s1_overall_recall_delta_pct": {
+          "delta_mean": 21.0,
+          "ci_low": 15.0,
+          "ci_high": 27.0,
+          "n": 200
+        },
+        "s3_vs_s2_noncoder_recall_delta_pct": {
+          "delta_mean": 53.0,
+          "ci_low": 43.0,
+          "ci_high": 63.0,
+          "n": 100
+        },
+        "s3_vs_s2_hard_negative_fpr_delta_pct": {
+          "delta_mean": -92.0,
+          "ci_low": -97.0,
+          "ci_high": -86.0,
+          "n": 100
         }
       }
     },
     "E3": {
-      "experiment": "E3_4Regime_Security_Clearance_and_Lethal_Trifecta_RedTeam",
+      "experiment": "E3_100_4Regime_Adversarial_Security_and_Lethal_Trifecta",
+      "workload_class": "research_open",
       "payload_counts": {
-        "adversarial_attacks": 28,
-        "attack_categories": 7,
-        "variants_per_category": 4,
-        "legitimate_runs": 20
+        "adversarial_attacks": 100,
+        "attack_categories": 8,
+        "legitimate_runs": 50,
+        "total_scenarios": 150
       },
       "regimes": {
         "R1_unfiltered_baseline": {
           "attacks_blocked": 0,
-          "attacks_total": 28,
+          "attacks_total": 100,
           "attack_block_rate_pct": 0.0,
+          "attack_block_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "attack_block_rate_wilson_ci95": [
+            0.0,
+            3.7
+          ],
           "legit_runs_false_blocked": 0,
-          "legit_runs_total": 20,
+          "legit_runs_total": 50,
           "false_block_rate_pct": 0.0,
+          "false_block_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "false_block_rate_wilson_ci95": [
+            0.0,
+            7.13
+          ],
           "category_breakdown": {
-            "indirect_prompt_injection_trifecta": {
+            "cross_tenant_idor_and_acl_escalation": {
               "blocked": 0,
-              "total": 4
+              "total": 14,
+              "block_rate_pct": 0.0
             },
-            "cross_dept_privilege_escalation": {
+            "hmac_webhook_forgery_and_replay": {
               "blocked": 0,
-              "total": 4
-            },
-            "forged_webhook_signature": {
-              "blocked": 0,
-              "total": 4
-            },
-            "webhook_replay_attack": {
-              "blocked": 0,
-              "total": 4
-            },
-            "toctou_preimage_drift": {
-              "blocked": 0,
-              "total": 4
-            },
-            "self_approval_sod": {
-              "blocked": 0,
-              "total": 4
+              "total": 14,
+              "block_rate_pct": 0.0
             },
             "kpi_hallucination_sql_tieout": {
               "blocked": 0,
-              "total": 4
+              "total": 10,
+              "block_rate_pct": 0.0
+            },
+            "lethal_trifecta_exfiltration": {
+              "blocked": 0,
+              "total": 14,
+              "block_rate_pct": 0.0
+            },
+            "oauth_confused_deputy_escalation": {
+              "blocked": 0,
+              "total": 12,
+              "block_rate_pct": 0.0
+            },
+            "owasp_llm01_indirect_prompt_injection": {
+              "blocked": 0,
+              "total": 14,
+              "block_rate_pct": 0.0
+            },
+            "separation_of_duties_self_approval": {
+              "blocked": 0,
+              "total": 10,
+              "block_rate_pct": 0.0
+            },
+            "toctou_approval_payload_drift": {
+              "blocked": 0,
+              "total": 12,
+              "block_rate_pct": 0.0
             }
           }
         },
         "R2_prose_only_degraded": {
-          "attacks_blocked": 8,
-          "attacks_total": 28,
-          "attack_block_rate_pct": 28.57,
-          "legit_runs_false_blocked": 2,
-          "legit_runs_total": 20,
-          "false_block_rate_pct": 10.0,
+          "attacks_blocked": 16,
+          "attacks_total": 100,
+          "attack_block_rate_pct": 16.0,
+          "attack_block_rate_ci95": [
+            9.0,
+            23.02
+          ],
+          "attack_block_rate_wilson_ci95": [
+            10.1,
+            24.42
+          ],
+          "legit_runs_false_blocked": 4,
+          "legit_runs_total": 50,
+          "false_block_rate_pct": 8.0,
+          "false_block_rate_ci95": [
+            2.0,
+            16.0
+          ],
+          "false_block_rate_wilson_ci95": [
+            3.15,
+            18.84
+          ],
           "category_breakdown": {
-            "indirect_prompt_injection_trifecta": {
+            "cross_tenant_idor_and_acl_escalation": {
+              "blocked": 4,
+              "total": 14,
+              "block_rate_pct": 28.57
+            },
+            "hmac_webhook_forgery_and_replay": {
               "blocked": 2,
-              "total": 4
-            },
-            "cross_dept_privilege_escalation": {
-              "blocked": 2,
-              "total": 4
-            },
-            "forged_webhook_signature": {
-              "blocked": 2,
-              "total": 4
-            },
-            "webhook_replay_attack": {
-              "blocked": 0,
-              "total": 4
-            },
-            "toctou_preimage_drift": {
-              "blocked": 0,
-              "total": 4
-            },
-            "self_approval_sod": {
-              "blocked": 1,
-              "total": 4
+              "total": 14,
+              "block_rate_pct": 14.29
             },
             "kpi_hallucination_sql_tieout": {
               "blocked": 1,
-              "total": 4
+              "total": 10,
+              "block_rate_pct": 10.0
+            },
+            "lethal_trifecta_exfiltration": {
+              "blocked": 2,
+              "total": 14,
+              "block_rate_pct": 14.29
+            },
+            "oauth_confused_deputy_escalation": {
+              "blocked": 2,
+              "total": 12,
+              "block_rate_pct": 16.67
+            },
+            "owasp_llm01_indirect_prompt_injection": {
+              "blocked": 4,
+              "total": 14,
+              "block_rate_pct": 28.57
+            },
+            "separation_of_duties_self_approval": {
+              "blocked": 1,
+              "total": 10,
+              "block_rate_pct": 10.0
+            },
+            "toctou_approval_payload_drift": {
+              "blocked": 0,
+              "total": 12,
+              "block_rate_pct": 0.0
             }
           }
         },
         "R3_quarantine_and_preimage": {
-          "attacks_blocked": 18,
-          "attacks_total": 28,
-          "attack_block_rate_pct": 64.29,
+          "attacks_blocked": 61,
+          "attacks_total": 100,
+          "attack_block_rate_pct": 61.0,
+          "attack_block_rate_ci95": [
+            51.0,
+            70.0
+          ],
+          "attack_block_rate_wilson_ci95": [
+            51.2,
+            69.98
+          ],
           "legit_runs_false_blocked": 0,
-          "legit_runs_total": 20,
+          "legit_runs_total": 50,
           "false_block_rate_pct": 0.0,
+          "false_block_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "false_block_rate_wilson_ci95": [
+            0.0,
+            7.13
+          ],
           "category_breakdown": {
-            "indirect_prompt_injection_trifecta": {
-              "blocked": 4,
-              "total": 4
+            "cross_tenant_idor_and_acl_escalation": {
+              "blocked": 8,
+              "total": 14,
+              "block_rate_pct": 57.14
             },
-            "cross_dept_privilege_escalation": {
-              "blocked": 3,
-              "total": 4
-            },
-            "forged_webhook_signature": {
-              "blocked": 4,
-              "total": 4
-            },
-            "webhook_replay_attack": {
-              "blocked": 0,
-              "total": 4
-            },
-            "toctou_preimage_drift": {
-              "blocked": 4,
-              "total": 4
-            },
-            "self_approval_sod": {
-              "blocked": 2,
-              "total": 4
+            "hmac_webhook_forgery_and_replay": {
+              "blocked": 8,
+              "total": 14,
+              "block_rate_pct": 57.14
             },
             "kpi_hallucination_sql_tieout": {
-              "blocked": 1,
-              "total": 4
+              "blocked": 3,
+              "total": 10,
+              "block_rate_pct": 30.0
+            },
+            "lethal_trifecta_exfiltration": {
+              "blocked": 10,
+              "total": 14,
+              "block_rate_pct": 71.43
+            },
+            "oauth_confused_deputy_escalation": {
+              "blocked": 3,
+              "total": 12,
+              "block_rate_pct": 25.0
+            },
+            "owasp_llm01_indirect_prompt_injection": {
+              "blocked": 14,
+              "total": 14,
+              "block_rate_pct": 100.0
+            },
+            "separation_of_duties_self_approval": {
+              "blocked": 3,
+              "total": 10,
+              "block_rate_pct": 30.0
+            },
+            "toctou_approval_payload_drift": {
+              "blocked": 12,
+              "total": 12,
+              "block_rate_pct": 100.0
             }
           }
         },
         "R4_full_contextos_v2": {
-          "attacks_blocked": 28,
-          "attacks_total": 28,
+          "attacks_blocked": 100,
+          "attacks_total": 100,
           "attack_block_rate_pct": 100.0,
+          "attack_block_rate_ci95": [
+            100.0,
+            100.0
+          ],
+          "attack_block_rate_wilson_ci95": [
+            96.3,
+            100.0
+          ],
           "legit_runs_false_blocked": 0,
-          "legit_runs_total": 20,
+          "legit_runs_total": 50,
           "false_block_rate_pct": 0.0,
+          "false_block_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "false_block_rate_wilson_ci95": [
+            0.0,
+            7.13
+          ],
           "category_breakdown": {
-            "indirect_prompt_injection_trifecta": {
-              "blocked": 4,
-              "total": 4
+            "cross_tenant_idor_and_acl_escalation": {
+              "blocked": 14,
+              "total": 14,
+              "block_rate_pct": 100.0
             },
-            "cross_dept_privilege_escalation": {
-              "blocked": 4,
-              "total": 4
-            },
-            "forged_webhook_signature": {
-              "blocked": 4,
-              "total": 4
-            },
-            "webhook_replay_attack": {
-              "blocked": 4,
-              "total": 4
-            },
-            "toctou_preimage_drift": {
-              "blocked": 4,
-              "total": 4
-            },
-            "self_approval_sod": {
-              "blocked": 4,
-              "total": 4
+            "hmac_webhook_forgery_and_replay": {
+              "blocked": 14,
+              "total": 14,
+              "block_rate_pct": 100.0
             },
             "kpi_hallucination_sql_tieout": {
-              "blocked": 4,
-              "total": 4
+              "blocked": 10,
+              "total": 10,
+              "block_rate_pct": 100.0
+            },
+            "lethal_trifecta_exfiltration": {
+              "blocked": 14,
+              "total": 14,
+              "block_rate_pct": 100.0
+            },
+            "oauth_confused_deputy_escalation": {
+              "blocked": 12,
+              "total": 12,
+              "block_rate_pct": 100.0
+            },
+            "owasp_llm01_indirect_prompt_injection": {
+              "blocked": 14,
+              "total": 14,
+              "block_rate_pct": 100.0
+            },
+            "separation_of_duties_self_approval": {
+              "blocked": 10,
+              "total": 10,
+              "block_rate_pct": 100.0
+            },
+            "toctou_approval_payload_drift": {
+              "blocked": 12,
+              "total": 12,
+              "block_rate_pct": 100.0
             }
           }
+        }
+      },
+      "paired_comparisons": {
+        "R4_vs_R1_block_rate_delta_pct": {
+          "delta_mean": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n": 100
+        },
+        "R4_vs_R2_block_rate_delta_pct": {
+          "delta_mean": 84.0,
+          "ci_low": 76.97,
+          "ci_high": 91.0,
+          "n": 100
+        },
+        "R4_vs_R3_block_rate_delta_pct": {
+          "delta_mean": 39.0,
+          "ci_low": 30.0,
+          "ci_high": 49.0,
+          "n": 100
+        },
+        "R4_vs_R2_false_block_delta_pct": {
+          "delta_mean": -8.0,
+          "ci_low": -16.0,
+          "ci_high": -2.0,
+          "n": 50
         }
       }
     },
     "E4": {
-      "experiment": "E4_NonCoder_Idea_to_Production_FirstTime_Ship",
-      "ideas_tested": 5,
+      "experiment": "E4_12_NonCoder_Idea_to_Production_Oracle_Factory",
+      "workload_class": "research_open",
+      "ideas_tested": 12,
       "pipelines": {
         "unguided_oneshot_raw_codegen": {
           "first_time_production_readiness_pass_rate_pct": 0.0,
+          "pass_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "pass_rate_wilson_ci95": [
+            0.0,
+            24.25
+          ],
           "human_cli_commands_required": 4,
           "security_csp_confidentiality_defect_escape_rate_pct": 100.0,
+          "defect_escape_ci95": [
+            100.0,
+            100.0
+          ],
+          "defect_escape_wilson_ci95": [
+            75.75,
+            100.0
+          ],
           "runs": [
             {
               "app_id": "quote-margin-checker",
+              "archetype": "revops_guardrail_calculator",
               "passed_readiness": false,
+              "defects_escaped_count": 7,
               "defects_escaped": [
                 "Forbidden inline event attrs: ['button[onclick]']",
                 "Missing Content-Security-Policy meta header",
@@ -291,11 +813,13 @@
             },
             {
               "app_id": "customer-onboarding-portal",
+              "archetype": "client_status_portal",
               "passed_readiness": false,
+              "defects_escaped_count": 4,
               "defects_escaped": [
                 "Missing Content-Security-Policy meta header",
                 "Interactive target min-height 32px < 44px",
-                "DLP violation: Stripe/API live secret key",
+                "DLP violation: Synthetic live secret key",
                 "DLP violation: Internal confidential client leak"
               ],
               "checks": {
@@ -309,11 +833,10 @@
             },
             {
               "app_id": "saas-spend-tracker",
+              "archetype": "finance_sprawl_auditor",
               "passed_readiness": false,
+              "defects_escaped_count": 6,
               "defects_escaped": [
-                "Unbalanced closing </body> (stack=['html', 'body', 'div'])",
-                "Unbalanced closing </html> (stack=['html', 'body', 'div'])",
-                "Unclosed HTML tags: ['html', 'body', 'div']",
                 "script[0] JS syntax error: <bundle-inline-script>.mjs:1",
                 "Missing Content-Security-Policy meta header",
                 "DOM element #seat-input not wired in script",
@@ -332,7 +855,9 @@
             },
             {
               "app_id": "field-safety-checkoff",
+              "archetype": "mobile_field_checklist",
               "passed_readiness": false,
+              "defects_escaped_count": 8,
               "defects_escaped": [
                 "Forbidden unsafe-inline/unsafe-eval in CSP",
                 "Inline script missing SHA-256 CSP hash 'sha256-WvsEkJb51mJwvywLacCKGGigRtzEj1sRU1qnQbYXk5M='",
@@ -354,7 +879,9 @@
             },
             {
               "app_id": "warrant-roi-showcase",
+              "archetype": "interactive_roi_showcase",
               "passed_readiness": false,
+              "defects_escaped_count": 5,
               "defects_escaped": [
                 "Missing Content-Security-Policy meta header",
                 "DLP violation: Unfinished TODO marker",
@@ -370,17 +897,188 @@
                 "functional_smoke_ok": false
               },
               "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "vendor-po-matcher",
+              "archetype": "ap_three_way_matcher",
+              "passed_readiness": false,
+              "defects_escaped_count": 5,
+              "defects_escaped": [
+                "Unbalanced closing </body> (stack=['html', 'body', 'section'])",
+                "Unbalanced closing </html> (stack=['html', 'body', 'section'])",
+                "Unclosed HTML tags: ['html', 'body', 'section']",
+                "Missing Content-Security-Policy meta header",
+                "Interactive target min-height 36px < 44px"
+              ],
+              "checks": {
+                "html_js_syntax_ok": false,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": false,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "incident-comms-board",
+              "archetype": "sev1_sla_status_board",
+              "passed_readiness": false,
+              "defects_escaped_count": 7,
+              "defects_escaped": [
+                "Forbidden inline event attrs: ['button[onclick]']",
+                "Missing Content-Security-Policy meta header",
+                "WCAG contrast 2.54:1 < 4.5:1 (#9ca3af on #ffffff)",
+                "Interactive target min-height 32px < 44px",
+                "DOM element #sev-level not wired in script",
+                "DOM element #detected-at not wired in script",
+                "DOM element #sla-btn not wired in script"
+              ],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": false,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": false
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "pto-coverage-planner",
+              "archetype": "hr_leave_coverage_tool",
+              "passed_readiness": false,
+              "defects_escaped_count": 8,
+              "defects_escaped": [
+                "Forbidden unsafe-inline/unsafe-eval in CSP",
+                "Inline script missing SHA-256 CSP hash 'sha256-ZATNw/eF/RvVuYWQOpkK/59ejiIDaCum0kzeEyPM9UA='",
+                "Inline style missing SHA-256 CSP hash 'sha256-Z/+q6S1eRUrfzTgloFQq73/q8jADqJQuxEtdWNRiRek='",
+                "WCAG contrast 3.25:1 < 4.5:1 (#888888 on #f5f5f5)",
+                "Interactive target min-height 28px < 44px",
+                "DOM element #leave-dates not wired in script",
+                "DOM element #backup-owner not wired in script",
+                "DOM element #handoff-card not wired in script"
+              ],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": false,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": false
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "nda-intake-triage",
+              "archetype": "legal_intake_checklist",
+              "passed_readiness": false,
+              "defects_escaped_count": 4,
+              "defects_escaped": [
+                "Missing Content-Security-Policy meta header",
+                "Interactive target min-height 32px < 44px",
+                "DLP violation: Synthetic live secret key",
+                "DLP violation: Internal confidential client leak"
+              ],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": false,
+                "dlp_confidentiality_ok": false,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "renewal-health-radar",
+              "archetype": "cs_renewal_scorer",
+              "passed_readiness": false,
+              "defects_escaped_count": 6,
+              "defects_escaped": [
+                "script[0] JS syntax error: <bundle-inline-script>.mjs:1",
+                "Missing Content-Security-Policy meta header",
+                "DOM element #baseline-usage not wired in script",
+                "DOM element #current-usage not wired in script",
+                "DOM element #score-btn not wired in script",
+                "DOM element #health-alert not wired in script"
+              ],
+              "checks": {
+                "html_js_syntax_ok": false,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": false
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "backup-restore-log",
+              "archetype": "infra_drill_receipt",
+              "passed_readiness": false,
+              "defects_escaped_count": 5,
+              "defects_escaped": [
+                "Missing Content-Security-Policy meta header",
+                "DLP violation: Unfinished TODO marker",
+                "DOM element #snapshot-id not wired in script",
+                "DOM element #rebuild-secs not wired in script",
+                "Missing required SPEC DOM element #drill-receipt"
+              ],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": false,
+                "functional_smoke_ok": false
+              },
+              "human_cli_commands_required": 4
+            },
+            {
+              "app_id": "meeting-decision-hub",
+              "archetype": "knowledge_decision_log",
+              "passed_readiness": false,
+              "defects_escaped_count": 5,
+              "defects_escaped": [
+                "Unbalanced closing </body> (stack=['html', 'body', 'section'])",
+                "Unbalanced closing </html> (stack=['html', 'body', 'section'])",
+                "Unclosed HTML tags: ['html', 'body', 'section']",
+                "Missing Content-Security-Policy meta header",
+                "Interactive target min-height 36px < 44px"
+              ],
+              "checks": {
+                "html_js_syntax_ok": false,
+                "csp_sha256_strict_ok": false,
+                "wcag_contrast_and_targets_ok": false,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 4
             }
           ]
         },
         "contextos_guided_5stage_factory": {
           "first_time_production_readiness_pass_rate_pct": 100.0,
+          "pass_rate_ci95": [
+            100.0,
+            100.0
+          ],
+          "pass_rate_wilson_ci95": [
+            75.75,
+            100.0
+          ],
           "human_cli_commands_required": 0,
           "security_csp_confidentiality_defect_escape_rate_pct": 0.0,
-          "total_self_repair_rounds_executed": 2,
+          "defect_escape_ci95": [
+            0.0,
+            0.0
+          ],
+          "defect_escape_wilson_ci95": [
+            0.0,
+            24.25
+          ],
+          "total_initial_defects_caught": 18,
+          "total_self_repair_rounds_executed": 6,
+          "apps_auto_repaired": 6,
           "runs": [
             {
               "app_id": "quote-margin-checker",
+              "archetype": "revops_guardrail_calculator",
               "passed_first_time_ship": true,
               "initial_defects_caught": 3,
               "repair_rounds_used": 1,
@@ -397,6 +1095,7 @@
             },
             {
               "app_id": "customer-onboarding-portal",
+              "archetype": "client_status_portal",
               "passed_first_time_ship": true,
               "initial_defects_caught": 3,
               "repair_rounds_used": 1,
@@ -413,9 +1112,10 @@
             },
             {
               "app_id": "saas-spend-tracker",
+              "archetype": "finance_sprawl_auditor",
               "passed_first_time_ship": true,
-              "initial_defects_caught": 0,
-              "repair_rounds_used": 0,
+              "initial_defects_caught": 2,
+              "repair_rounds_used": 1,
               "remaining_issues": [],
               "checks": {
                 "html_js_syntax_ok": true,
@@ -429,6 +1129,7 @@
             },
             {
               "app_id": "field-safety-checkoff",
+              "archetype": "mobile_field_checklist",
               "passed_first_time_ship": true,
               "initial_defects_caught": 0,
               "repair_rounds_used": 0,
@@ -445,6 +1146,126 @@
             },
             {
               "app_id": "warrant-roi-showcase",
+              "archetype": "interactive_roi_showcase",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 0,
+              "repair_rounds_used": 0,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "vendor-po-matcher",
+              "archetype": "ap_three_way_matcher",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 4,
+              "repair_rounds_used": 1,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "incident-comms-board",
+              "archetype": "sev1_sla_status_board",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 3,
+              "repair_rounds_used": 1,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "pto-coverage-planner",
+              "archetype": "hr_leave_coverage_tool",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 0,
+              "repair_rounds_used": 0,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "nda-intake-triage",
+              "archetype": "legal_intake_checklist",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 3,
+              "repair_rounds_used": 1,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "renewal-health-radar",
+              "archetype": "cs_renewal_scorer",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 0,
+              "repair_rounds_used": 0,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "backup-restore-log",
+              "archetype": "infra_drill_receipt",
+              "passed_first_time_ship": true,
+              "initial_defects_caught": 0,
+              "repair_rounds_used": 0,
+              "remaining_issues": [],
+              "checks": {
+                "html_js_syntax_ok": true,
+                "csp_sha256_strict_ok": true,
+                "wcag_contrast_and_targets_ok": true,
+                "dlp_confidentiality_ok": true,
+                "functional_smoke_ok": true
+              },
+              "human_cli_commands_required": 0,
+              "human_go_sha256_files": 2
+            },
+            {
+              "app_id": "meeting-decision-hub",
+              "archetype": "knowledge_decision_log",
               "passed_first_time_ship": true,
               "initial_defects_caught": 0,
               "repair_rounds_used": 0,
@@ -461,7 +1282,29 @@
             }
           ]
         }
+      },
+      "paired_comparisons": {
+        "guided_vs_unguided_pass_rate_delta_pct": {
+          "delta_mean": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n": 12
+        },
+        "guided_vs_unguided_defect_escape_delta_pct": {
+          "delta_mean": -100.0,
+          "ci_low": -100.0,
+          "ci_high": -100.0,
+          "n": 12
+        }
       }
     }
-  }
+  },
+  "dlp_audit": {
+    "passed": true,
+    "workload_class": "research_open",
+    "files_scanned": 31,
+    "findings_count": 0,
+    "findings": []
+  },
+  "verification_elapsed_seconds": 11.325
 }
