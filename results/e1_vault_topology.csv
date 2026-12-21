@@ -1,4 +1,4 @@
 topology_id,topology_label,corpus_notes,queries_n,turn1_boot_tokens,recall_at_5_pct,recall_at_5_ci95_low,recall_at_5_ci95_high,mrr,mrr_ci95_low,mrr_ci95_high,contamination_pct,contamination_ci95_low,contamination_ci95_high
-baseline_a_flat_monolithic,Baseline A (Flat Monolithic Dump),500,120,106936,76.67,69.17,84.17,0.6815,0.5993,0.7538,31.67,23.33,40.0
-baseline_b_standard_folder_bm25,"Baseline B (Folder Wiki BM25, Unfiltered)",500,120,7877,84.17,77.5,90.83,0.7768,0.7056,0.8453,61.67,52.5,70.0
-candidate_c_contextos_v2,Candidate C (ContextOS v2 Hybrid + Bi-Temporal),500,120,225,95.83,91.67,99.17,0.8454,0.791,0.8947,0.0,0.0,0.0
+baseline_a_flat_monolithic,Baseline A (Flat Monolithic Dump),500,120,106936,76.67,69.17,84.17,0.6815,0.6035,0.7565,31.67,23.33,40.0
+baseline_b_standard_folder_bm25,"Baseline B (Folder Wiki BM25, Unfiltered)",500,120,7877,84.17,77.5,90.83,0.7768,0.7022,0.8424,61.67,52.5,70.0
+candidate_c_contextos_v2,Candidate C (ContextOS v2 Hybrid + Bi-Temporal),500,120,225,95.83,91.67,99.17,0.8454,0.7912,0.8957,0.0,0.0,0.0

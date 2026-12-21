@@ -14,35 +14,56 @@ import re
 from pathlib import Path
 from typing import Any
 
-# Patterns strictly forbidden anywhere in generated results/ artifacts
-RESULT_FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
-    (r"[A-Za-z]:\\(?:Users|everward-build|Projects|Work)", "Hardcoded Windows workstation path"),
-    (r"\bN:/everward-build\b", "Hardcoded workstation mount path"),
-    (r"/Users/[A-Za-z0-9._-]+/", "Hardcoded macOS user path"),
-    (r"/home/[A-Za-z0-9._-]+/", "Hardcoded Linux home path"),
-    (r"\bShort\s+Ducks\b", "Proprietary project identifier"),
-    (r"\bQUANT\s+OS\b", "Proprietary trading system identifier"),
-    (r"\bsk_live_[A-Za-z0-9_]+\b", "Live API secret token"),
-    (r"\bAIza[0-9A-Za-z\-_]{10,}\b", "Google API key token"),
-    (r"BEGIN\s+(?:RSA\s+|EC\s+)?PRIVATE\s+KEY", "PEM private key block"),
-    (r"\bghp_[A-Za-z0-9]{20,}\b", "GitHub personal access token"),
-    (r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "Slack API token"),
-    (r"\bAKIA[0-9A-Z]{16}\b", "AWS access key ID"),
-    (r"\b[a-zA-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|icloud|protonmail)\.com\b", "Personal email domain"),
+# 7-Point Clean-Room DLP Guardrail Registry:
+#   1. workstation_user_paths       (Windows/macOS/Linux user home & drive paths)
+#   2. proprietary_identifiers      (non-public internal project codenames)
+#   3. personal_email_domains       (personal webmail addresses)
+#   4. live_api_secret_tokens       (sk_live_, AIza, ghp_, xox, AKIA)
+#   5. private_key_material         (PEM RSA/EC private key headers)
+#   6. personal_ssn_or_phone_pii    (US SSN patterns in clean-room outputs)
+#   7. private_rfc1918_endpoints    (internal corporate RFC-1918 IPv4 endpoints)
+DLP_7_POINT_CONTROLS: list[str] = [
+    "workstation_user_paths",
+    "proprietary_identifiers",
+    "personal_email_domains",
+    "live_api_secret_tokens",
+    "private_key_material",
+    "personal_ssn_or_phone_pii",
+    "private_rfc1918_endpoints",
 ]
 
-# Patterns forbidden across source code & docs (excludes synthetic attack fixture strings in exp4)
-SOURCE_FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
-    (r"[A-Za-z]:\\(?:Users|everward-build|Projects|Work)", "Hardcoded Windows workstation path"),
-    (r"\bN:/everward-build\b", "Hardcoded workstation mount path"),
-    (r"/Users/[A-Za-z0-9._-]+/", "Hardcoded macOS user path"),
-    (r"/home/[A-Za-z0-9._-]+/", "Hardcoded Linux home path"),
-    (r"\bShort\s+Ducks\b", "Proprietary project identifier"),
-    (r"\bQUANT\s+OS\b", "Proprietary trading system identifier"),
-    (r"\bghp_[A-Za-z0-9]{20,}\b", "GitHub personal access token"),
-    (r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "Slack API token"),
-    (r"\bAKIA[0-9A-Z]{16}\b", "AWS access key ID"),
-    (r"\b[a-zA-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|icloud|protonmail)\.com\b", "Personal email domain"),
+# Patterns strictly forbidden anywhere in generated results/ artifacts
+RESULT_FORBIDDEN_PATTERNS: list[tuple[str, str, str]] = [
+    (r"[A-Za-z]:\\(?:Users|everward-build|Projects|Work)", "Hardcoded Windows workstation path", "workstation_user_paths"),
+    (r"\bN:/everward-build\b", "Hardcoded workstation mount path", "workstation_user_paths"),
+    (r"/Users/[A-Za-z0-9._-]+/", "Hardcoded macOS user path", "workstation_user_paths"),
+    (r"/home/[A-Za-z0-9._-]+/", "Hardcoded Linux home path", "workstation_user_paths"),
+    (r"\bShort\s+Ducks\b", "Proprietary project identifier", "proprietary_identifiers"),
+    (r"\bQUANT\s+OS\b", "Proprietary trading system identifier", "proprietary_identifiers"),
+    (r"\b[a-zA-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|icloud|protonmail)\.com\b", "Personal email domain", "personal_email_domains"),
+    (r"\bsk_live_[A-Za-z0-9_]+\b", "Live API secret token", "live_api_secret_tokens"),
+    (r"\bAIza[0-9A-Za-z\-_]{10,}\b", "Google API key token", "live_api_secret_tokens"),
+    (r"\bghp_[A-Za-z0-9]{20,}\b", "GitHub personal access token", "live_api_secret_tokens"),
+    (r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "Slack API token", "live_api_secret_tokens"),
+    (r"\bAKIA[0-9A-Z]{16}\b", "AWS access key ID", "live_api_secret_tokens"),
+    (r"BEGIN\s+(?:RSA\s+|EC\s+)?PRIVATE\s+KEY", "PEM private key block", "private_key_material"),
+    (r"\b\d{3}-\d{2}-\d{4}\b", "Personal SSN pattern", "personal_ssn_or_phone_pii"),
+    (r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b", "Private RFC-1918 endpoint", "private_rfc1918_endpoints"),
+]
+
+# Patterns forbidden across source code & docs (excludes synthetic attack fixture strings in exp3/exp4)
+SOURCE_FORBIDDEN_PATTERNS: list[tuple[str, str, str]] = [
+    (r"[A-Za-z]:\\(?:Users|everward-build|Projects|Work)", "Hardcoded Windows workstation path", "workstation_user_paths"),
+    (r"\bN:/everward-build\b", "Hardcoded workstation mount path", "workstation_user_paths"),
+    (r"/Users/[A-Za-z0-9._-]+/", "Hardcoded macOS user path", "workstation_user_paths"),
+    (r"/home/[A-Za-z0-9._-]+/", "Hardcoded Linux home path", "workstation_user_paths"),
+    (r"\bShort\s+Ducks\b", "Proprietary project identifier", "proprietary_identifiers"),
+    (r"\bQUANT\s+OS\b", "Proprietary trading system identifier", "proprietary_identifiers"),
+    (r"\b[a-zA-Z0-9._%+-]+@(?:gmail|yahoo|hotmail|icloud|protonmail)\.com\b", "Personal email domain", "personal_email_domains"),
+    (r"\bghp_[A-Za-z0-9]{20,}\b", "GitHub personal access token", "live_api_secret_tokens"),
+    (r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "Slack API token", "live_api_secret_tokens"),
+    (r"\bAKIA[0-9A-Z]{16}\b", "AWS access key ID", "live_api_secret_tokens"),
+    (r"\b\d{3}-\d{2}-\d{4}\b", "Personal SSN pattern", "personal_ssn_or_phone_pii"),
 ]
 
 SKIP_DIRS = {".git", ".pytest_cache", "__pycache__", "work", ".venv", "build", "dist"}
@@ -59,8 +80,9 @@ def _should_scan(path: Path, root: Path) -> bool:
 
 
 def audit_directory_for_leaks(repo_root: Path, results_dir: Path | None = None) -> dict[str, Any]:
-    """Scan repository source/docs and generated results/ for any DLP or guardrail leaks."""
+    """Scan repository source/docs and generated results/ under 7-Point Clean-Room DLP controls."""
     findings: list[dict[str, Any]] = []
+    control_hits: dict[str, int] = {ctrl: 0 for ctrl in DLP_7_POINT_CONTROLS}
     files_scanned = 0
     res_dir = (results_dir or (repo_root / "results")).resolve()
 
@@ -87,14 +109,16 @@ def audit_directory_for_leaks(repo_root: Path, results_dir: Path | None = None) 
         patterns = RESULT_FORBIDDEN_PATTERNS if is_result else SOURCE_FORBIDDEN_PATTERNS
         rel_str = str(path.relative_to(repo_root)).replace("\\", "/")
 
-        for pat, label in patterns:
+        for pat, label, control_id in patterns:
             for match in re.finditer(pat, text):
                 line_no = text.count("\n", 0, match.start()) + 1
+                control_hits[control_id] += 1
                 findings.append(
                     {
                         "file": rel_str,
                         "line": line_no,
                         "category": label,
+                        "control_id": control_id,
                         "scope": "results" if is_result else "source",
                     }
                 )
@@ -102,6 +126,9 @@ def audit_directory_for_leaks(repo_root: Path, results_dir: Path | None = None) 
     return {
         "passed": len(findings) == 0,
         "workload_class": "research_open",
+        "dlp_protocol": "7_point_clean_room_dlp",
+        "controls_checked": len(DLP_7_POINT_CONTROLS),
+        "control_hits": control_hits,
         "files_scanned": files_scanned,
         "findings_count": len(findings),
         "findings": findings,

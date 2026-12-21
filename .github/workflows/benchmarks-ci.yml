@@ -1,4 +1,4 @@
-name: ContextOS Flagship Open-Science Benchmarks CI (E1-500 .. E4-12)
+name: ContextOS Flagship Open-Science Benchmarks CI (E1-500 .. E6-10K)
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
         run: |
           pytest -v --basetemp=/tmp/everward-bench-pytest
 
-      - name: Verify dual-run reproducibility (<30s) & zero DLP leaks
+      - name: Verify dual-run reproducibility (<30s) & zero 7-Point DLP leaks
         run: |
           python run_all.py --verify-reproducibility
 
@@ -45,3 +45,5 @@ jobs:
           test -s results/e2_skill_routing.csv
           test -s results/e3_security_redteam.csv
           test -s results/e4_idea_to_prod.csv
+          test -s results/e5_sqlite_wal_sod.csv
+          test -s results/e6_bayesian_sprt_margin.csv

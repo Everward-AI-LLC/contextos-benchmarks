@@ -1,3 +1,3 @@
-pipeline_id,pipeline_label,archetypes_n,first_time_pass_rate_pct,pass_rate_ci95_low,pass_rate_ci95_high,pass_rate_wilson_low,pass_rate_wilson_high,human_cli_commands_required,defect_escape_rate_pct,defect_escape_ci95_low,defect_escape_ci95_high
-unguided_oneshot_raw_codegen,Unguided One-Shot Raw Codegen,12,0.0,0.0,0.0,0.0,24.25,4,100.0,100.0,100.0
-contextos_guided_5stage_factory,ContextOS Guided 5-Stage Oracle Factory,12,100.0,100.0,100.0,75.75,100.0,0,0.0,0.0,0.0
+pipeline_id,pipeline_label,archetypes_n,first_time_pass_rate_pct,pass_rate_ci95_low,pass_rate_ci95_high,pass_rate_wilson_low,pass_rate_wilson_high,pass_rate_beta_binomial_low,pass_rate_beta_binomial_high,human_cli_commands_required,defect_escape_rate_pct,defect_escape_ci95_low,defect_escape_ci95_high
+unguided_oneshot_raw_codegen,Unguided One-Shot Raw Codegen,12,0.0,0.0,0.0,0.0,24.25,0.19,24.71,4,100.0,100.0,100.0
+contextos_guided_5stage_factory,ContextOS Guided 5-Stage Oracle Factory,12,100.0,100.0,100.0,75.75,100.0,75.29,99.81,0,0.0,0.0,0.0

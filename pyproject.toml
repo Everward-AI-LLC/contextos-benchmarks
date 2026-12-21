@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "everward-empirical-bench"
-version = "4.0.0"
-description = "Flagship Open-Science Deterministic Benchmark Suite (E1-500 .. E4-12) for Everward ContextOS"
+version = "5.0.0"
+description = "Flagship Open-Science Deterministic Benchmark Suite (E1-500 .. E6-10K) for Everward ContextOS"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

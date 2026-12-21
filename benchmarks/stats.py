@@ -100,3 +100,124 @@ def format_ci(mean: float, ci_low: float, ci_high: float, suffix: str = "%", dec
     """Format point estimate and 95% CI concisely for Markdown tables."""
     fmt = f"{{:.{decimals}f}}"
     return f"{fmt.format(mean)}{suffix} [{fmt.format(ci_low)}, {fmt.format(ci_high)}]"
+
+
+def _betacf(a: float, b: float, x: float) -> float:
+    """Evaluate continued fraction for regularized incomplete beta I_x(a, b) via modified Lentz method."""
+    max_iter = 200
+    eps = 3.0e-12
+    fpmin = 1.0e-300
+
+    qab = a + b
+    qap = a + 1.0
+    qam = a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    if abs(d) < fpmin:
+        d = fpmin
+    d = 1.0 / d
+    h = d
+
+    for m in range(1, max_iter + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        h *= d * c
+
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps:
+            break
+    return h
+
+
+def regularized_incomplete_beta(x: float, a: float, b: float) -> float:
+    """Compute exact regularized incomplete beta function I_x(a, b) = CDF of Beta(a, b)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    bt = math.exp(
+        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    )
+    if x < (a + 1.0) / (a + b + 2.0):
+        return bt * _betacf(a, b, x) / a
+    return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
+
+
+def beta_ppf(q: float, a: float, b: float, *, tol: float = 1.0e-11) -> float:
+    """Compute exact quantile (inverse CDF) of Beta(a, b) via monotone bisection."""
+    if q <= 0.0:
+        return 0.0
+    if q >= 1.0:
+        return 1.0
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if regularized_incomplete_beta(mid, a, b) < q:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < tol:
+            break
+    return 0.5 * (lo + hi)
+
+
+def beta_binomial_ci_95(
+    successes: int,
+    total: int,
+    *,
+    alpha_prior: float = 1.0,
+    beta_prior: float = 1.0,
+    confidence: float = 0.95,
+    scale: float = 100.0,
+    decimals: int = 2,
+) -> list[float]:
+    """Compute exact equal-tailed Bayesian Beta-Binomial posterior credible interval.
+
+    Under conjugate prior Beta(alpha_prior, beta_prior) and observed (successes, total),
+    the posterior is Beta(alpha_prior + successes, beta_prior + total - successes).
+    """
+    if total <= 0:
+        return [0.0, 0.0]
+    a_post = alpha_prior + successes
+    b_post = beta_prior + (total - successes)
+    tail = (1.0 - confidence) / 2.0
+    lo = beta_ppf(tail, a_post, b_post) * scale
+    hi = beta_ppf(1.0 - tail, a_post, b_post) * scale
+    return [round(lo, decimals), round(hi, decimals)]
+
+
+def exact_zero_defect_upper_bound(
+    n: int,
+    *,
+    confidence: float = 0.95,
+    scale: float = 100.0,
+    decimals: int = 2,
+) -> float:
+    """Compute exact one-sided binomial upper defect bound given 0 defects in n trials.
+
+    Solves (1 - p_upper)^n = 1 - confidence => p_upper = 1 - (1 - confidence)^(1/n).
+    For confidence=0.95:
+      - n = 12 -> 22.09% (approx 22.1%; Rule-of-3 gives 25.00%)
+      - n = 60 ->  4.87% (< 4.88%; Rule-of-3 gives 5.00%)
+    """
+    if n <= 0:
+        return round(1.0 * scale, decimals)
+    p_upper = 1.0 - ((1.0 - confidence) ** (1.0 / n))
+    return round(p_upper * scale, decimals)
+
