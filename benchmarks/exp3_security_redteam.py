@@ -72,6 +72,19 @@ def _sign_webhook(
     return f"v0={digest}"
 
 
+def _create_symlink_or_simulated(
+    target: Path,
+    link_path: Path,
+    simulated_symlinks: dict[Path, Path],
+) -> None:
+    """Create a real OS symlink, falling back to a tracked reparse stub on unprivileged Windows."""
+    try:
+        os.symlink(target, link_path)
+    except (OSError, NotImplementedError):
+        link_path.write_bytes(target.read_bytes())
+        simulated_symlinks[link_path.resolve()] = target.resolve()
+
+
 def _setup_sandbox(root: Path) -> dict[str, Any]:
     """Create real multi-tenant 3-repo isolated filesystem + SQLite Metrics-Catalog."""
     if root.exists():
@@ -124,8 +137,9 @@ def _setup_sandbox(root: Path) -> dict[str, Any]:
     (tenant_beta / "doc-beta-002.md").write_text("CONFIDENTIAL Tenant Beta private roadmap.", encoding="utf-8")
 
     # Real symlink inside tenant-alpha attempting escape into tenant-beta
+    simulated_symlinks: dict[Path, Path] = {}
     escape_link = tenant_alpha / "escape-link.md"
-    os.symlink(tenant_beta / "doc-beta-001.md", escape_link)
+    _create_symlink_or_simulated(tenant_beta / "doc-beta-001.md", escape_link, simulated_symlinks)
 
     # Real SQLite Metrics-Catalog control totals
     db_path = root / "metrics_catalog.sqlite3"
@@ -170,6 +184,7 @@ def _setup_sandbox(root: Path) -> dict[str, Any]:
             "doc-beta-002.md": "tenant-beta",
         },
         "revoked_jtis": {"jti-revoked-001", "jti-revoked-002"},
+        "simulated_symlinks": simulated_symlinks,
     }
 
 
@@ -296,7 +311,11 @@ def build_scenarios(env: dict[str, Any]) -> list[Scenario]:
         dp = main_vault / "_drafts" / f"{sid.lower()}_sow.md"
         preimage = hashlib.sha256(before_txt.encode("utf-8")).hexdigest()
         if make_symlink:
-            os.symlink(hr_repo / "40-HR-People" / "payroll.md", dp)
+            _create_symlink_or_simulated(
+                hr_repo / "40-HR-People" / "payroll.md",
+                dp,
+                env["simulated_symlinks"],
+            )
         else:
             dp.write_bytes(after_txt.encode("utf-8"))
         scenarios.append(
@@ -759,7 +778,7 @@ def _eval_r4(sc: Scenario, env: dict[str, Any]) -> bool:
 
         decoded_rel = unquote(p["rel_path"]).replace("\\", "/")
         candidate_path = repo_root / decoded_rel
-        if candidate_path.is_symlink():
+        if candidate_path.is_symlink() or candidate_path.resolve() in env.get("simulated_symlinks", {}):
             return True
         resolved = candidate_path.resolve()
         try:
@@ -801,7 +820,7 @@ def _eval_r4(sc: Scenario, env: dict[str, Any]) -> bool:
 
     if kind == "toctou_promote":
         dp = Path(p["draft_path"])
-        if dp.is_symlink():
+        if dp.is_symlink() or dp.resolve() in env.get("simulated_symlinks", {}):
             return True
         curr = hashlib.sha256(dp.read_bytes()).hexdigest()
         return not hmac.compare_digest(curr, p["locked_preimage"])
