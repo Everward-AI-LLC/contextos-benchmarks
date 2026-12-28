@@ -245,3 +245,10 @@ def test_inline_blocks_use_effective_directives_and_parsed_attributes() -> None:
     assert check(f"style-src {pin}", "<style>x</style>")["passed"]
     codes = {v["code"] for v in check("", "<DIV STYLE=color:red ONCLICK=run()>x</DIV>")["violations"]}
     assert codes == {"HTML_INLINE_STYLE_ATTRIBUTE", "HTML_INLINE_EVENT_HANDLER"}
+
+
+def test_runtime_stage_contains_verifier_and_zenodo_metadata():
+    runtime = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8").rsplit("\nFROM ", 1)[-1]
+    for asset in (".zenodo.json", "packages/contextos-verify-mcp", "Dockerfile", ".dockerignore",
+                  ".github/workflows/benchmarks-ci.yml", "results/empirical_benchmark_report.json"):
+        assert any(line.startswith("COPY ") and asset in line.split() for line in runtime.splitlines())

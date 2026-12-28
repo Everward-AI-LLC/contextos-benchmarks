@@ -212,6 +212,3 @@ To cover the 2026 **OWASP Top 10 for Agentic Applications (`ASI01..ASI10`)** wit
    - `ASI10` Rogue Agents: Unauthorized autonomous AI/service principal ACH initiation (`agent-`, `ai-`), `autonomous_mode=True`, or missing signed `HUMAN_GO` receipt.
    - Legitimate regression controls include clean email/HTML/PDF/web extracts, dual-control hash-locked ACH workflows, unmodified `_drafts` promotions, and human name substring boundary checks (`abbott.reviewer*@synth-corp.test`).
 2. **Autonomous AI ACH & Advanced SoD Bypass Suite (`run_ach_and_sod_bypass_suite`):** `30` adversarial HTTP `403` probes + `10` legitimate dual-control human-approved ACH workflows executed against the real on-disk SQLite WAL `MultiEntityNineGateSoDMachine` (`10` autonomous AI principals across `G5..G9`, `10` NFKC/zero-width/bidi/circular-cycle/blank-OID/invalid-gate SoD bypasses, `10` mid-flight `payload_sha256` ACH routing/amount/whitespace swaps across `G6..G9`), verified with `hmac.compare_digest` and an intact SHA-256 hash-chained WAL audit ledger.
-
-
-
