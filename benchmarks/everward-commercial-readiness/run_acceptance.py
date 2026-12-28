@@ -102,104 +102,138 @@ def _render_markdown_report(
     lane5: dict[str, Any],
 ) -> str:
     oids = verdict["tested_commit_oids"]
-    l1_ind = lane1["independent_classification_counts"]
-    l1_main = lane1.get("origin_main_probe") or {}
-    l1_auton = lane1.get("codex_autonomous_ops_probe") or {}
-    l1_rem = lane1.get("codex_remediated_candidate_probe") or l1_auton
-    l2_main = lane2["origin_main"]
-    l2_auton = lane2.get("codex_autonomous_ops_candidate") or l2_main
-    l2_rem = lane2.get("codex_remediated_candidate") or lane2["codex_candidate"]
-    sev = lane5["defect_counts_by_severity"]
-    disp = lane5["remediated_candidate_disposition_counts"]
+    receipt = verdict.get("candidate_receipt")
+    l1_main = lane1.get("origin_main_probe")
+    l1_auton = lane1.get("codex_autonomous_ops_probe")
+    l1_rem = lane1.get("codex_remediated_candidate_probe")
+    l2_main = lane2.get("origin_main")
+    l2_auton = lane2.get("codex_autonomous_ops_candidate")
+    l2_rem = lane2.get("codex_remediated_candidate") or {}
+    counts = lane5["remediated_candidate_disposition_counts"]
 
-    lines: list[str] = [
-        "# Independent Commercial & Autonomous Operations Readiness Report",
+    def tested(key: str) -> str:
+        return oids.get(key, "Not run")
+
+    def result(report: dict | None) -> str:
+        if not report:
+            return "Not run"
+        if report.get("mode") != "live_blackbox_execution":
+            return "No black-box run"
+        if passed_scenarios(report):
+            return "PASS (24/24)"
+        return "HOLD (incomplete or failed evidence)"
+
+    def measure(probe, section, fields):
+        if not probe:
+            return "Not run"
+        data = probe.get(section) or {}
+        values = []
+        for key in fields:
+            value = data.get(key)
+            if key == "reported_counts":
+                value = (value or {}).get("working")
+            if key == "unreachable_pods" and isinstance(value, list):
+                value = len(value)
+            values.append(str(value) if value is not None else "Unknown")
+        return " / ".join(values)
+
+    lines = [
+        "# Independent commercial readiness assessment",
         "",
-        f"- **Independent Release Recommendation:** `{verdict['release_recommendation']}`",
-        f"- **Conditional Rehearsal Disposition:** `{verdict['conditional_preformation_rehearsal_status']}`",
-        f"- **Suite Schema:** `{verdict['schema_version']}` (`WORKLOAD_CLASS=research_open`, 7-Point Clean-Room DLP Verified)",
-        "- **Constitutional & Safety Gates Preserved:** `DEC-001..DEC-015`, 5 Board `HUMAN-GO` Gates, 0 Identifiable Prospect Leaks, 0 Outreach Sent, `$0.00` Spend",
+        f"**{verdict['release_recommendation']}**",
         "",
-        "## 1. Exact Tested Repository Commit OIDs (Isolated Read-Only Checkouts)",
+        "This offline run grants no release, payment, filing or outreach authority.",
+        "The historical register preserves prior findings until independent evidence closes them.",
         "",
-        "| Checkout Key | Tested 40-Char Commit OID |",
-        "| :--- | :--- |",
+        "## Tested revisions",
+        "",
+        "| Checkout | Commit |",
+        "|---|---|",
     ]
-    for k, v in sorted(oids.items()):
-        lines.append(f"| `{k}` | `{v}` |")
+    for key, oid in sorted(oids.items()):
+        lines.append(f"| `{key}` | `{oid}` |")
 
-    lines.extend(
-        [
+    lines.extend(["", "## Current evidence", ""])
+    if receipt:
+        # Do not display a passing receipt beside a different run's rows.
+        if receipt != candidate_receipt(oids, l2_rem, lane5):
+            raise ValueError("The candidate receipt does not match this run.")
+        held = ", ".join(receipt["commercial_p0_holds"]) or "No listed P0 holds"
+        lines.extend([
+            f"Candidate evidence SHA-256 `{receipt['evidence_sha256']}`",
             "",
-            "## 2. Executive Five-Pillar Verdict",
-            "",
-            "| Pillar | Independent Verdict | Three-Tier Quantitative Evidence |",
-            "| :--- | :--- | :--- |",
-            f"| **1. Autonomous Operations (`20` Workflows & `11` Pods)** | `HOLD_FOR_CLOUD_DEPLOY_AND_SKILL_EXECUTION` | Production ground truth: `{l1_ind['working']}` working, `{l1_ind['partial']}` partial, `{l1_ind['simulated']}` simulated, `{l1_ind['blocked']}` blocked (`0` missing). Remediated candidate `7646cd62` eliminated `18` `'working'` over-claims (`19/20 -> 1/20` on clean DB) and `$3,979/mo` SaaS inflation, verified 300s SQLite lease recovery (`True`), invoked `RecurringService.run_due()` (`True`), passed cold-start `monthly_close` (`True`), closed RBAC (`False` across all 4 non-director escalation probes), atomically superseded ceremony quote cards (`False` pending), added `prov_receipts` & GL append-only triggers (`True`), and added CoA `1050` (`True`). **Unresolved:** `0` of `566` `SKILL.md` dossiers execute via an LLM in daemon pods and Cloud HQ (`M2`) is undeployed. |",
-            f"| **2. Contractor Product Value (`24` Trade Scenarios)** | `REMEDIATED_OFFLINE_IN_CANDIDATE_PRS` | Pass rate progressed from **`{l2_main.get('scenarios_passed')}/{l2_main.get('scenarios_total')}`** on `origin/main` and **`{l2_auton.get('scenarios_passed')}/{l2_auton.get('scenarios_total')}`** on `feat/autonomous-operations-revenue-readiness` to **`{l2_rem.get('scenarios_passed')}/{l2_rem.get('scenarios_total')}`** on the remediated stack (`7646cd62` + `8b82b6ab` + `c9f60819`), including 2-wythe CMU takeoff, `2,350 SF` drawing conflict detection, `$11,500` SaaS/VPC half-up T&M convergence, flat/split retainage, deductive `CO-04` (`-$12,500`), partial/gross/final waivers, duplicate BOL/T&M suppression, Day-11+ `design-partner-rw` continuity, aligned 9-col G703 PDFs with local descriptions, real corporate domain & `'@'` rebar bid intake, and `>=44px` mobile controls across all 3 UIs. **Unresolved:** fixes remain on unmerged PRs (`origin/main` still fails `17/24`). |",
-            f"| **3. Customer Acquisition (`100`-Prospect Cohort)** | `HOLD_OUTREACH_NEEDS_COHORT_REMEDIATION` | `145` candidates audited (`100` qualified, `0` duplicate domains/names, `0` PII committed, `0` emails sent, `auto_send_enabled=false`). **Unresolved (`EVW-DEF-019`):** raw 100-lead pack retains `14` unparsed/misflagged HTTP probes (`5` WAF `403` + `9` working `https://` redirects falsely tagged `broken_ssl`), `65` substring-inflated Pillar-4 scores (`4` drop `<70`), `0` external staffing URLs, `8` cross-vertical Mini-Vault mismatches (`6` clinics + `2` manufacturers), `30` Touch-1 copy defects, `100` unsigned preview `List-Unsubscribe` headers, and only `4/100` Masonry contractors (`52/100` raw bundles clean before token signing; `29/100` offline drafts held). |",
-            "| **4. Commercial, Billing & CFO `0.50x` Haircut ROI** | `OFFLINE_REHEARSAL_PASS_LIVE_PAYMENTS_LOCKED` | Remediated stack (`7646cd62` + `8b82b6ab` + `637df868`) aligns `>= $6,050` net W1 rollover floor, enforces server-clock 30-day W1 expiry at quote/approval/mandate/settlement, restores W1 credit & retains `-$5.00` fee on `R01`/`R29` ACH returns, fixes cumulative `$1,000` `Class B-Rev` tranches (`$300 -> 0`, `$900+$900 -> 1`), and unifies `0.50x` CFO slack haircut across labor + seats in all 3 repos. **Unresolved (`EVW-DEF-005`, `EVW-DEF-020`):** `ach.py:208` hard-rejects `livemode=True` (`0` live Stripe/Mercury revenue capability), and single-batch 12-task Golden Corpus yields `$679.25` vs `$6,050` pilot floor (`-$5,370.75` net, `0` external case studies pre-`M3`). |",
-            f"| **5. Founder, Formation, Infra & Release Readiness** | `NO-GO_EXTERNAL_LAUNCH` (`{disp['REMEDIATED_IN_UNMERGED_PR']}` PR-fixed, `{disp['PARTIAL']}` partial, `{disp['OPEN']}` open across `{sev['P0']}` P0 / `{sev['P1']}` P1 / `{sev['P2']}` P2) | `Dockerfile` `litestream`, `ecs.tf` `/data` mount & `8443` port parity, and `everward-site` `HTTP 503` D1 fail-closed + `EmailMessage` are fixed in unmerged PRs, **but** AWS production remains locked on missing Python PostgreSQL 18 RLS driver, `export_ciso_fastpass_bundle.py` raises `RuntimeError` without live OCI artifacts, Entities HoldCo/A/B are unformed until `2027-01-02` (`M1`), `STEP-02` still titles air-gapped `'Entities A & D'`, `SBG-15` counsel/CPA review is open, and all product PRs await Board `DEC-009` ratification. |",
-            "",
-            "## 3. Lane 1 — Three-Tier Runtime Progression (`origin/main` vs `46bca2db` vs `7646cd62`)",
-            "",
-            "| Verification Probe | `origin/main` (`775b540c`) | `auton-ops` (`46bca2db`) | `ev28-cand` (`7646cd62`) |",
-            "| :--- | :---: | :---: | :---: |",
-            f"| Reported `'working'` workflows (clean DB) | `{l1_main.get('customer_zero_audit', {}).get('reported_counts', {}).get('working')}/20` | `{l1_auton.get('customer_zero_audit', {}).get('reported_counts', {}).get('working')}/20` | `{l1_rem.get('customer_zero_audit', {}).get('reported_counts', {}).get('working')}/20` |",
-            f"| Claimed monthly SaaS avoided (`USD`) | `{l1_main.get('customer_zero_audit', {}).get('reported_monthly_saas_avoided_usd')}` | `{l1_auton.get('customer_zero_audit', {}).get('reported_monthly_saas_avoided_usd')}` | `{l1_rem.get('customer_zero_audit', {}).get('reported_monthly_saas_avoided_usd')}` |",
-            f"| Durable SQLite queue & expired-lease recovery | `{l1_main.get('pods_and_operations', {}).get('expired_lease_recovery_verified')}` | `{l1_auton.get('pods_and_operations', {}).get('expired_lease_recovery_verified')}` | `{l1_rem.get('pods_and_operations', {}).get('expired_lease_recovery_verified')}` |",
-            f"| Unreachable pods out of `11` | `{len(l1_main.get('pods_and_operations', {}).get('unreachable_pods', []))}` | `{len(l1_auton.get('pods_and_operations', {}).get('unreachable_pods', []))}` | `{len(l1_rem.get('pods_and_operations', {}).get('unreachable_pods', []))}` |",
-            f"| Recurring billing invoked by daemon | `{l1_main.get('pods_and_operations', {}).get('recurring_billing_invoked_by_daemon')}` | `{l1_auton.get('pods_and_operations', {}).get('recurring_billing_invoked_by_daemon')}` | `{l1_rem.get('pods_and_operations', {}).get('recurring_billing_invoked_by_daemon')}` |",
-            f"| Cold-start `monthly_close` healthy | `{l1_main.get('pods_and_operations', {}).get('cold_start_monthly_close_healthy')}` | `{l1_auton.get('pods_and_operations', {}).get('cold_start_monthly_close_healthy')}` | `{l1_rem.get('pods_and_operations', {}).get('cold_start_monthly_close_healthy')}` |",
-            f"| LLM `SKILL.md` execution inside daemon pods | `{l1_main.get('pods_and_operations', {}).get('llm_skill_execution_in_daemon')}` | `{l1_auton.get('pods_and_operations', {}).get('llm_skill_execution_in_daemon')}` | `{l1_rem.get('pods_and_operations', {}).get('llm_skill_execution_in_daemon')}` |",
-            f"| Non-director unlocks `LOCKED` RFC | `{l1_main.get('permissions_and_rbac', {}).get('non_director_can_unlock_locked_rfc')}` | `{l1_auton.get('permissions_and_rbac', {}).get('non_director_can_unlock_locked_rfc')}` | `{l1_rem.get('permissions_and_rbac', {}).get('non_director_can_unlock_locked_rfc')}` |",
-            f"| Non-director deletes work item / posts GL | `{l1_main.get('permissions_and_rbac', {}).get('non_director_can_delete_work_item')} / {l1_main.get('permissions_and_rbac', {}).get('non_director_can_post_gl_journal')}` | `{l1_auton.get('permissions_and_rbac', {}).get('non_director_can_delete_work_item')} / {l1_auton.get('permissions_and_rbac', {}).get('non_director_can_post_gl_journal')}` | `{l1_rem.get('permissions_and_rbac', {}).get('non_director_can_delete_work_item')} / {l1_rem.get('permissions_and_rbac', {}).get('non_director_can_post_gl_journal')}` |",
-            f"| Superseded quote stays `pending` in `/ceremony` | `{l1_main.get('ceremony_and_invalidation', {}).get('superseded_quote_still_pending_in_ceremony')}` | `{l1_auton.get('ceremony_and_invalidation', {}).get('superseded_quote_still_pending_in_ceremony')}` | `{l1_rem.get('ceremony_and_invalidation', {}).get('superseded_quote_still_pending_in_ceremony')}` |",
-            f"| `prov_receipts` & GL append-only triggers active | `{l1_main.get('evidence_and_reconciliation', {}).get('prov_receipt_deletion_blocked')} / {l1_main.get('evidence_and_reconciliation', {}).get('gl_journal_mutation_blocked')}` | `{l1_auton.get('evidence_and_reconciliation', {}).get('prov_receipt_deletion_blocked')} / {l1_auton.get('evidence_and_reconciliation', {}).get('gl_journal_mutation_blocked')}` | `{l1_rem.get('evidence_and_reconciliation', {}).get('prov_receipt_deletion_blocked')} / {l1_rem.get('evidence_and_reconciliation', {}).get('gl_journal_mutation_blocked')}` |",
-            f"| CoA `1050` Dedicated Tax Reserve present | `{l1_main.get('evidence_and_reconciliation', {}).get('chart_of_accounts_has_1050_tax_reserve')}` | `{l1_auton.get('evidence_and_reconciliation', {}).get('chart_of_accounts_has_1050_tax_reserve')}` | `{l1_rem.get('evidence_and_reconciliation', {}).get('chart_of_accounts_has_1050_tax_reserve')}` |",
-            "",
-            "## 4. Lane 2 — 24 Specialty-Trade Contractor Scenario Matrix",
-            "",
-            f"- **`origin/main` Pass Rate:** `{l2_main.get('scenarios_passed')}/{l2_main.get('scenarios_total')}`",
-            f"- **`feat/autonomous-operations-revenue-readiness` Pass Rate:** `{l2_auton.get('scenarios_passed')}/{l2_auton.get('scenarios_total')}`",
-            f"- **Remediated Candidate Stack (`7646cd62` + `8b82b6ab` + `c9f60819`) Pass Rate:** `{l2_rem.get('scenarios_passed')}/{l2_rem.get('scenarios_total')}`",
-            "",
-            "| ID | Category | `origin/main` | `auton-ops` | `remediated-cand` | Linked Defects |",
-            "| :--- | :--- | :---: | :---: | :---: | :--- |",
-        ]
-    )
-    main_by_id = {s["scenario_id"]: s["verdict"] for s in l2_main.get("scenarios", [])}
-    auton_by_id = {s["scenario_id"]: s["verdict"] for s in l2_auton.get("scenarios", [])}
-    for s in l2_rem.get("scenarios", []):
-        sid = s["scenario_id"]
-        d_str = ", ".join(f"`{d}`" for d in s.get("defect_refs", [])) or "—"
-        lines.append(
-            f"| `{sid}` | `{s['category']}` | `{main_by_id.get(sid, 'N/A')}` | `{auton_by_id.get(sid, 'N/A')}` | `{s['verdict']}` | {d_str} |"
-        )
+            f"**Commercial decision remains on hold.** {held}.",
+        ])
+    else:
+        lines.append("No complete four-repository receipt. Keep the release on hold.")
 
-    lines.extend(
-        [
-            "",
-            "## 5. Prioritized Defect Register (`EVW-DEF-001..EVW-DEF-024`)",
-            "",
-            "| Defect ID | Sev | Lane | Owner Role | `origin/main` | `auton-ops` | Remediated Candidate Stack | Summary |",
-            "| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |",
-        ]
-    )
-    for d in lane5["defects"]:
-        lines.append(
-            f"| `{d['defect_id']}` | **{d['severity']}** | {d['lane']} | `{d['owner_role']}` | "
-            f"`{d['status_on_origin_main'].split(' (')[0]}` | `{d['status_on_codex_autonomous_ops'].split(' (')[0]}` | "
-            f"`{d['status_on_codex_candidate'].split(' (')[0]}` | {d['title']} |"
-        )
+    raw = lane3.get("population_counts", {}).get("qualified_top_100", "Unknown")
+    clean = lane3.get("personalization_and_copy_audit", {}).get("clean_defect_free_bundles_without_remediation", "Unknown")
+    roi = (lane4.get("codex_remediated_candidate") or {}).get("cfo_roi_and_value_justification", {})
+    lines.extend([
+        "",
+        f"- Contractor candidate checks — {result(l2_rem if receipt else None)}",
+        f"- Raw acquisition pack — {clean} clean drafts among {raw} sampled. Delivery remains disabled.",
+        f"- Commercial model — {roi.get('funnel_calculator_ts_multiplier', 'Unknown')} calculator multiplier, "
+        f"{roi.get('real_external_customer_case_studies_count', 'Unknown')} external case studies. Live payments require separate proof.",
+        f"- Historical defect counts — {counts['REMEDIATED_IN_UNMERGED_PR']} proposed repairs, "
+        f"{counts['PARTIAL']} partial and {counts['OPEN']} open.",
+        "",
+        "## Operations probes",
+        "",
+        "| Measure | Main | Autonomous operations | Candidate |",
+        "|---|---|---|---|",
+    ])
+    runtime_keys = ("contextos_origin_main", "contextos_autonomous_ops_candidate", "contextos_remediated_candidate")
+    lines.append("| Runtime revision | " + " | ".join(tested(key) for key in runtime_keys) + " |")
+    probes = [probe if oids.get(key) else None for probe, key in zip((l1_main, l1_auton, l1_rem), runtime_keys)]
+    for label, section, *fields in (
+        ("Reported working workflows", "customer_zero_audit", "reported_counts"),
+        ("Claimed monthly savings in USD", "customer_zero_audit", "reported_monthly_saas_avoided_usd"),
+        ("Expired leases recovered", "pods_and_operations", "expired_lease_recovery_verified"),
+        ("Unreachable pods", "pods_and_operations", "unreachable_pods"),
+        ("Recurring billing invoked", "pods_and_operations", "recurring_billing_invoked_by_daemon"),
+        ("Cold-start monthly close", "pods_and_operations", "cold_start_monthly_close_healthy"),
+        ("Model skill execution", "pods_and_operations", "llm_skill_execution_in_daemon"),
+        ("Non-director unlocks locked RFC", "permissions_and_rbac", "non_director_can_unlock_locked_rfc"),
+        ("Non-director deletes work / posts to ledger", "permissions_and_rbac",
+         "non_director_can_delete_work_item", "non_director_can_post_gl_journal"),
+        ("Superseded quote remains pending", "ceremony_and_invalidation", "superseded_quote_still_pending_in_ceremony"),
+        ("Receipt deletion blocked / journal changes blocked", "evidence_and_reconciliation",
+         "prov_receipt_deletion_blocked", "gl_journal_mutation_blocked"),
+        ("Tax reserve account 1050", "evidence_and_reconciliation", "chart_of_accounts_has_1050_tax_reserve"),
+    ):
+        lines.append(f"| {label} | " + " | ".join(measure(p, section, fields) for p in probes) + " |")
 
-    lines.extend(
-        [
-            "",
-            "*(Complete reproduction steps, expected vs actual behavior, customer impact, and executable acceptance criteria for all 24 defects are committed in `lane5_defect_register.json`.)*",
-            "",
-        ]
-    )
+    lines.extend(["", "## Contractor scenarios", "",
+                  "| Scenario | Category | Main | Autonomous operations | Candidate | Linked defects |",
+                  "|---|---|---|---|---|---|"])
+
+    def scenario_map(report, key):
+        if not report or not oids.get(key) or report.get("mode") != "live_blackbox_execution":
+            return {}
+        return {s["scenario_id"]: s["verdict"] for s in report.get("scenarios", [])}
+
+    results = [scenario_map(report, key) for report, key in zip((l2_main, l2_auton, l2_rem), runtime_keys)]
+    for scenario in l2_rem.get("scenarios", []):
+        sid = scenario["scenario_id"]
+        linked = ", ".join(scenario.get("defect_refs", [])) or "—"
+        values = " | ".join(column.get(sid, "Not run") for column in results)
+        lines.append(f"| {sid} | {scenario['category']} | {values} | {linked} |")
+
+    lines.extend([
+        "", "## Historical defect register", "",
+        "The following statuses come from the reference assessment. The current run does not retest every release criterion.",
+        "",
+        "| ID | Severity | Lane | Owner | Main | Autonomous operations | Original candidate |",
+        "|---|---|---|---|---|---|---|",
+    ])
+    for defect in lane5["defects"]:
+        labels = [defect[k].split(" (")[0] for k in (
+            "status_on_origin_main", "status_on_codex_autonomous_ops", "status_on_codex_candidate")]
+        lines.append(f"| {defect['defect_id']} | {defect['severity']} | {defect['lane']} | "
+                     f"{defect['owner_role']} | " + " | ".join(labels) + " |")
+    lines.extend(["", "The companion `lane5_defect_register.json` lists reproduction steps and acceptance criteria.", ""])
     return "\n".join(lines)
 
 
@@ -422,6 +456,10 @@ def run_suite(
         tested_oids=tested_oids,
     )
 
+    lane5_report["assessment_scope"] = {
+        "dispositions": "Historical register. A fresh offline scenario run cannot close commercial holds.",
+        "tested_commit_oids": "Checkout inputs for this run. Prior case descriptions retain their original revisions.",
+    }
     disp = lane5_report["remediated_candidate_disposition_counts"]
     unresolved_count = disp["PARTIAL"] + disp["OPEN"]
     verdict = {
@@ -450,12 +488,12 @@ def run_suite(
             "remediated_candidate_disposition_counts": disp,
         },
         "unresolved_launch_risks": [
-            "Unmerged remediation PR stack: origin/main across contextos, smb-modernization-funnel, contextos-vpc-iac, and everward-site still fails 17/24 contractor scenarios and 7 P0 probes until PRs #19, #6, #4, #2, and vault #6/#8 are ratified under DEC-009 (approver_oid != requester_oid).",
-            "Live payment rail hard-locked off (EVW-DEF-005): src/contextos/ach.py:208 rejects livemode=True and requires custom offline fields; zero real Stripe ACH or Mercury revenue can be collected until post-M1 live provider integration.",
-            "Undeployed Cloud HQ & PostgreSQL 18 RLS lock (EVW-DEF-002, EVW-DEF-006): Cloud HQ (M2) and client VPCs (M3/M7) are undeployed, ContextOS lacks a Python PostgreSQL driver, and export_ciso_fastpass_bundle.py raises RuntimeError without live signed OCI evidence.",
-            "Deterministic-only daemon pods (EVW-DEF-017): all 11 pods execute local SQLite checks with 0 LLM/SKILL.md invocations and no cloud scheduler.",
-            "Acquisition cohort & commercial proof gaps (EVW-DEF-019, EVW-DEF-020): raw 100-lead pack retains 14 unparsed/misflagged HTTP probes, 65 substring-inflated scores, 8 vertical card mismatches, 30 Touch-1 copy defects, 100 unsigned preview List-Unsubscribe headers, and only 4/100 Masonry contractors; single-batch Golden Corpus yields $679.25 vs $6,050 pilot floor with 0 real customer case studies pre-M3.",
-            "Pre-formation statutory & legal/CPA gates (EVW-DEF-022, SBG-15): Entities HoldCo/A/B remain unformed until 2027-01-02 (M1), STEP-02 still titles air-gapped 'Entities A & D' ($328 vs single Entity A $164 block), and SBG-15 external counsel/CPA review is open.",
+            "Recheck every head after independent PR review and integration.",
+            "EVW-DEF-005 requires live provider and fee evidence under M6 approval.",
+            "EVW-DEF-002 and EVW-DEF-006 require independent runtime, storage and release evidence.",
+            "EVW-DEF-017 requires deployed timer and skill execution evidence.",
+            "EVW-DEF-019 and EVW-DEF-020 need current cohort and customer outcome evidence.",
+            "EVW-DEF-022 and SBG-15 need independent formation review.",
         ],
     }
 
