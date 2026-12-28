@@ -1,0 +1,56 @@
+{
+  "conditional_preformation_rehearsal_status": "CONDITIONAL_GO_CLEAN_ROOM_REHEARSAL_AND_M1_FORMATION_KICKOFF_PENDING_PR_RATIFICATION_AND_HUMAN_GO",
+  "headline_metrics": {
+    "contractor_scenarios_passed_on_autonomous_ops_branch": 7,
+    "contractor_scenarios_passed_on_origin_main": 7,
+    "contractor_scenarios_passed_on_remediated_candidate": 24,
+    "contractor_scenarios_total": 24,
+    "customer_zero_independent_counts": {
+      "blocked": 3,
+      "missing": 0,
+      "partial": 12,
+      "simulated": 3,
+      "working": 2
+    },
+    "defect_counts_by_severity": {
+      "P0": 7,
+      "P1": 13,
+      "P2": 4
+    },
+    "prospect_cohort_clean_without_remediation": 52,
+    "prospect_cohort_qualified_evaluated": 100,
+    "remediated_candidate_disposition_counts": {
+      "OPEN": 4,
+      "PARTIAL": 5,
+      "REMEDIATED_IN_UNMERGED_PR": 15
+    }
+  },
+  "release_recommendation": "NO-GO_FOR_EXTERNAL_REVENUE_AND_UNATTENDED_AUTONOMY",
+  "schema_version": "everward-commercial-readiness/v1",
+  "tested_commit_oids": {
+    "contextos-benchmarks_base_main": "ef86768db2573a56d1f304d43b8ea409f1f179a0",
+    "contextos-vpc-iac_origin_main": "b8b8e1566ee6958966b7597f95dd0ebb47ce6e7a",
+    "contextos-vpc-iac_remediated_candidate": "c9f60819cc4f324add49090cd40032ae8b9c21a5",
+    "contextos_autonomous_ops_candidate": "46bca2dbaae5a5d6be3a2badc7dbd4907f84ff21",
+    "contextos_founder_daily_ops_candidate": "299db4b0087fc48552d57c7f98435d18277ad5a8",
+    "contextos_origin_main": "775b540ce854f278eecd410a9ff4bb1cffb4f4b6",
+    "contextos_remediated_candidate": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "everward-site_origin_main": "b22b6b85d53e5cb6e24acd7e6b0e94ef4aabb315",
+    "everward-site_remediated_candidate": "637df8685f369c2b66911f82e608d0b1b650929b",
+    "everward-vault-hr_origin_main": "fe724faf1ae9a36c00a35aa0068fc5b1c4228c0e",
+    "everward-vault-legal_origin_main": "da98ef474d33a96c6de40c222a9984810cd79837",
+    "everward-vault_origin_main": "5c272014a97a642dc588f1b07272a17e2862613f",
+    "smb-modernization-funnel_autonomous_ops_candidate": "762709a5fad6cfc27d950dbbb61d1c78a4d73146",
+    "smb-modernization-funnel_origin_main": "6caab2930aafb31584d99907fc189e963c9b02fc",
+    "smb-modernization-funnel_remediated_candidate": "8b82b6abc19ed4a78efabb425cc035864537202a"
+  },
+  "unresolved_launch_risks": [
+    "Unmerged remediation PR stack: origin/main across contextos, smb-modernization-funnel, contextos-vpc-iac, and everward-site still fails 17/24 contractor scenarios and 7 P0 probes until PRs #19, #6, #4, #2, and vault #6/#8 are ratified under DEC-009 (approver_oid != requester_oid).",
+    "Live payment rail hard-locked off (EVW-DEF-005): src/contextos/ach.py:208 rejects livemode=True and requires custom offline fields; zero real Stripe ACH or Mercury revenue can be collected until post-M1 live provider integration.",
+    "Undeployed Cloud HQ & PostgreSQL 18 RLS lock (EVW-DEF-002, EVW-DEF-006): Cloud HQ (M2) and client VPCs (M3/M7) are undeployed, ContextOS lacks a Python PostgreSQL driver, and export_ciso_fastpass_bundle.py raises RuntimeError without live signed OCI evidence.",
+    "Deterministic-only daemon pods (EVW-DEF-017): all 11 pods execute local SQLite checks with 0 LLM/SKILL.md invocations and no cloud scheduler.",
+    "Acquisition cohort & commercial proof gaps (EVW-DEF-019, EVW-DEF-020): raw 100-lead pack retains 14 unparsed/misflagged HTTP probes, 65 substring-inflated scores, 8 vertical card mismatches, 30 Touch-1 copy defects, 100 unsigned preview List-Unsubscribe headers, and only 4/100 Masonry contractors; single-batch Golden Corpus yields $679.25 vs $6,050 pilot floor with 0 real customer case studies pre-M3.",
+    "Pre-formation statutory & legal/CPA gates (EVW-DEF-022, SBG-15): Entities HoldCo/A/B remain unformed until 2027-01-02 (M1), STEP-02 still titles air-gapped 'Entities A & D' ($328 vs single Entity A $164 block), and SBG-15 external counsel/CPA review is open."
+  ],
+  "workload_class": "research_open"
+}

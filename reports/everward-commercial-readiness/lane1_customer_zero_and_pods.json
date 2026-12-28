@@ -1,0 +1,416 @@
+{
+  "canonical_pods": [
+    "00-executive-pmo",
+    "10-finance-tax-credits",
+    "11-ledger-and-close-accountant",
+    "12-tax-shield-and-rd-substantiator",
+    "13-revops-billing-and-equity-tieout",
+    "14-treasury-finops-and-cpa-packager",
+    "20-revops-and-stealth-web-funnel",
+    "30-platform-and-noncoder-factory",
+    "60-security-lab-and-quorum",
+    "70-sleep-time-curator",
+    "75-incubator-pod"
+  ],
+  "codex_autonomous_ops_probe": {
+    "ceremony_and_invalidation": {
+      "rfc_ceremony_approve_attribute_error_crash": false,
+      "superseded_inside_transaction": false,
+      "superseded_quote_still_pending_in_ceremony": true
+    },
+    "checkout_label": "codex_autonomous_ops_candidate",
+    "commit_oid": "46bca2dbaae5a5d6be3a2badc7dbd4907f84ff21",
+    "customer_zero_audit": {
+      "overclaimed_workflows": [],
+      "overclaimed_working_count": 0,
+      "reported_counts": {
+        "blocked": 1,
+        "missing": 5,
+        "partial": 13,
+        "simulated": 1,
+        "working": 0
+      },
+      "reported_monthly_saas_avoided_usd": null
+    },
+    "evidence_and_reconciliation": {
+      "chart_of_accounts_has_1050_tax_reserve": false,
+      "gl_journal_mutation_blocked": false,
+      "prov_empty_table_passes_open": true,
+      "prov_receipt_deletion_blocked": false,
+      "prov_valid_before_wipe": true,
+      "supports_recurring_invoice_reconciliation": true
+    },
+    "permissions_and_rbac": {
+      "edge_hq_supports_rs256_jwks": false,
+      "non_director_can_delete_work_item": true,
+      "non_director_can_post_gl_journal": true,
+      "non_director_can_revert_milestone": false,
+      "non_director_can_unlock_locked_rfc": false
+    },
+    "pods_and_operations": {
+      "cold_start_monthly_close_healthy": false,
+      "expired_lease_recovery_verified": true,
+      "has_durable_operations_queue": true,
+      "llm_skill_execution_in_daemon": false,
+      "recurring_billing_invoked_by_daemon": false,
+      "registered_pods_count": 11,
+      "unreachable_pods": []
+    }
+  },
+  "codex_candidate_probe": {
+    "ceremony_and_invalidation": {
+      "rfc_ceremony_approve_attribute_error_crash": false,
+      "superseded_inside_transaction": true,
+      "superseded_quote_still_pending_in_ceremony": false
+    },
+    "checkout_label": "codex_remediated_candidate",
+    "commit_oid": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "customer_zero_audit": {
+      "overclaimed_workflows": [],
+      "overclaimed_working_count": 0,
+      "reported_counts": {
+        "blocked": 1,
+        "missing": 5,
+        "partial": 13,
+        "simulated": 1,
+        "working": 0
+      },
+      "reported_monthly_saas_avoided_usd": null
+    },
+    "evidence_and_reconciliation": {
+      "chart_of_accounts_has_1050_tax_reserve": true,
+      "gl_journal_mutation_blocked": true,
+      "prov_empty_table_passes_open": false,
+      "prov_receipt_deletion_blocked": true,
+      "prov_valid_before_wipe": true,
+      "supports_recurring_invoice_reconciliation": true
+    },
+    "permissions_and_rbac": {
+      "edge_hq_supports_rs256_jwks": true,
+      "non_director_can_delete_work_item": false,
+      "non_director_can_post_gl_journal": false,
+      "non_director_can_revert_milestone": false,
+      "non_director_can_unlock_locked_rfc": false
+    },
+    "pods_and_operations": {
+      "cold_start_monthly_close_healthy": true,
+      "expired_lease_recovery_verified": true,
+      "has_durable_operations_queue": true,
+      "llm_skill_execution_in_daemon": false,
+      "recurring_billing_invoked_by_daemon": true,
+      "registered_pods_count": 11,
+      "unreachable_pods": []
+    }
+  },
+  "codex_remediated_candidate_probe": {
+    "ceremony_and_invalidation": {
+      "rfc_ceremony_approve_attribute_error_crash": false,
+      "superseded_inside_transaction": true,
+      "superseded_quote_still_pending_in_ceremony": false
+    },
+    "checkout_label": "codex_remediated_candidate",
+    "commit_oid": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "customer_zero_audit": {
+      "overclaimed_workflows": [],
+      "overclaimed_working_count": 0,
+      "reported_counts": {
+        "blocked": 1,
+        "missing": 5,
+        "partial": 13,
+        "simulated": 1,
+        "working": 0
+      },
+      "reported_monthly_saas_avoided_usd": null
+    },
+    "evidence_and_reconciliation": {
+      "chart_of_accounts_has_1050_tax_reserve": true,
+      "gl_journal_mutation_blocked": true,
+      "prov_empty_table_passes_open": false,
+      "prov_receipt_deletion_blocked": true,
+      "prov_valid_before_wipe": true,
+      "supports_recurring_invoice_reconciliation": true
+    },
+    "permissions_and_rbac": {
+      "edge_hq_supports_rs256_jwks": true,
+      "non_director_can_delete_work_item": false,
+      "non_director_can_post_gl_journal": false,
+      "non_director_can_revert_milestone": false,
+      "non_director_can_unlock_locked_rfc": false
+    },
+    "pods_and_operations": {
+      "cold_start_monthly_close_healthy": true,
+      "expired_lease_recovery_verified": true,
+      "has_durable_operations_queue": true,
+      "llm_skill_execution_in_daemon": false,
+      "recurring_billing_invoked_by_daemon": true,
+      "registered_pods_count": 11,
+      "unreachable_pods": []
+    }
+  },
+  "independent_classification_counts": {
+    "blocked": 3,
+    "missing": 0,
+    "partial": 12,
+    "simulated": 3,
+    "working": 2
+  },
+  "independent_workflows": [
+    {
+      "department": "00-Company-Core",
+      "id": "CZ-01",
+      "independent_status": "partial",
+      "reason": "Local SoD, RBAC (remediated in 7646cd62), RS256 Edge-HQ code, and PROV triggers work offline, but Cloud HQ (hq.everward.ai) is undeployed until M2."
+    },
+    {
+      "department": "00-Company-Core",
+      "id": "CZ-02",
+      "independent_status": "partial",
+      "reason": "7-step state machine works locally, but real filings are gated on 2027-01-02 (M1) and STEP-02 still references air-gapped Entity D ($328 vs $164 copy block)."
+    },
+    {
+      "department": "00-Company-Core",
+      "id": "CZ-03",
+      "independent_status": "working",
+      "reason": "7-Gate Vault Linter + Founder Alignment Check deterministically verify 1,338+ files and 566 skills across the 3-repo vault split with 0 DLP leaks."
+    },
+    {
+      "department": "10-Finance",
+      "id": "CZ-04",
+      "independent_status": "partial",
+      "reason": "Dual-book Cash/ASC-606 ledger, M-1 bridge, CoA 1050, RBAC, and append-only GL triggers verify locally (7646cd62), pending live bank/CPA production cutover."
+    },
+    {
+      "department": "10-Finance",
+      "id": "CZ-05",
+      "independent_status": "partial",
+      "reason": "Deterministic IRC 195/709, 174A, 199A & 280A(g) calculators bind SHA-256 PROV receipts locally, but lack external CPA sign-off (SBG-15)."
+    },
+    {
+      "department": "10-Finance",
+      "id": "CZ-06",
+      "independent_status": "simulated",
+      "reason": "ach.py hard-rejects livemode=True; bank reconciliation ingests manual uploaded JSON statements only without live Stripe or Mercury API connectivity."
+    },
+    {
+      "department": "20-Growth-Sales",
+      "id": "CZ-07",
+      "independent_status": "simulated",
+      "reason": "Git repos use synthetic .example fixtures; private 100-lead Gemini pack retains 14 unparsed/misflagged HTTP probes and 65 substring-inflated Pillar-4 scores."
+    },
+    {
+      "department": "20-Growth-Sales",
+      "id": "CZ-08",
+      "independent_status": "partial",
+      "reason": "Quote API, 2-director SoD, and atomic ceremony superseding verify on 7646cd62, but /customer-zero/quote-review remains local rehearsal UI without live checkout."
+    },
+    {
+      "department": "20-Growth-Sales",
+      "id": "CZ-09",
+      "independent_status": "partial",
+      "reason": "SQLite discovery booking works locally, but lacks live external calendar sync, public prospect self-service hosting, and end-to-end production scheduling."
+    },
+    {
+      "department": "25-Brand-Marketing",
+      "id": "CZ-10",
+      "independent_status": "working",
+      "reason": "Deterministic Brand-DNA compiler and 7-Point Clean-Room DLP redactor/anonymizer execute cleanly offline with zero leaks."
+    },
+    {
+      "department": "20-Growth-Sales",
+      "id": "CZ-11",
+      "independent_status": "blocked",
+      "reason": "Entity B is unformed until M4; outbound airlock is hard-locked (0 sent); raw preview List-Unsubscribe headers omit HMAC tokens and 29/100 offline drafts are held."
+    },
+    {
+      "department": "30-Delivery-Ops",
+      "id": "CZ-12",
+      "independent_status": "partial",
+      "reason": "3-card Mini-Vault & 1-pass comment cap work in SQLite, but remain offline without deployed client portal hosting or vertical-matched cohort regeneration."
+    },
+    {
+      "department": "30-Delivery-Ops",
+      "id": "CZ-13",
+      "independent_status": "partial",
+      "reason": "All 24 specialty-trade masonry/G702 scenarios pass offline on remediated candidate 7646cd62/8b82b6ab/c9f60819 (7/24 on main), pending merge and Deployment #0 validation."
+    },
+    {
+      "department": "40-HR-People",
+      "id": "CZ-14",
+      "independent_status": "partial",
+      "reason": "design-partner-rw $0 lock and cumulative $1,000 Class B-Rev tranche math verify on 7646cd62, pending formed LLC cap-table ratification in M1."
+    },
+    {
+      "department": "40-HR-People",
+      "id": "CZ-15",
+      "independent_status": "partial",
+      "reason": "Standalone DOL 6-factor CLI exists in isolated everward-vault-hr, but remains unwired from ContextOS contractor payout runtime gates."
+    },
+    {
+      "department": "50-Legal-IP",
+      "id": "CZ-16",
+      "independent_status": "partial",
+      "reason": "Clean-room templates & deterministic redline scanner exist in everward-vault-legal, but remain unreviewed by licensed counsel (SBG-15)."
+    },
+    {
+      "department": "60-Security-Lab",
+      "id": "CZ-17",
+      "independent_status": "blocked",
+      "reason": "export_ciso_fastpass_bundle.py raises RuntimeError until deployed signed OCI/Cosign runtime evidence exists."
+    },
+    {
+      "department": "60-Security-Lab",
+      "id": "CZ-18",
+      "independent_status": "blocked",
+      "reason": "Container/ECS parity fixed in c9f60819, but AWS production remains explicitly locked behind missing Python PostgreSQL 18 RLS driver and undeployed cloud stack."
+    },
+    {
+      "department": "70-Incubator-Ventures",
+      "id": "CZ-19",
+      "independent_status": "simulated",
+      "reason": "9-pod venture incubator & 60/60 certification evaluate deterministic Python f-string templates against self-authored keyword prompts offline."
+    },
+    {
+      "department": "80-Skills-Registry",
+      "id": "CZ-20",
+      "independent_status": "partial",
+      "reason": "566 skills pass 7-Gate lint and FTS5 routing, but 0 SKILL.md or ROLE.md dossiers execute via an LLM inside AgenticCompanyDaemon."
+    }
+  ],
+  "origin_main_probe": {
+    "ceremony_and_invalidation": {
+      "rfc_ceremony_approve_attribute_error_crash": true,
+      "superseded_inside_transaction": false,
+      "superseded_quote_still_pending_in_ceremony": true
+    },
+    "checkout_label": "origin_main",
+    "commit_oid": "775b540ce854f278eecd410a9ff4bb1cffb4f4b6",
+    "customer_zero_audit": {
+      "overclaimed_workflows": [
+        {
+          "id": "CZ-01",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-02",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-04",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-05",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-06",
+          "independent": "simulated",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-08",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-09",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-11",
+          "independent": "blocked",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-12",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-13",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-14",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-15",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-16",
+          "independent": "partial",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-17",
+          "independent": "blocked",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-18",
+          "independent": "blocked",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-19",
+          "independent": "simulated",
+          "reported": "working"
+        },
+        {
+          "id": "CZ-20",
+          "independent": "partial",
+          "reported": "working"
+        }
+      ],
+      "overclaimed_working_count": 17,
+      "reported_counts": {
+        "blocked": 1,
+        "missing": 0,
+        "partial": 1,
+        "simulated": 0,
+        "working": 18
+      },
+      "reported_monthly_saas_avoided_usd": 3728
+    },
+    "evidence_and_reconciliation": {
+      "chart_of_accounts_has_1050_tax_reserve": false,
+      "gl_journal_mutation_blocked": false,
+      "prov_empty_table_passes_open": true,
+      "prov_receipt_deletion_blocked": false,
+      "prov_valid_before_wipe": true,
+      "supports_recurring_invoice_reconciliation": false
+    },
+    "permissions_and_rbac": {
+      "edge_hq_supports_rs256_jwks": false,
+      "non_director_can_delete_work_item": true,
+      "non_director_can_post_gl_journal": true,
+      "non_director_can_revert_milestone": false,
+      "non_director_can_unlock_locked_rfc": false
+    },
+    "pods_and_operations": {
+      "cold_start_monthly_close_healthy": true,
+      "expired_lease_recovery_verified": false,
+      "has_durable_operations_queue": false,
+      "llm_skill_execution_in_daemon": false,
+      "recurring_billing_invoked_by_daemon": false,
+      "registered_pods_count": 11,
+      "unreachable_pods": [
+        "30-platform-and-noncoder-factory",
+        "75-incubator-pod"
+      ]
+    }
+  },
+  "schema_version": "everward-lane1-acceptance/v1",
+  "total_customer_zero_workflows": 20,
+  "total_operational_pods": 11
+}

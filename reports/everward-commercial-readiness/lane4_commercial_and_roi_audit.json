@@ -1,0 +1,139 @@
+{
+  "codex_autonomous_ops_candidate": {
+    "ach_settlement_and_returns": {
+      "ach_5usd_processor_fee_improperly_reversed_on_return": true,
+      "stripe_livemode_true_rejected": true,
+      "w1_credit_stranded_redeemed_after_pilot_ach_return": true
+    },
+    "cfo_roi_and_value_justification": {
+      "canonical_cfo_haircut_required": 0.5,
+      "div04_clamps_negative_overruns_to_zero": false,
+      "funnel_calculator_ts_multiplier": 0.65,
+      "golden_corpus_12task_haircut_savings_cents": 67925,
+      "marketing_site_applies_50pct_haircut_to_seats": false,
+      "net_day10_value_vs_6050_pilot_floor_cents": -537075,
+      "real_external_customer_case_studies_count": 0
+    },
+    "checkout_label": "codex_autonomous_ops_candidate",
+    "commit_oid": "46bca2dbaae5a5d6be3a2badc7dbd4907f84ff21",
+    "equity_contribution_credits": {
+      "sub_1000_usd_payment_awards_full_1000_tranche": true,
+      "tranches_awarded_for_300_usd_receipt": 1,
+      "tranches_awarded_for_cumulative_900_plus_900_usd": 2
+    },
+    "pricing_and_w1_rollover": {
+      "caller_backdated_quote_date_bypasses_30d_expiry": false,
+      "contextos_net_pilot_floor_cents": 605000,
+      "day29_applied_quote_issues_expired_ach_mandate": true,
+      "day29_applied_quote_settles_after_30d_expiry": false,
+      "funnel_default_4900_rollover_rejected_by_contextos": true,
+      "funnel_default_pilot_gross_cents": 490000,
+      "w1_eligible_software_credit_cents": 320000,
+      "w1_hosting_excluded_cents": 30000
+    },
+    "schema_version": "everward-lane4-commercial-roi/v1"
+  },
+  "codex_candidate": {
+    "ach_settlement_and_returns": {
+      "ach_5usd_processor_fee_improperly_reversed_on_return": false,
+      "stripe_livemode_true_rejected": true,
+      "w1_credit_stranded_redeemed_after_pilot_ach_return": false
+    },
+    "cfo_roi_and_value_justification": {
+      "canonical_cfo_haircut_required": 0.5,
+      "div04_clamps_negative_overruns_to_zero": false,
+      "funnel_calculator_ts_multiplier": 0.5,
+      "golden_corpus_12task_haircut_savings_cents": 67925,
+      "marketing_site_applies_50pct_haircut_to_seats": true,
+      "net_day10_value_vs_6050_pilot_floor_cents": -537075,
+      "real_external_customer_case_studies_count": 0
+    },
+    "checkout_label": "codex_remediated_candidate",
+    "commit_oid": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "equity_contribution_credits": {
+      "sub_1000_usd_payment_awards_full_1000_tranche": false,
+      "tranches_awarded_for_300_usd_receipt": 0,
+      "tranches_awarded_for_cumulative_900_plus_900_usd": 1
+    },
+    "pricing_and_w1_rollover": {
+      "caller_backdated_quote_date_bypasses_30d_expiry": false,
+      "contextos_net_pilot_floor_cents": 605000,
+      "day29_applied_quote_issues_expired_ach_mandate": false,
+      "day29_applied_quote_settles_after_30d_expiry": false,
+      "funnel_default_4900_rollover_rejected_by_contextos": true,
+      "funnel_default_pilot_gross_cents": 650000,
+      "w1_eligible_software_credit_cents": 320000,
+      "w1_hosting_excluded_cents": 30000
+    },
+    "schema_version": "everward-lane4-commercial-roi/v1"
+  },
+  "codex_remediated_candidate": {
+    "ach_settlement_and_returns": {
+      "ach_5usd_processor_fee_improperly_reversed_on_return": false,
+      "stripe_livemode_true_rejected": true,
+      "w1_credit_stranded_redeemed_after_pilot_ach_return": false
+    },
+    "cfo_roi_and_value_justification": {
+      "canonical_cfo_haircut_required": 0.5,
+      "div04_clamps_negative_overruns_to_zero": false,
+      "funnel_calculator_ts_multiplier": 0.5,
+      "golden_corpus_12task_haircut_savings_cents": 67925,
+      "marketing_site_applies_50pct_haircut_to_seats": true,
+      "net_day10_value_vs_6050_pilot_floor_cents": -537075,
+      "real_external_customer_case_studies_count": 0
+    },
+    "checkout_label": "codex_remediated_candidate",
+    "commit_oid": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "equity_contribution_credits": {
+      "sub_1000_usd_payment_awards_full_1000_tranche": false,
+      "tranches_awarded_for_300_usd_receipt": 0,
+      "tranches_awarded_for_cumulative_900_plus_900_usd": 1
+    },
+    "pricing_and_w1_rollover": {
+      "caller_backdated_quote_date_bypasses_30d_expiry": false,
+      "contextos_net_pilot_floor_cents": 605000,
+      "day29_applied_quote_issues_expired_ach_mandate": false,
+      "day29_applied_quote_settles_after_30d_expiry": false,
+      "funnel_default_4900_rollover_rejected_by_contextos": true,
+      "funnel_default_pilot_gross_cents": 650000,
+      "w1_eligible_software_credit_cents": 320000,
+      "w1_hosting_excluded_cents": 30000
+    },
+    "schema_version": "everward-lane4-commercial-roi/v1"
+  },
+  "origin_main": {
+    "ach_settlement_and_returns": {
+      "ach_5usd_processor_fee_improperly_reversed_on_return": false,
+      "stripe_livemode_true_rejected": true,
+      "w1_credit_stranded_redeemed_after_pilot_ach_return": true
+    },
+    "cfo_roi_and_value_justification": {
+      "canonical_cfo_haircut_required": 0.5,
+      "div04_clamps_negative_overruns_to_zero": false,
+      "funnel_calculator_ts_multiplier": 0.65,
+      "golden_corpus_12task_haircut_savings_cents": 67925,
+      "marketing_site_applies_50pct_haircut_to_seats": false,
+      "net_day10_value_vs_6050_pilot_floor_cents": -537075,
+      "real_external_customer_case_studies_count": 0
+    },
+    "checkout_label": "origin_main",
+    "commit_oid": "775b540ce854f278eecd410a9ff4bb1cffb4f4b6",
+    "equity_contribution_credits": {
+      "sub_1000_usd_payment_awards_full_1000_tranche": true,
+      "tranches_awarded_for_300_usd_receipt": 1,
+      "tranches_awarded_for_cumulative_900_plus_900_usd": 2
+    },
+    "pricing_and_w1_rollover": {
+      "caller_backdated_quote_date_bypasses_30d_expiry": true,
+      "contextos_net_pilot_floor_cents": 605000,
+      "day29_applied_quote_issues_expired_ach_mandate": true,
+      "day29_applied_quote_settles_after_30d_expiry": true,
+      "funnel_default_4900_rollover_rejected_by_contextos": true,
+      "funnel_default_pilot_gross_cents": 490000,
+      "w1_eligible_software_credit_cents": 320000,
+      "w1_hosting_excluded_cents": 30000
+    },
+    "schema_version": "everward-lane4-commercial-roi/v1"
+  },
+  "schema_version": "everward-lane4-commercial-roi-bundle/v1"
+}
