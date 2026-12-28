@@ -57,6 +57,8 @@ COPY --chown=root:root pyproject.toml README.md LICENSE CITATION.cff run_all.py 
 COPY --chown=root:root benchmarks ./benchmarks
 COPY --chown=root:root docs ./docs
 COPY --chown=root:root tests ./tests
+COPY --chown=root:root .zenodo.json ./
+COPY --chown=root:root packages/contextos-verify-mcp ./packages/contextos-verify-mcp
 COPY --chown=root:root __init__.py exp1_vault_topology.py exp2_skill_routing.py exp3_security_redteam.py exp4_noncoder_idea_to_prod.py exp5_sqlite_wal_and_sod_gates.py exp6_bayesian_funnel_sprt_margin.py exp7_multidept_chaos_and_compliance.py ./
 
 # Grant write access strictly to ephemeral output/scratch directories

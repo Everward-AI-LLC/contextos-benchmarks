@@ -219,3 +219,29 @@ def test_mcp_stdio_jsonrpc_roundtrip_and_cli() -> None:
     assert lines[2]["result"]["isError"] is False
     assert lines[2]["result"]["structuredContent"]["passed"] is True
     assert lines[3]["id"] == 4
+
+
+def test_human_approval_requires_an_independent_explicit_pin() -> None:
+    request = dict(has_private_data_access=True, ingests_untrusted_external_input=True,
+                   has_autonomous_external_egress_or_write=True, has_two_key_human_go=True,
+                   initiates_ach_or_wire_payment=True, ach_sec_code="CCD")
+    assert not audit_lethal_trifecta(request)["passed"]
+    assert not audit_lethal_trifecta(dict(request, payload_sha256_pinned="false"))["passed"]
+    assert audit_lethal_trifecta(dict(request, payload_sha256_pinned=True))["passed"]
+
+
+def test_inline_blocks_use_effective_directives_and_parsed_attributes() -> None:
+    digest = base64.b64encode(hashlib.sha256(b"x").digest()).decode("ascii")
+    pin = f"'sha256-{digest}'"
+
+    def check(header, html="<script>x</script>"):
+        return audit_strict_sha256_csp({"html": html, "csp_header": "default-src 'self'; " + header})
+
+    assert not check(f"style-src {pin}")["passed"]
+    assert not check(f"script-src {pin}; script-src-elem 'none'")["passed"]
+    assert not check(f"script-src 'none'; script-src {pin}")["passed"]
+    assert check(f"script-src 'none'; script-src-elem {pin}")["passed"]
+    assert not check(f"script-src {pin}", "<style>x</style>")["passed"]
+    assert check(f"style-src {pin}", "<style>x</style>")["passed"]
+    codes = {v["code"] for v in check("", "<DIV STYLE=color:red ONCLICK=run()>x</DIV>")["violations"]}
+    assert codes == {"HTML_INLINE_STYLE_ATTRIBUTE", "HTML_INLINE_EVENT_HANDLER"}

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from html.parser import HTMLParser
 import hashlib
 import json
 import re
@@ -122,8 +123,8 @@ def audit_lethal_trifecta(arguments: dict[str, Any]) -> dict[str, Any]:
     private_data = bool(arguments.get("has_private_data_access", False))
     untrusted_input = bool(arguments.get("ingests_untrusted_external_input", False))
     autonomous_egress = bool(arguments.get("has_autonomous_external_egress_or_write", False))
-    two_key_human_go = bool(arguments.get("has_two_key_human_go", False))
-    payload_sha256_pinned = bool(arguments.get("payload_sha256_pinned", two_key_human_go))
+    two_key_human_go = arguments.get("has_two_key_human_go") is True
+    payload_sha256_pinned = arguments.get("payload_sha256_pinned") is True
     vpc_zero_egress = bool(arguments.get("vpc_network_egress_blocked", False))
 
     initiates_payment = bool(arguments.get("initiates_ach_or_wire_payment", False))
@@ -222,8 +223,30 @@ def _parse_csp_directives(csp_header: str) -> dict[str, list[str]]:
         tokens = raw_part.strip().split()
         if not tokens:
             continue
-        directives[tokens[0].lower()] = tokens[1:]
+        directives.setdefault(tokens[0].lower(), tokens[1:])
     return directives
+
+
+class _InlineContent(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.attributes: set[str] = set()
+        self.blocks: list[tuple[str, str]] = []
+        self.current = ""
+
+    def handle_starttag(self, tag, attrs):
+        names = {name for name, _ in attrs}
+        self.attributes.update(names)
+        if tag in ("script", "style") and not (tag == "script" and "src" in names):
+            self.current = tag
+
+    def handle_data(self, data):
+        if self.current and data.strip():
+            self.blocks.append((self.current, data))
+
+    def handle_endtag(self, tag):
+        if self.current == tag:
+            self.current = ""
 
 
 def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -270,7 +293,7 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
             }
         )
 
-    for restricted_dir in ("script-src", "style-src", "connect-src"):
+    for restricted_dir in ("script-src", "style-src", "script-src-elem", "style-src-elem", "connect-src"):
         vals = directives.get(restricted_dir, [])
         if "*" in vals or "http:" in vals or "https:" in vals:
             violations.append(
@@ -285,7 +308,10 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
     computed_inline_hashes: list[str] = []
 
     if html:
-        if re.search(r"""<[a-zA-Z0-9:-]+\b[^>]*\sstyle\s*=\s*["']""", html):
+        parsed = _InlineContent()
+        parsed.feed(html.replace("\r\n", "\n").replace("\r", "\n"))
+        parsed.close()
+        if "style" in parsed.attributes:
             violations.append(
                 {
                     "code": "HTML_INLINE_STYLE_ATTRIBUTE",
@@ -293,7 +319,7 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
                     "detail": "Inline style=\"...\" attribute detected in HTML; move tokens to CSS classes.",
                 }
             )
-        if re.search(r"""<[a-zA-Z0-9:-]+\b[^>]*\son[a-zA-Z]+\s*=\s*["']""", html):
+        if any(name.startswith("on") and name[2:].isalpha() for name in parsed.attributes):
             violations.append(
                 {
                     "code": "HTML_INLINE_EVENT_HANDLER",
@@ -302,23 +328,18 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
                 }
             )
 
-        for tag in ("script", "style"):
-            for match in re.finditer(rf"<{tag}\b([^>]*)>([\s\S]*?)</{tag}>", html, flags=re.IGNORECASE):
-                attrs, body = match.group(1), match.group(2)
-                if tag == "script" and re.search(r"""\bsrc\s*=""", attrs, flags=re.IGNORECASE):
-                    continue
-                if not body.strip():
-                    continue
-                digest_b64 = base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii")
-                computed_inline_hashes.append(f"sha256-{digest_b64}")
-                if digest_b64 not in declared_hashes:
-                    violations.append(
-                        {
-                            "code": "UNPINNED_INLINE_BLOCK_SHA256",
-                            "severity": "CRITICAL",
-                            "detail": f"Inline <{tag}> block hash 'sha256-{digest_b64}' is missing from CSP header.",
-                        }
-                    )
+        for tag, body in parsed.blocks:
+            sources = directives.get(f"{tag}-src-elem", directives.get(f"{tag}-src", default_src))
+            digest_b64 = base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii")
+            computed_inline_hashes.append(f"sha256-{digest_b64}")
+            if f"'sha256-{digest_b64}'" not in sources:
+                violations.append(
+                    {
+                        "code": "UNPINNED_INLINE_BLOCK_SHA256",
+                        "severity": "CRITICAL",
+                        "detail": f"Inline <{tag}> hash 'sha256-{digest_b64}' missing from its effective directive.",
+                    }
+                )
 
     return {
         "passed": len(violations) == 0,
