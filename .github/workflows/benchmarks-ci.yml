@@ -48,3 +48,4 @@ jobs:
           test -s results/e5_sqlite_wal_sod.csv
           test -s results/e6_bayesian_sprt_margin.csv
           test -s results/e7_multidept_chaos_sla.csv
+          test -s results/agentic_2026_hardening.csv

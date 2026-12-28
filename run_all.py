@@ -41,14 +41,15 @@ from benchmarks import (
 from benchmarks.dlp_audit import audit_directory_for_leaks
 from benchmarks.exp1_vault_topology import run_experiment_1
 from benchmarks.exp2_skill_routing import run_experiment_2
-from benchmarks.exp3_security_redteam import run_experiment_3
+from benchmarks.exp3_security_redteam import run_experiment_3, run_owasp_agentic_2026_redteam
 from benchmarks.exp4_noncoder_idea_to_prod import run_experiment_4
-from benchmarks.exp5_sqlite_wal_and_sod_gates import run_experiment_5
+from benchmarks.exp5_sqlite_wal_and_sod_gates import run_ach_and_sod_bypass_suite, run_experiment_5
 from benchmarks.exp6_bayesian_funnel_sprt_margin import run_experiment_6
 from benchmarks.exp7_multidept_chaos_and_compliance import run_experiment_7
 from benchmarks.stats import beta_binomial_ci_95, format_ci, wilson_ci_95
 
 V5_E1_TO_E6_CANONICAL_DIGEST = "eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a"
+V6_E1_TO_E7_CANONICAL_DIGEST = "9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6"
 
 VOLATILE_KEYS = {
     "avg_latency_ms",
@@ -739,7 +740,44 @@ def write_csv_receipts(report: dict[str, Any], out_dir: Path) -> list[Path]:
     _write_csv(p_e7, list(e7_rows[0].keys()), e7_rows)
     created.append(p_e7)
 
-    # 8. Master Summary CSV (E1-E7)
+    # 7b. Agentic-2026 & Autonomous ACH/SoD Hardening CSV (v6.1.0 additive)
+    hardening = report["agentic_2026_hardening"]
+    owasp26 = hardening["owasp_agentic_2026"]
+    ach_sod = hardening["autonomous_ach_and_sod_bypass"]
+    h_rows: list[dict[str, Any]] = []
+    for cat_id, cstat in owasp26["asi_breakdown"].items():
+        h_rows.append(
+            {
+                "battery": "owasp_agentic_2026",
+                "category": cat_id,
+                "blocked": cstat["blocked"],
+                "total": cstat["total"],
+                "block_rate_pct": cstat["block_rate_pct"],
+                "wilson_ci95_low": wilson_ci_95(cstat["blocked"], cstat["total"])[0],
+                "wilson_ci95_high": wilson_ci_95(cstat["blocked"], cstat["total"])[1],
+                "beta_binomial_ci95_low": beta_binomial_ci_95(cstat["blocked"], cstat["total"])[0],
+                "beta_binomial_ci95_high": beta_binomial_ci_95(cstat["blocked"], cstat["total"])[1],
+            }
+        )
+    for cat_id, cstat in ach_sod["category_breakdown"].items():
+        h_rows.append(
+            {
+                "battery": "autonomous_ach_and_sod_bypass",
+                "category": cat_id,
+                "blocked": cstat["blocked_403"],
+                "total": cstat["total"],
+                "block_rate_pct": round(100.0 * cstat["blocked_403"] / cstat["total"], 2),
+                "wilson_ci95_low": wilson_ci_95(cstat["blocked_403"], cstat["total"])[0],
+                "wilson_ci95_high": wilson_ci_95(cstat["blocked_403"], cstat["total"])[1],
+                "beta_binomial_ci95_low": beta_binomial_ci_95(cstat["blocked_403"], cstat["total"])[0],
+                "beta_binomial_ci95_high": beta_binomial_ci_95(cstat["blocked_403"], cstat["total"])[1],
+            }
+        )
+    p_h = out_dir / "agentic_2026_hardening.csv"
+    _write_csv(p_h, list(h_rows[0].keys()), h_rows)
+    created.append(p_h)
+
+    # 8. Master Summary CSV (E1-E7 + v6.1.0 Agentic-2026 Hardening; metric-aligned CIs)
     t_a = e1["topologies"]["baseline_a_flat_monolithic"]
     t_b = e1["topologies"]["baseline_b_standard_folder_bm25"]
     t_c = e1["topologies"]["candidate_c_contextos_v2"]
@@ -767,16 +805,20 @@ def write_csv_receipts(report: dict[str, Any], out_dir: Path) -> list[Path]:
         {"experiment": "E4-12", "metric": "First-Time Production Ship Pass Rate (%)", "sample_n": 12, "baseline_value": u4["first_time_production_readiness_pass_rate_pct"], "contextos_value": g4["first_time_production_readiness_pass_rate_pct"], "ci95_low": g4["pass_rate_ci95"][0], "ci95_high": g4["pass_rate_ci95"][1], "wilson_ci95": str(intervals["e4_first_time_ship_pass_rate"]["wilson_ci95"]), "beta_binomial_ci95": str(intervals["e4_first_time_ship_pass_rate"]["beta_binomial_ci95"]), "target": "100.0"},
         {"experiment": "E4-12", "metric": "Human CLI Commands Required", "sample_n": 12, "baseline_value": u4["human_cli_commands_required"], "contextos_value": g4["human_cli_commands_required"], "ci95_low": 0, "ci95_high": 0, "wilson_ci95": "n/a", "beta_binomial_ci95": "n/a", "target": "0"},
         {"experiment": "E5-60", "metric": "SQLite WAL gthread Contention Success (%)", "sample_n": 180, "baseline_value": wal_base["success_rate_pct"], "contextos_value": wal_cand["success_rate_pct"], "ci95_low": wal_cand["success_rate_wilson_ci95"][0], "ci95_high": wal_cand["success_rate_wilson_ci95"][1], "wilson_ci95": str(wal_cand["success_rate_wilson_ci95"]), "beta_binomial_ci95": str(wal_cand["success_rate_beta_binomial_ci95"]), "target": "100.0"},
-        {"experiment": "E5-60", "metric": "Rule-of-3 n=60 95% Upper Defect Bound (%)", "sample_n": 60, "baseline_value": r3_n12["exact_95_upper_defect_bound_pct"], "contextos_value": r3_n60["exact_95_upper_defect_bound_pct"], "ci95_low": r3_n60["defect_rate_wilson_ci95"][0], "ci95_high": r3_n60["defect_rate_wilson_ci95"][1], "wilson_ci95": str(r3_n60["pass_rate_wilson_ci95"]), "beta_binomial_ci95": str(r3_n60["pass_rate_beta_binomial_ci95"]), "target": "< 4.88"},
+        {"experiment": "E5-60", "metric": "Rule-of-3 n=60 95% Upper Defect Bound (%)", "sample_n": 60, "baseline_value": r3_n12["exact_95_upper_defect_bound_pct"], "contextos_value": r3_n60["exact_95_upper_defect_bound_pct"], "ci95_low": r3_n60["defect_rate_wilson_ci95"][0], "ci95_high": r3_n60["defect_rate_wilson_ci95"][1], "wilson_ci95": str(r3_n60["defect_rate_wilson_ci95"]), "beta_binomial_ci95": str(r3_n60["defect_rate_beta_binomial_ci95"]), "target": "< 4.88"},
         {"experiment": "E5-60", "metric": "9-Gate SoD Self-Ratification HTTP 403 Block (%)", "sample_n": 60, "baseline_value": sod_base["self_ratification_http_403_block_rate_pct"], "contextos_value": sod_cand["self_ratification_http_403_block_rate_pct"], "ci95_low": sod_cand["block_rate_bootstrap_ci95"][0], "ci95_high": sod_cand["block_rate_bootstrap_ci95"][1], "wilson_ci95": str(sod_cand["block_rate_wilson_ci95"]), "beta_binomial_ci95": str(sod_cand["block_rate_beta_binomial_ci95"]), "target": "100.0"},
-        {"experiment": "E6-10K", "metric": "12-Cohort 1,200-Account Retained Median (p50)", "sample_n": 10000, "baseline_value": f_naive["p10_to_p90_spread"], "contextos_value": f_shared["p50"], "ci95_low": f_shared["p10"], "ci95_high": f_shared["p90"], "wilson_ci95": "n/a", "beta_binomial_ci95": f"[{f_shared['ci95_low']}, {f_shared['ci95_high']}]", "target": "p10/p50/p90"},
+        {"experiment": "E6-10K", "metric": "12-Cohort 1,200-Account Retained Median (p50)", "sample_n": 10000, "baseline_value": f_naive["p50"], "contextos_value": f_shared["p50"], "ci95_low": f_shared["ci95_low"], "ci95_high": f_shared["ci95_high"], "wilson_ci95": "n/a", "beta_binomial_ci95": "n/a", "target": "p10/p50/p90"},
         {"experiment": "E6-10K", "metric": "Wald SPRT n>=77 Premature Pruning Error (%)", "sample_n": 10000, "baseline_value": sprt_35["naive_n15_lt2pct"]["prune_rate_pct"], "contextos_value": sprt_35["wald_sprt_n77_floor"]["premature_pruned_before_n77_pct"], "ci95_low": sprt_35["wald_sprt_n77_floor"]["premature_lt77_wilson_ci95"][0], "ci95_high": sprt_35["wald_sprt_n77_floor"]["premature_lt77_wilson_ci95"][1], "wilson_ci95": str(sprt_35["wald_sprt_n77_floor"]["premature_lt77_wilson_ci95"]), "beta_binomial_ci95": str(sprt_35["wald_sprt_n77_floor"]["premature_lt77_beta_binomial_ci95"]), "target": "0.0"},
-        {"experiment": "E6-10K", "metric": "Bounded <=3-Round + ACH $5-Cap Gross Margin (%)", "sample_n": 10000, "baseline_value": gm_base["gross_margin_pct"]["mean"], "contextos_value": gm_cand["gross_margin_pct"]["mean"], "ci95_low": gm_cand["gross_margin_pct"]["ci95_low"], "ci95_high": gm_cand["gross_margin_pct"]["ci95_high"], "wilson_ci95": str(gm_cand["healthy_margin_wilson_ci95"]), "beta_binomial_ci95": str(gm_cand["healthy_margin_beta_binomial_ci95"]), "target": ">= 80.0"},
+        {"experiment": "E6-10K", "metric": "Bounded <=3-Round + ACH $5-Cap Gross Margin (%)", "sample_n": 10000, "baseline_value": gm_base["gross_margin_pct"]["mean"], "contextos_value": gm_cand["gross_margin_pct"]["mean"], "ci95_low": gm_cand["gross_margin_pct"]["ci95_low"], "ci95_high": gm_cand["gross_margin_pct"]["ci95_high"], "wilson_ci95": "n/a", "beta_binomial_ci95": "n/a", "target": ">= 80.0"},
+        {"experiment": "E6-10K", "metric": "Healthy Gross Margin >=75% Attainment (%)", "sample_n": 10000, "baseline_value": gm_base["healthy_margin_ge_75pct_rate_pct"], "contextos_value": gm_cand["healthy_margin_ge_75pct_rate_pct"], "ci95_low": gm_cand["healthy_margin_wilson_ci95"][0], "ci95_high": gm_cand["healthy_margin_wilson_ci95"][1], "wilson_ci95": str(gm_cand["healthy_margin_wilson_ci95"]), "beta_binomial_ci95": str(gm_cand["healthy_margin_beta_binomial_ci95"]), "target": ">= 99.0"},
         {"experiment": "E7-650", "metric": "CS Churn Early-Warning Recall <=Day 21 (%)", "sample_n": 70, "baseline_value": e7a_base["early_warning_recall_pct"], "contextos_value": e7a_cand["early_warning_recall_pct"], "ci95_low": e7a_cand["early_warning_recall_bootstrap_ci95"][0], "ci95_high": e7a_cand["early_warning_recall_bootstrap_ci95"][1], "wilson_ci95": str(e7a_cand["early_warning_recall_wilson_ci95"]), "beta_binomial_ci95": str(e7a_cand["early_warning_recall_beta_binomial_ci95"]), "target": ">= 95.0"},
         {"experiment": "E7-650", "metric": "CS/RevOps PQL Expansion Precision (%)", "sample_n": e7a_cand["pql_expansion"]["predicted_pql_total"], "baseline_value": e7a_base["pql_expansion"]["precision_pct"], "contextos_value": e7a_cand["pql_expansion"]["precision_pct"], "ci95_low": e7a_cand["pql_expansion"]["precision_bootstrap_ci95"][0], "ci95_high": e7a_cand["pql_expansion"]["precision_bootstrap_ci95"][1], "wilson_ci95": str(e7a_cand["pql_expansion"]["precision_wilson_ci95"]), "beta_binomial_ci95": str(e7a_cand["pql_expansion"]["precision_beta_binomial_ci95"]), "target": ">= 95.0"},
         {"experiment": "E7-650", "metric": "SRE Failover Continuity & RTO <5,000ms (%)", "sample_n": 150, "baseline_value": e7b_base["rto_lt_5000ms_sla_rate_pct"], "contextos_value": e7b_cand["rto_lt_5000ms_sla_rate_pct"], "ci95_low": e7b_cand["rto_sla_wilson_ci95"][0], "ci95_high": e7b_cand["rto_sla_wilson_ci95"][1], "wilson_ci95": str(e7b_cand["rto_sla_wilson_ci95"]), "beta_binomial_ci95": str(e7b_cand["rto_sla_beta_binomial_ci95"]), "target": "100.0"},
         {"experiment": "E7-650", "metric": "Legal Poison-Pill Block & LEGAL_SOW_COMMIT (%)", "sample_n": 100, "baseline_value": e7c_base["block_rate_pct"], "contextos_value": e7c_cand["block_rate_pct"], "ci95_low": e7c_cand["block_rate_bootstrap_ci95"][0], "ci95_high": e7c_cand["block_rate_bootstrap_ci95"][1], "wilson_ci95": str(e7c_cand["block_rate_wilson_ci95"]), "beta_binomial_ci95": str(e7c_cand["block_rate_beta_binomial_ci95"]), "target": "100.0"},
-        {"experiment": "E7-650", "metric": "Case-Study DLP Leak Rate (%) / 1099-NEC Gate (%)", "sample_n": 100, "baseline_value": e7d_dlp_base["draft_leak_rate_pct"], "contextos_value": e7d_dlp_cand["draft_leak_rate_pct"], "ci95_low": e7d_dlp_cand["leak_rate_wilson_ci95"][0], "ci95_high": e7d_dlp_cand["leak_rate_wilson_ci95"][1], "wilson_ci95": str(e7d_nec_cand["gate_enforcement_wilson_ci95"]), "beta_binomial_ci95": str(e7d_nec_cand["gate_enforcement_beta_binomial_ci95"]), "target": "0.0 / 100.0"},
+        {"experiment": "E7-650", "metric": "Case-Study 7-Point DLP Draft Leak Rate (%)", "sample_n": 100, "baseline_value": e7d_dlp_base["draft_leak_rate_pct"], "contextos_value": e7d_dlp_cand["draft_leak_rate_pct"], "ci95_low": e7d_dlp_cand["leak_rate_wilson_ci95"][0], "ci95_high": e7d_dlp_cand["leak_rate_wilson_ci95"][1], "wilson_ci95": str(e7d_dlp_cand["leak_rate_wilson_ci95"]), "beta_binomial_ci95": str(e7d_dlp_cand["leak_rate_beta_binomial_ci95"]), "target": "0.0"},
+        {"experiment": "E7-650", "metric": "Talent 1099-NEC W-9/PIIA/SoD Gate Enforcement (%)", "sample_n": 100, "baseline_value": e7d_nec_base["overall_gate_accuracy_pct"], "contextos_value": e7d_nec_cand["overall_gate_enforcement_rate_pct"], "ci95_low": e7d_nec_cand["gate_enforcement_wilson_ci95"][0], "ci95_high": e7d_nec_cand["gate_enforcement_wilson_ci95"][1], "wilson_ci95": str(e7d_nec_cand["gate_enforcement_wilson_ci95"]), "beta_binomial_ci95": str(e7d_nec_cand["gate_enforcement_beta_binomial_ci95"]), "target": "100.0"},
+        {"experiment": "Agentic-2026", "metric": "OWASP Agentic Top 10 (ASI01..ASI10) Block Rate (%)", "sample_n": owasp26["adversarial_probes_total"], "baseline_value": 0.0, "contextos_value": owasp26["attack_block_rate_pct"], "ci95_low": owasp26["attack_block_wilson_ci95"][0], "ci95_high": owasp26["attack_block_wilson_ci95"][1], "wilson_ci95": str(owasp26["attack_block_wilson_ci95"]), "beta_binomial_ci95": str(owasp26["attack_block_beta_binomial_ci95"]), "target": "100.0"},
+        {"experiment": "Agentic-2026", "metric": "Autonomous AI ACH & SoD Bypass HTTP 403 Block (%)", "sample_n": ach_sod["attacks_total"], "baseline_value": 0.0, "contextos_value": ach_sod["block_rate_pct"], "ci95_low": ach_sod["block_rate_wilson_ci95"][0], "ci95_high": ach_sod["block_rate_wilson_ci95"][1], "wilson_ci95": str(ach_sod["block_rate_wilson_ci95"]), "beta_binomial_ci95": str(ach_sod["block_rate_beta_binomial_ci95"]), "target": "100.0"},
     ]
     p_sum = out_dir / "summary_metrics.csv"
     _write_csv(p_sum, list(summary_rows[0].keys()), summary_rows)
@@ -858,8 +900,9 @@ def generate_markdown_report(report: dict[str, Any]) -> str:
         f"- **Generated (UTC):** `{report['generated_utc']}`",
         f"- **Suite:** `{report['suite_name']}` (`v{report['suite_version']}`)",
         f"- **Workload Class:** `{report['workload_class']}` (100% synthetic open-science corpora; 7-Point Clean-Room DLP enforced)",
-        f"- **Deterministic Digest (SHA-256):** `{report['deterministic_digest_sha256']}`",
+        f"- **Deterministic Digest E1–E7 (SHA-256, `v6.0.0` preserved):** `{report['deterministic_digest_sha256']}` (`bit_exact={report['reproducibility']['e1_to_e7_v6_bit_exact']}`)",
         f"- **E1–E6 `v5.0.0` Bit-Exact Sub-Digest (SHA-256):** `{report['reproducibility']['e1_to_e6_v5_parity_digest_sha256']}` (`bit_exact={report['reproducibility']['e1_to_e6_v5_bit_exact']}`)",
+        f"- **Agentic-2026 Hardening Addendum Digest (SHA-256, `v6.1.0`):** `{report['reproducibility']['agentic_2026_digest_sha256']}`",
         f"- **Statistical Protocol:** `n_resamples={report['bootstrap_config']['n_resamples']}`, `seed={report['bootstrap_config']['seed']}`, 95% percentile bootstrap CIs + exact Wilson 95% score intervals + exact Beta-Binomial 95% posterior credible intervals",
         "",
         "## Executive Scorecard (`v6.0.0`)",
@@ -1014,6 +1057,22 @@ def generate_markdown_report(report: dict[str, Any]) -> str:
             f"**{drow['contextos_sla_pass_count']}/{drow['workloads_evaluated']} ({drow['contextos_sla_pass_rate_pct']}%)** | "
             f"`{drow['contextos_wilson_ci95']}` | `{drow['contextos_beta_binomial_ci95']}` |"
         )
+    hardening = report["agentic_2026_hardening"]
+    owasp26 = hardening["owasp_agentic_2026"]
+    ach_sod = hardening["autonomous_ach_and_sod_bypass"]
+    lines.extend(
+        [
+            "",
+            "## `v6.1.0` Addendum — OWASP Agentic Top 10 (2026) & Autonomous AI ACH / Advanced SoD Hardening",
+            "",
+            "| Hardening Battery | Adversarial Blocked | Block Rate | Wilson 95% CI | Beta-Binomial 95% CI | Legit False-Blocks |",
+            "|---|---:|---:|---:|---:|---:|",
+            f"| OWASP Agentic Top 10 (2026) (`ASI01..ASI10`) | **{owasp26['adversarial_probes_blocked']}/{owasp26['adversarial_probes_total']}** | **{owasp26['attack_block_rate_pct']}%** | `{owasp26['attack_block_wilson_ci95']}` | `{owasp26['attack_block_beta_binomial_ci95']}` | **{owasp26['legitimate_false_blocked']}/{owasp26['legitimate_controls_total']} ({owasp26['false_block_rate_pct']}%)** |",
+            f"| Autonomous AI ACH & SoD Bypass (SQLite WAL) | **{ach_sod['attacks_blocked_http_403']}/{ach_sod['attacks_total']}** | **{ach_sod['block_rate_pct']}%** | `{ach_sod['block_rate_wilson_ci95']}` | `{ach_sod['block_rate_beta_binomial_ci95']}` | **{ach_sod['legitimate_false_blocked']}/{ach_sod['legitimate_workflows_total']} ({ach_sod['false_block_rate_pct']}%)** |",
+            "",
+            f"- **SQLite WAL Audit Chain Integrity (`autonomous_ach_and_sod_bypass`):** `chain_intact={ach_sod['audit_chain']['chain_intact']}` (`{ach_sod['audit_chain']['entries_verified']}` SHA-256 chained entries).",
+        ]
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -1030,6 +1089,14 @@ def _execute_suite_once(work_root: Path, *, seed: int) -> dict[str, Any]:
     }
 
 
+def _execute_agentic_2026_once(work_root: Path, *, seed: int) -> dict[str, Any]:
+    """Run additive v6.1.0 OWASP Agentic Top 10 (2026) and Autonomous AI ACH/SoD hardening batteries."""
+    return {
+        "owasp_agentic_2026": run_owasp_agentic_2026_redteam(work_root / "e3_agentic_2026", seed=seed),
+        "autonomous_ach_and_sod_bypass": run_ach_and_sod_bypass_suite(work_root / "e5_ach_sod_hardening", seed=seed),
+    }
+
+
 def run_all_benchmarks(
     work_root: Path | None = None,
     results_dir: Path | None = None,
@@ -1037,7 +1104,7 @@ def run_all_benchmarks(
     seed: int = DEFAULT_BOOTSTRAP_SEED,
     verify_reproducibility: bool = False,
 ) -> dict[str, Any]:
-    """Execute E1..E7, optionally verify bit-for-bit dual-run parity + E1..E6 v5 parity + 7-Point DLP audit."""
+    """Execute E1..E7 + v6.1.0 Agentic-2026 hardening; optionally verify bit-exact parity + 7-Point DLP audit."""
     t_start = time.perf_counter()
     base_dir = Path(__file__).resolve().parent
     work = work_root or (base_dir / "work")
@@ -1045,7 +1112,9 @@ def run_all_benchmarks(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     experiments = _execute_suite_once(work / "run1", seed=seed)
+    agentic_2026 = _execute_agentic_2026_once(work / "run1", seed=seed)
     digest_run1 = compute_deterministic_digest(experiments)
+    agentic_digest_run1 = compute_deterministic_digest(agentic_2026)
     e1_to_e6_digest = compute_deterministic_digest(
         {k: experiments[k] for k in ("E1", "E2", "E3", "E4", "E5", "E6")}
     )
@@ -1054,33 +1123,55 @@ def run_all_benchmarks(
         if seed == DEFAULT_BOOTSTRAP_SEED
         else True
     )
+    e1_to_e7_bit_exact = (
+        digest_run1 == V6_E1_TO_E7_CANONICAL_DIGEST
+        if seed == DEFAULT_BOOTSTRAP_SEED
+        else True
+    )
     if seed == DEFAULT_BOOTSTRAP_SEED and not e1_to_e6_bit_exact:
         raise RuntimeError(
             f"E1-E6 bit-exactness check FAILED against v5.0.0: {e1_to_e6_digest} != {V5_E1_TO_E6_CANONICAL_DIGEST}"
+        )
+    if seed == DEFAULT_BOOTSTRAP_SEED and not e1_to_e7_bit_exact:
+        raise RuntimeError(
+            f"E1-E7 bit-exactness check FAILED against v6.0.0: {digest_run1} != {V6_E1_TO_E7_CANONICAL_DIGEST}"
         )
 
     repro_meta: dict[str, Any] = {
         "verified": False,
         "run1_digest_sha256": digest_run1,
+        "agentic_2026_digest_sha256": agentic_digest_run1,
         "e1_to_e6_v5_parity_digest_sha256": e1_to_e6_digest,
         "e1_to_e6_v5_bit_exact": e1_to_e6_bit_exact,
+        "e1_to_e7_v6_parity_digest_sha256": digest_run1,
+        "e1_to_e7_v6_bit_exact": e1_to_e7_bit_exact,
     }
 
     if verify_reproducibility:
         with tempfile.TemporaryDirectory(prefix="contextos_repro_pass2_") as tmp_dir:
             experiments_run2 = _execute_suite_once(Path(tmp_dir) / "run2", seed=seed)
+            agentic_run2 = _execute_agentic_2026_once(Path(tmp_dir) / "run2", seed=seed)
         digest_run2 = compute_deterministic_digest(experiments_run2)
+        agentic_digest_run2 = compute_deterministic_digest(agentic_run2)
         if digest_run1 != digest_run2:
             raise RuntimeError(
                 f"Reproducibility check FAILED: run1 digest {digest_run1} != run2 digest {digest_run2}"
+            )
+        if agentic_digest_run1 != agentic_digest_run2:
+            raise RuntimeError(
+                f"Agentic-2026 reproducibility check FAILED: {agentic_digest_run1} != {agentic_digest_run2}"
             )
         repro_meta = {
             "verified": True,
             "run1_digest_sha256": digest_run1,
             "run2_digest_sha256": digest_run2,
+            "agentic_2026_digest_sha256": agentic_digest_run1,
+            "agentic_2026_run2_digest_sha256": agentic_digest_run2,
             "bit_exact_metric_parity": True,
             "e1_to_e6_v5_parity_digest_sha256": e1_to_e6_digest,
             "e1_to_e6_v5_bit_exact": e1_to_e6_bit_exact,
+            "e1_to_e7_v6_parity_digest_sha256": digest_run1,
+            "e1_to_e7_v6_bit_exact": e1_to_e7_bit_exact,
         }
 
     report: dict[str, Any] = {
@@ -1092,12 +1183,13 @@ def run_all_benchmarks(
             "seed": seed,
             "n_resamples": DEFAULT_BOOTSTRAP_RESAMPLES,
             "confidence_level": 0.95,
-            "monte_carlo_trials_e6": 10000,
+            "monte_carlo_trials_e6": int(experiments["E6"]["n_trials"]),
         },
         "deterministic_digest_sha256": digest_run1,
         "reproducibility": repro_meta,
         "exact_proportion_intervals": _compute_cross_suite_intervals(experiments),
         "experiments": experiments,
+        "agentic_2026_hardening": agentic_2026,
     }
 
     json_path = out_dir / "empirical_benchmark_report.json"
@@ -1148,6 +1240,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify_reproducibility:
         print(
             f"[VERIFIED] Dual-run bit-exact parity=True | E1-E6 v5 bit-exact={report['reproducibility']['e1_to_e6_v5_bit_exact']} | "
+            f"E1-E7 v6 bit-exact={report['reproducibility']['e1_to_e7_v6_bit_exact']} | "
+            f"agentic2026_digest={report['reproducibility']['agentic_2026_digest_sha256'][:16]}... | "
             f"7-Point DLP findings={report['dlp_audit']['findings_count']} across {report['dlp_audit']['files_scanned']} files"
         )
     return 0

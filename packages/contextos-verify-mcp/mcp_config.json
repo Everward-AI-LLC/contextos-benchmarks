@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "contextos-verify": {
+      "command": "python",
+      "args": [
+        "-m",
+        "contextos_verify_mcp.server"
+      ]
+    }
+  }
+}

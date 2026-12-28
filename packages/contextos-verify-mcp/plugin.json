@@ -1,0 +1,18 @@
+{
+  "name": "contextos-verify",
+  "displayName": "ContextOS Security & Governance Verifier",
+  "version": "0.1.0",
+  "description": "Deterministic 4-Regime AI Lethal Trifecta, strict sha256- CSP, CycloneDX 1.5 SPDX copyleft/CVE, and 7-Point Clean-Room DLP verification tools by Everward (ContextOS).",
+  "author": {
+    "name": "Everward Systems LLC",
+    "url": "https://everward.ai"
+  },
+  "homepage": "https://everward.ai/security/",
+  "repository": "https://github.com/Everward-AI-LLC/contextos-benchmarks",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this agent tool manifest against the ContextOS 4-Regime Lethal Trifecta and NACHA CCD rules",
+    "Verify our HTML and Content-Security-Policy header enforce strict sha256- hashes with zero unsafe-inline",
+    "Scan this CycloneDX SBOM for AGPL/GPL/SSPL/BUSL copyleft licenses and critical CVEs"
+  ]
+}

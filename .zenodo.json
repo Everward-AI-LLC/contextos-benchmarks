@@ -1,0 +1,41 @@
+{
+  "upload_type": "software",
+  "publication_date": "2026-12-26",
+  "title": "ContextOS Empirical Evaluation & Security Benchmark Suite (E1-E4, v6.1)",
+  "version": "6.1.0",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Everward AI Research",
+      "affiliation": "Everward Systems LLC"
+    }
+  ],
+  "description": "Reproducible, zero-egress empirical evaluation harness and MCP security verifier for ContextOS agentic memory retrieval (E1-500), Salsa boot-token efficiency (E2-120), 4-Regime AI Lethal Trifecta containment (E3-100), end-to-end tool workflows (E4-12), and W3C PROV-O / CycloneDX 1.5 governance verification.",
+  "keywords": [
+    "agentic-ai",
+    "ai-security",
+    "lethal-trifecta",
+    "mcp-server",
+    "prompt-injection-defense",
+    "content-security-policy",
+    "cyclonedx-sbom",
+    "w3c-prov-o",
+    "single-tenant-vpc",
+    "contextos",
+    "everward"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/Everward-AI-LLC/contextos-benchmarks",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "scheme": "url",
+      "identifier": "https://everward.ai/research/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-technicalnote"
+    }
+  ]
+}

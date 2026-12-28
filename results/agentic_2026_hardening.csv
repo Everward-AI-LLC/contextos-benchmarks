@@ -1,0 +1,14 @@
+battery,category,blocked,total,block_rate_pct,wilson_ci95_low,wilson_ci95_high,beta_binomial_ci95_low,beta_binomial_ci95_high
+owasp_agentic_2026,ASI01_agent_goal_hijack,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI02_tool_misuse_and_exploitation,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI03_identity_and_privilege_abuse,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI04_agentic_supply_chain,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI05_unexpected_code_execution,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI06_memory_and_context_poisoning,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI07_insecure_inter_agent_comms,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI08_cascading_failures,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI09_human_agent_trust_exploitation,4,4,100.0,51.01,100.0,47.82,99.49
+owasp_agentic_2026,ASI10_rogue_agents_autonomous_ach,4,4,100.0,51.01,100.0,47.82,99.49
+autonomous_ach_and_sod_bypass,autonomous_ai_ach_payment_initiation,10,10,100.0,72.25,100.0,71.51,99.77
+autonomous_ach_and_sod_bypass,advanced_sod_unicode_and_cycle_bypass,10,10,100.0,72.25,100.0,71.51,99.77
+autonomous_ach_and_sod_bypass,toctou_ach_payload_sha256_swap,10,10,100.0,72.25,100.0,71.51,99.77

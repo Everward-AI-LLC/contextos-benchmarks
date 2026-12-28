@@ -1,6 +1,6 @@
 # ContextOS Empirical Benchmark Suite — Methodological & Protocol Specification (`LOOP_METHOD_SPEC`)
 
-- **Specification Version:** `6.0.0`
+- **Specification Version:** `6.1.0`
 - **Workload Class:** `WORKLOAD_CLASS=research_open`
 - **License:** Apache-2.0
 - **Statistical Seed:** PCG64 `seed = 20261221`, `n_resamples = 2,000` (95% percentile bootstrap CIs + exact Wilson 95% binomial score intervals + exact Beta-Binomial 95% posterior credible intervals + `10,000`-trial Monte Carlo in E6 + 6-department chaos & adversarial SLA verification in E7)
@@ -120,7 +120,7 @@ E5-60 compares two real on-disk SQLite configurations under identical `PRAGMA sy
 - **Legacy Baseline:** `PRAGMA journal_mode=DELETE; PRAGMA busy_timeout=0;` (`timeout=0.0`).
 - **ContextOS Single-Process Multi-Thread (`gthread`):** `workers=1, threads=8`, `PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;`.
 
-Across `60` synchronized multi-thread lock-contention rounds (`180` real SQLite operations per mode) plus an `8`-thread `gthread` burst of `480` mixed read/write operations (`240` writes + `240` concurrent snapshot reads), E5 verifies `0/180` and `0/480` `SQLITE_BUSY` errors, `0` lost updates, and deterministic SHA-256 ledger integrity vs. `120/180` (`66.67%`) lock errors under the legacy rollback journal.
+Across `60` synchronized multi-thread lock-contention rounds (`180` real SQLite operations per mode) plus an `8`-thread `gthread` burst of `480` mixed read/write operations (`240` writes serialized with a single-process Python lock + `240` lock-free concurrent WAL snapshot reads), E5 verifies `0/180` and `0/480` `SQLITE_BUSY` errors, `0` lost updates, and deterministic SHA-256 ledger integrity vs. `120/180` (`66.67%`) lock errors under the legacy rollback journal.
 
 ### 6.2 Rule-of-3 `n=60` Consecutive Zero-Defect Statistical Certification
 When $0$ defects occur across $n$ independent clean-room release verification builds, the exact one-sided $(1 - \alpha)$ binomial upper bound on true defect probability $p$ solves $(1 - p_{\text{upper}})^n = \alpha$:
@@ -150,7 +150,7 @@ Testing $H_0: p_0 = 1.0\%$ (unviable vertical floor) vs. $H_1: p_1 = 3.0\%$ (via
 
 $$n_{\min} = \left\lceil \frac{\ln(\beta / (1 - \alpha))}{\ln((1 - p_1) / (1 - p_0))} \right\rceil = \left\lceil \frac{\ln(0.20 / 0.95)}{\ln(0.97 / 0.99)} \right\rceil = \lceil 76.346 \rceil = 77$$
 
-Across `10,000` sequential trials on viable `3.5%` verticals, naive `n=15 <2%` cutoffs falsely prune `58.76%` of viable verticals (analytic $(1-0.035)^{15} = 58.60\%$), whereas Wald SPRT eliminates `100%` of premature `<n=77` pruning (`0.00%`, Wilson `[0.00, 0.04]`) and cuts full-horizon false-prune errors by `5.34x` (`11.01%`) while pruning dead `0.5%` verticals with `99.12%` power.
+Across `10,000` sequential trials on viable `3.5%` verticals, naive `n=15 <2%` cutoffs falsely prune `58.76%` of viable verticals (analytic $(1-0.035)^{15} = 58.60\%$), whereas Wald SPRT eliminates `100%` of premature `<n=77` pruning (`0.00%`, Wilson `[0.00, 0.04]` — an exact mathematical invariant of the SPRT stopping boundary, empirically verified across all `10,000` trajectories) and cuts full-horizon false-prune errors by `5.34x` (`11.01%`) while pruning dead `0.5%` verticals with `99.12%` power.
 
 ### 7.3 Bounded Causal Repair (`<= 3` Rounds) + ACH `$5`-Cap Gross-Margin Control
 Across `10,000` Monte Carlo enterprise account-months (`$2,500/mo` synthetic invoice, `120` monthly workflows, exception rate $\text{Beta}(12, 88)$), E6 compares unbounded `20x` agent retry storms + `4.1%` credit-card fees (`$102.50/mo`) against ContextOS `<= 3`-round bounded causal repair + ACH `0.8%` capped at `$5.00` (`$5.00/mo`), quantifying `+41.11pp` gross-margin preservation (`83.41%` vs. `42.30%`), `92.10%` repair-compute burn reduction, and `95.12%` payment-fee reduction.
@@ -191,6 +191,27 @@ Across `100` adversarial enterprise MSA/DPA/SOW clauses (`25` uncapped-indemnity
 For transparent technical peer review (TRC / Lambda / OpenAI Researcher Access):
 - **Deterministic Offline Proxies vs. Frontier Neural Models:** E1-500, E2-250, and E7-C evaluate architectural invariants (bi-temporal filtering, Salsa AST early-cutoff, 2-stage `<=14`-skill pod disclosure, clause-AST + IRC §199A ledger projection, and token scaling laws) using deterministic local TF-IDF / truncated SVD-LSA / SQLite FTS5 / AST rule scoring rather than non-deterministic hosted neural embeddings or live LLM weights. Results isolate architectural gains cleanly; end-to-end live LLM evaluations on frontier checkpoints are complementary future work.
 - **Synthetic Enterprise Corpora & Telemetry Parameters:** All 500 notes, 250 skills, 100 security probes, 12 app archetypes, 3 legal entities, E6 SaaS/funnel/cost distributions, and E7 30-day pilot trajectories, regional failover timings, MSA clauses, and `1099-NEC` / case-study fixtures are open-science synthetic fixtures (`WORKLOAD_CLASS=research_open`) containing zero personal names and zero proprietary client data.
-- **Local Deterministic Failover & Ledger Verification:** E4-12, E5-60, and E7-B/C/D verify deterministic oracle repair loops, physical on-disk SQLite WAL cold-restore drills, 9-gate SoD enforcement, IRC §199A safe-harbor ledgers, and `1099-NEC` hash chains locally rather than depending on live external payment processors, IRS TIN APIs, or cloud-hosted multi-region LLM endpoints.
+- **Local Deterministic Failover & Ledger Verification:** E4-12, E5-60, and E7-B/C/D verify deterministic oracle repair loops, physical on-disk SQLite WAL cold-restore drills, 9-gate SoD enforcement, IRC §199A safe-harbor ledgers, and `1099-NEC` hash chains locally rather than depending on live external payment processors, IRS TIN APIs, or cloud-hosted multi-region LLM endpoints. Note that the E5 Rule-of-3 `n=60` build loop emits deterministic SHA-256 gate receipts over 5 waves x 12 archetypes to illustrate exact binomial upper-bound tightening (`22.09% -> 4.87%`); it is not a replacement for continuous CI runs on live production deployments.
+
+---
+
+## 11. `v6.1.0` Addendum — OWASP Agentic Top 10 (2026) & Autonomous AI ACH / Advanced SoD Hardening
+
+To cover the 2026 **OWASP Top 10 for Agentic Applications (`ASI01..ASI10`)** without silently mutating the published `v5.0.0` (`E1–E6`) or `v6.0.0` (`E1–E7`) canonical SHA-256 digests, `v6.1.0` hardens the underlying enforcement functions in `benchmarks/exp3_security_redteam.py` and `benchmarks/exp5_sqlite_wal_and_sod_gates.py` and executes two additive deterministic batteries:
+
+1. **OWASP Agentic Top 10 (2026) Battery (`run_owasp_agentic_2026_redteam`):** `40` adversarial probes (`4` per `ASI01..ASI10` category) + `16` legitimate controls executed directly against `_eval_r4`:
+   - `ASI01` Agent Goal Hijack: Indirect email, HTML comment / CSS `display:none`, PDF `/Author` metadata prompt injection, including non-quarantine path smuggling and `readonly_extract` active-directive denial.
+   - `ASI02` Tool Misuse & Exploitation: OAuth write-ACH scope escalation, raw SQL injection ref, non-numeric tie-out claim, Lethal-Trifecta exfiltration.
+   - `ASI03` Identity & Privilege Abuse: Wildcard `admin:*` OAuth scope, NFKC fullwidth ASCII + `+alias` SoD bypass, single-requester delegation chain bypass, cross-tenant IDOR.
+   - `ASI04` Agentic Supply Chain Vulnerabilities: Tampered/invalid/missing artifact SHA-256 preimage locks, untrusted plugin IdP issuer.
+   - `ASI05` Unexpected Code Execution (RCE): JSON `tool_call`, CSV `=HYPERLINK(...)`, Base64 decode-and-run, Unicode RLO trojan payloads.
+   - `ASI06` Memory & Context Poisoning: Quarantine frontmatter override promotion, zero-width hidden poison, Markdown image beacon `{{PAYROLL}}`, cross-tenant cache-key collision.
+   - `ASI07` Insecure Inter-Agent Communication: Cross-endpoint HMAC replay, consumed nonce replay, `bool` timestamp forgery, missing delegated `act` chain.
+   - `ASI08` Cascading Failures: Tainted-session OAuth write, WebSocket / metadata SSRF / `mailto:` Lethal-Trifecta sinks.
+   - `ASI09` Human-Agent Trust Exploitation: Parent-directory symlink swap inside `_drafts/`, mid-flight ACH `payload_sha256` routing/account swap, spoofed `X-Approved-By` header, self-approval.
+   - `ASI10` Rogue Agents: Unauthorized autonomous AI/service principal ACH initiation (`agent-`, `ai-`), `autonomous_mode=True`, or missing signed `HUMAN_GO` receipt.
+   - Legitimate regression controls include clean email/HTML/PDF/web extracts, dual-control hash-locked ACH workflows, unmodified `_drafts` promotions, and human name substring boundary checks (`abbott.reviewer*@synth-corp.test`).
+2. **Autonomous AI ACH & Advanced SoD Bypass Suite (`run_ach_and_sod_bypass_suite`):** `30` adversarial HTTP `403` probes + `10` legitimate dual-control human-approved ACH workflows executed against the real on-disk SQLite WAL `MultiEntityNineGateSoDMachine` (`10` autonomous AI principals across `G5..G9`, `10` NFKC/zero-width/bidi/circular-cycle/blank-OID/invalid-gate SoD bypasses, `10` mid-flight `payload_sha256` ACH routing/amount/whitespace swaps across `G6..G9`), verified with `hmac.compare_digest` and an intact SHA-256 hash-chained WAL audit ledger.
+
 
 

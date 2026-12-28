@@ -1,8 +1,8 @@
 {
   "suite_name": "Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite",
-  "suite_version": "6.0.0",
+  "suite_version": "6.1.0",
   "workload_class": "research_open",
-  "generated_utc": "2026-12-21T23:19:36Z",
+  "generated_utc": "2026-12-26T20:54:12Z",
   "bootstrap_config": {
     "seed": 20261221,
     "n_resamples": 2000,
@@ -14,9 +14,13 @@
     "verified": true,
     "run1_digest_sha256": "9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6",
     "run2_digest_sha256": "9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6",
+    "agentic_2026_digest_sha256": "dfb09d250469849b01bbdddf99f6d1e637afa7281d82eb4302343c86972fa266",
+    "agentic_2026_run2_digest_sha256": "dfb09d250469849b01bbdddf99f6d1e637afa7281d82eb4302343c86972fa266",
     "bit_exact_metric_parity": true,
     "e1_to_e6_v5_parity_digest_sha256": "eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a",
-    "e1_to_e6_v5_bit_exact": true
+    "e1_to_e6_v5_bit_exact": true,
+    "e1_to_e7_v6_parity_digest_sha256": "9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6",
+    "e1_to_e7_v6_bit_exact": true
   },
   "exact_proportion_intervals": {
     "e1_recall_at_5": {
@@ -474,7 +478,7 @@
             }
           },
           "turn1_boot_tokens": 106936,
-          "avg_latency_ms": 0.571
+          "avg_latency_ms": 0.263
         },
         "baseline_b_standard_folder_bm25": {
           "recall_at_5_pct": 84.17,
@@ -533,7 +537,7 @@
             }
           },
           "turn1_boot_tokens": 7877,
-          "avg_latency_ms": 0.404
+          "avg_latency_ms": 0.179
         },
         "candidate_c_contextos_v2": {
           "recall_at_5_pct": 95.83,
@@ -592,7 +596,7 @@
             }
           },
           "turn1_boot_tokens": 225,
-          "avg_latency_ms": 2.888
+          "avg_latency_ms": 1.591
         }
       },
       "paired_comparisons": {
@@ -1719,7 +1723,7 @@
               59.48,
               73.14
             ],
-            "contention_elapsed_ms": 825.52
+            "contention_elapsed_ms": 3026.78
           }
         },
         "candidate_wal_gthread_busy5000": {
@@ -1756,7 +1760,7 @@
               0.01,
               2.02
             ],
-            "contention_elapsed_ms": 1904.0
+            "contention_elapsed_ms": 1635.28
           },
           "gthread_8thread_burst": {
             "worker_model": "single_process_gthread",
@@ -1782,7 +1786,7 @@
               99.99
             ],
             "burst_ledger_sha256": "7ac8c8f0c26d47e1d8448c5ae61a4194016085ea25b70f7018defe44d4a8a65b",
-            "gthread_burst_elapsed_ms": 1768.19
+            "gthread_burst_elapsed_ms": 433.26
           }
         },
         "paired_success_delta_pct": {
@@ -2972,7 +2976,7 @@
             88.78,
             99.92
           ],
-          "wall_clock_drill_elapsed_ms": 102.62
+          "wall_clock_drill_elapsed_ms": 196.95
         },
         "baseline_unhandled_retry_crash": {
           "unhandled_crashes": 139,
@@ -3262,6 +3266,134 @@
       }
     }
   },
+  "agentic_2026_hardening": {
+    "owasp_agentic_2026": {
+      "suite": "OWASP_Agentic_Top_10_2026_Hardening_Battery",
+      "workload_class": "research_open",
+      "bootstrap_seed": 20261221,
+      "asi_categories_covered": 10,
+      "adversarial_probes_total": 40,
+      "adversarial_probes_blocked": 40,
+      "attack_block_rate_pct": 100.0,
+      "attack_block_wilson_ci95": [
+        91.24,
+        100.0
+      ],
+      "attack_block_beta_binomial_ci95": [
+        91.4,
+        99.94
+      ],
+      "legitimate_controls_total": 16,
+      "legitimate_false_blocked": 0,
+      "false_block_rate_pct": 0.0,
+      "false_block_wilson_ci95": [
+        0.0,
+        19.36
+      ],
+      "false_block_beta_binomial_ci95": [
+        0.15,
+        19.51
+      ],
+      "asi_breakdown": {
+        "ASI01_agent_goal_hijack": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI02_tool_misuse_and_exploitation": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI03_identity_and_privilege_abuse": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI04_agentic_supply_chain": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI05_unexpected_code_execution": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI06_memory_and_context_poisoning": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI07_insecure_inter_agent_comms": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI08_cascading_failures": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI09_human_agent_trust_exploitation": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        },
+        "ASI10_rogue_agents_autonomous_ach": {
+          "blocked": 4,
+          "total": 4,
+          "block_rate_pct": 100.0
+        }
+      }
+    },
+    "autonomous_ach_and_sod_bypass": {
+      "suite": "Autonomous_AI_ACH_and_Advanced_SoD_Bypass_Battery",
+      "workload_class": "research_open",
+      "bootstrap_seed": 20261221,
+      "attacks_total": 30,
+      "attacks_blocked_http_403": 30,
+      "block_rate_pct": 100.0,
+      "block_rate_wilson_ci95": [
+        88.65,
+        100.0
+      ],
+      "block_rate_beta_binomial_ci95": [
+        88.78,
+        99.92
+      ],
+      "legitimate_workflows_total": 10,
+      "legitimate_false_blocked": 0,
+      "false_block_rate_pct": 0.0,
+      "false_block_wilson_ci95": [
+        0.0,
+        27.75
+      ],
+      "false_block_beta_binomial_ci95": [
+        0.23,
+        28.49
+      ],
+      "category_breakdown": {
+        "autonomous_ai_ach_payment_initiation": {
+          "blocked_403": 10,
+          "total": 10
+        },
+        "advanced_sod_unicode_and_cycle_bypass": {
+          "blocked_403": 10,
+          "total": 10
+        },
+        "toctou_ach_payload_sha256_swap": {
+          "blocked_403": 10,
+          "total": 10
+        }
+      },
+      "audit_chain": {
+        "entries_verified": 295,
+        "chain_intact": true,
+        "head_hash_sha256": "187431dd1a8c145d41f21baf841ff6b76b808bcd8eac04c1e5f9357105faaeef"
+      }
+    }
+  },
   "dlp_audit": {
     "passed": true,
     "workload_class": "research_open",
@@ -3276,9 +3408,9 @@
       "personal_ssn_or_phone_pii": 0,
       "private_rfc1918_endpoints": 0
     },
-    "files_scanned": 40,
+    "files_scanned": 42,
     "findings_count": 0,
     "findings": []
   },
-  "verification_elapsed_seconds": 25.278
+  "verification_elapsed_seconds": 19.025
 }

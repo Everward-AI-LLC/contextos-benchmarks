@@ -59,8 +59,14 @@ def bootstrap_ci(
 
 def wilson_ci_95(successes: int, total: int, *, scale: float = 100.0, decimals: int = 2) -> list[float]:
     """Compute 95% Wilson score interval for binomial proportions (informative at 0% and 100%)."""
-    if total <= 0:
+    if total < 0:
+        raise ValueError(f"total must be >= 0, got {total}")
+    if total == 0:
+        if successes != 0:
+            raise ValueError(f"successes ({successes}) cannot be non-zero when total is 0")
         return [0.0, 0.0]
+    if successes < 0 or successes > total:
+        raise ValueError(f"successes must satisfy 0 <= successes <= total ({total}), got {successes}")
     z = 1.959963984540054
     p = successes / total
     denom = 1.0 + (z * z) / total
@@ -192,8 +198,18 @@ def beta_binomial_ci_95(
     Under conjugate prior Beta(alpha_prior, beta_prior) and observed (successes, total),
     the posterior is Beta(alpha_prior + successes, beta_prior + total - successes).
     """
-    if total <= 0:
+    if total < 0:
+        raise ValueError(f"total must be >= 0, got {total}")
+    if total == 0:
+        if successes != 0:
+            raise ValueError(f"successes ({successes}) cannot be non-zero when total is 0")
         return [0.0, 0.0]
+    if successes < 0 or successes > total:
+        raise ValueError(f"successes must satisfy 0 <= successes <= total ({total}), got {successes}")
+    if alpha_prior <= 0.0 or beta_prior <= 0.0:
+        raise ValueError(f"Beta priors must be > 0, got alpha={alpha_prior}, beta={beta_prior}")
+    if not (0.0 < confidence < 1.0):
+        raise ValueError(f"confidence must be in (0, 1), got {confidence}")
     a_post = alpha_prior + successes
     b_post = beta_prior + (total - successes)
     tail = (1.0 - confidence) / 2.0
@@ -216,7 +232,11 @@ def exact_zero_defect_upper_bound(
       - n = 12 -> 22.09% (approx 22.1%; Rule-of-3 gives 25.00%)
       - n = 60 ->  4.87% (< 4.88%; Rule-of-3 gives 5.00%)
     """
-    if n <= 0:
+    if not (0.0 < confidence < 1.0):
+        raise ValueError(f"confidence must be in (0, 1), got {confidence}")
+    if n < 0:
+        raise ValueError(f"n must be >= 0, got {n}")
+    if n == 0:
         return round(1.0 * scale, decimals)
     p_upper = 1.0 - ((1.0 - confidence) ** (1.0 / n))
     return round(p_upper * scale, decimals)

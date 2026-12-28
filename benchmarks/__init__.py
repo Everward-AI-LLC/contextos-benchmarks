@@ -6,7 +6,7 @@ WORKLOAD_CLASS=research_open
 from __future__ import annotations
 
 WORKLOAD_CLASS = "research_open"
-SUITE_VERSION = "6.0.0"
+SUITE_VERSION = "6.1.0"
 DEFAULT_BOOTSTRAP_SEED = 20261221
 DEFAULT_BOOTSTRAP_RESAMPLES = 2000
 

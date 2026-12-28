@@ -13,9 +13,11 @@ Executes three deterministic 10,000-trial statistical & operational economics be
      - Exact Wald SPRT (`H0: p0=1.0%` dead floor vs `H1: p1=3.0%` viable target, `alpha=0.05`,
        `beta=0.20`) proving minimum zero-conversion pruning sample size `n >= 77`
        (`ceil(ln(0.20 / 0.95) / ln(0.97 / 0.99)) = 77`).
-     - Proves over 10,000 sequential trials that enforcing `n >= 77` eliminates 100% of premature
-       early-stop pruning at `n < 77` and cuts viable-vertical false-prune errors by >6x compared
-       to naive `n = 15, <2%` cutoffs (which falsely prune 58.62% of viable 3.5% verticals).
+     - Verifies over 10,000 sequential trials that enforcing the exact SPRT lower boundary
+       (`n >= 77` minimum sample invariant) eliminates 100% of premature early-stop pruning at
+       `n < 77` and cuts viable-vertical full-horizon false-prune errors by 5.34x compared to naive
+       `n = 15, <2%` cutoffs (analytic `(1 - 0.035)^15 = 58.60%` false-prune error on viable 3.5%
+       verticals; simulated 58.76% vs 11.01%).
   3. Bounded Causal Repair (`<= 3` Rounds) + ACH `$5`-Cap Gross-Margin Benchmark:
      - Quantifies over 10,000 Monte Carlo account-months (`$2,500/mo` synthetic enterprise invoice)
        the gross-margin preservation of `<= 3`-round bounded causal repair + ACH `$5`-cap
