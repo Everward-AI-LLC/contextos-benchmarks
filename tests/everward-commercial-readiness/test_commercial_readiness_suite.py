@@ -248,4 +248,56 @@ def test_optional_live_blackbox_reexecution_when_candidate_env_supplied() -> Non
         funnel_root=Path(os.environ["EVERWARD_FUNNEL_CANDIDATE_ROOT"]) if os.environ.get("EVERWARD_FUNNEL_CANDIDATE_ROOT") else None,
     )
     assert live["mode"] == "live_blackbox_execution"
-    assert live["scenarios_total"] == 24
+    assert _load_suite_module("run_acceptance.py").passed_scenarios(live)
+
+
+def _candidate_reports():
+    def load(stem):
+        return json.loads((REPORTS_DIR / (stem + ".json")).read_text(encoding="utf-8"))
+
+    register = load("lane5_defect_register")
+    heads = register["tested_commit_oids"]
+    scenarios = load("lane2_contractor_scenarios")["codex_candidate"]
+    return heads, scenarios, register
+
+
+def test_candidate_gate_keeps_pending_commercial_p0s_separate_from_scenario_results():
+    runner = _load_suite_module("run_acceptance.py")
+    heads, scenarios, register = _candidate_reports()
+    receipt = runner.candidate_receipt(heads, scenarios, register)
+    assert receipt["all_scenarios_passed"] is True
+    assert receipt["commercial_p0_holds"] == ["EVW-DEF-002", "EVW-DEF-005", "EVW-DEF-006"]
+    assert receipt["release_authorized"] is False
+    assert len(receipt["candidate_heads"]) == 4
+
+
+def test_candidate_gate_rejects_missing_duplicate_failed_and_oracle_only_results():
+    runner = _load_suite_module("run_acceptance.py")
+    heads, scenarios, register = _candidate_reports()
+    rows = scenarios["scenarios"]
+    for change in (
+        {"mode": "reference_oracle_only"},
+        {"scenarios_passed": 23},
+        {"scenarios_failed": 1},
+        {"scenarios": rows[:-1]},
+        {"scenarios": rows[:-1] + [rows[0]]},
+        {"scenarios": rows[:-1] + [dict(rows[-1], verdict="FAIL")]},
+    ):
+        assert not runner.candidate_receipt(heads, scenarios | change, register)["all_scenarios_passed"]
+
+
+def test_candidate_gate_rejects_mismatched_heads_and_missing_defects():
+    import pytest
+
+    runner = _load_suite_module("run_acceptance.py")
+    heads, scenarios, register = _candidate_reports()
+    key = "contextos_remediated_candidate"
+    with pytest.raises(ValueError):
+        runner.candidate_receipt(heads | {key: "a" * 40}, scenarios, register)
+    with pytest.raises(ValueError):
+        runner.candidate_receipt(heads, scenarios, register | {"defects": register["defects"][1:]})
+    with pytest.raises(ValueError):
+        runner.candidate_receipt(heads, scenarios, register | {"defects": register["defects"] * 2})
+    short = heads | {key: heads[key][:8]}
+    with pytest.raises(ValueError):
+        runner.candidate_receipt(short, scenarios, register | {"tested_commit_oids": short})
