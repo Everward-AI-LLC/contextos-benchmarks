@@ -14,7 +14,7 @@ Use the `contextos-verify` MCP tools to deterministically verify AI agent workfl
    - Flags unguarded trifecta combinations unless broken by read-only sandboxing, air-gapped VPC egress (`connect-src 'none'`), or cryptographic two-key `HUMAN-GO` payload SHA-256 approval.
 
 2. **`contextos_audit_strict_sha256_csp`**
-   - Verifies that a `Content-Security-Policy` header and HTML document eliminate `'unsafe-inline'`, `'unsafe-eval'`, wildcard `*` script/connect origins, inline `style=""` attributes, and inline `on*=""` event handlers, and confirms every inline `<script>` and `<style>` block has its exact `sha256-<base64>` digest pinned in the CSP header.
+   - Verifies that an HTTP CSP header and HTML document eliminate `'unsafe-inline'`, `'unsafe-eval'`, wildcard `*` origins, inline `style=""` attributes, and inline `on*=""` event handlers, and confirms every inline `<script>` and `<style>` block has its exact `sha256-<base64>` digest pinned in the CSP header.
 
 3. **`contextos_verify_spdx_licenses`**
    - Audits CycloneDX 1.5 SBOM JSON payloads or component inventories against permissive enterprise SPDX allowlists (`Apache-2.0`, `MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `PSF-2.0`, `0BSD`, `CC0-1.0`), blocking `AGPL`, `GPL`, `LGPL`, `SSPL`, and `BUSL` copyleft/source-available contamination and enforcing `0` critical CVEs.

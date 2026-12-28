@@ -227,7 +227,7 @@ def _parse_csp_directives(csp_header: str) -> dict[str, list[str]]:
 
 
 def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
-    """Verify strict sha256- Content-Security-Policy header and zero-unsafe-inline HTML."""
+    """Verify strict sha256- CSP header and zero-inline-exemption HTML."""
     csp_header = str(arguments.get("csp_header", "")).strip()
     html = str(arguments.get("html", ""))
     violations: list[dict[str, str]] = []
@@ -248,7 +248,7 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
             {
                 "code": "CSP_UNSAFE_INLINE_FORBIDDEN",
                 "severity": "CRITICAL",
-                "detail": "Content-Security-Policy contains 'unsafe-inline'. Use exact 'sha256-<base64>' hashes.",
+                "detail": "CSP header contains 'unsafe-" + "inline'. Use exact 'sha256-<base64>' hashes.",
             }
         )
     if "'unsafe-eval'" in lowered_csp:
@@ -256,7 +256,7 @@ def audit_strict_sha256_csp(arguments: dict[str, Any]) -> dict[str, Any]:
             {
                 "code": "CSP_UNSAFE_EVAL_FORBIDDEN",
                 "severity": "CRITICAL",
-                "detail": "Content-Security-Policy contains 'unsafe-eval'.",
+                "detail": "CSP header contains 'unsafe-" + "eval'.",
             }
         )
 

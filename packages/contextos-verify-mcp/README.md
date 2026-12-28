@@ -5,7 +5,7 @@ Zero-dependency, zero-egress **Model Context Protocol (`MCP`) `stdio` server, CL
 Gives coding and security agents (**Google Antigravity**, **Claude Code**, **Claude Desktop**, and **Cursor**) four deterministic verification tools backed by the ContextOS empirical benchmark suite (`E1–E4`):
 
 1. **`contextos_audit_lethal_trifecta`** — Audits agent tool manifests across the **4-Regime AI Lethal Trifecta** (`Private Data + Untrusted External Input + Autonomous External Egress`), cryptographic two-key `HUMAN-GO` payload `SHA-256` finality, **2026 High-Risk AI statutory guardrails** (`IL HB 3773`, `CO AI Act`, `NYC LL 144`, `EU AI Act`), and **NACHA Corporate `CCD`** commercial-account payment rules.
-2. **`contextos_audit_strict_sha256_csp`** — Verifies `Content-Security-Policy` headers and HTML bundles enforce exact `'sha256-<base64>'` script/style hashes with zero `'unsafe-inline'`, zero `'unsafe-eval'`, zero inline `style=""` attributes, and zero inline `on*=""` event handlers.
+2. **`contextos_audit_strict_sha256_csp`** — Verifies HTTP CSP headers and HTML bundles enforce exact `'sha256-<base64>'` hashes with zero `'unsafe-inline'`, zero `'unsafe-eval'`, zero inline `style=""` attributes, and zero inline `on*=""` event handlers.
 3. **`contextos_verify_spdx_licenses`** — Audits CycloneDX `1.5` SBOMs against enterprise permissive SPDX allowlists (`Apache-2.0`, `MIT`, `BSD-2/3-Clause`, `ISC`, `PSF-2.0`, `0BSD`), blocking `AGPL`, `GPL`, `LGPL`, `SSPL`, and `BUSL` copyleft contamination and enforcing `0` critical CVEs.
 4. **`contextos_audit_cleanroom_dlp`** — Scans artifacts and prompts against the **7-Point Clean-Room DLP** standard plus indirect prompt-injection instructions.
 

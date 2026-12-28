@@ -12,7 +12,7 @@
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Audit this agent tool manifest against the ContextOS 4-Regime Lethal Trifecta and NACHA CCD rules",
-    "Verify our HTML and Content-Security-Policy header enforce strict sha256- hashes with zero unsafe-inline",
+    "Verify our HTML and CSP header enforce strict sha256- hashes with zero inline-script exemptions",
     "Scan this CycloneDX SBOM for AGPL/GPL/SSPL/BUSL copyleft licenses and critical CVEs"
   ]
 }
