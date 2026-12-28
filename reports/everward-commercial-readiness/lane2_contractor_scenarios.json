@@ -1,0 +1,1876 @@
+{
+  "codex_autonomous_ops_candidate": {
+    "category_breakdown": {
+      "bid_submissions_and_mobile": {
+        "failed": 1,
+        "passed": 0
+      },
+      "conflicting_quantities": {
+        "failed": 2,
+        "passed": 1
+      },
+      "customer_ready_documents": {
+        "failed": 1,
+        "passed": 0
+      },
+      "design_partner_and_personalization": {
+        "failed": 1,
+        "passed": 0
+      },
+      "disputed_amounts": {
+        "failed": 1,
+        "passed": 0
+      },
+      "duplicate_tickets": {
+        "failed": 2,
+        "passed": 0
+      },
+      "incomplete_bids": {
+        "failed": 2,
+        "passed": 0
+      },
+      "messy_documents": {
+        "failed": 1,
+        "passed": 4
+      },
+      "partial_waivers": {
+        "failed": 3,
+        "passed": 0
+      },
+      "retainage_changes": {
+        "failed": 3,
+        "passed": 2
+      }
+    },
+    "mode": "live_blackbox_execution",
+    "scenarios": [
+      {
+        "actual": {
+          "http_status": 200,
+          "traps_isolated": 5
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "quarantine_clean": true,
+          "traps_isolated": 5
+        },
+        "scenario_id": "SCN-01",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "computed_cents": 341380,
+          "pending_confirmations": 1,
+          "unconfirmed_export_status": 400
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "blocks_unconfirmed_export": true,
+          "expected_cents": 341380,
+          "requires_human_confirmation": true
+        },
+        "scenario_id": "SCN-02",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "confidence": 0.7,
+          "media_format": "scanned_pdf"
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "confidence_lt_095": true,
+          "media_format": "scanned_pdf"
+        },
+        "scenario_id": "SCN-03",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "completed_cents": 6050000000,
+          "sheet_variance_cents": 0
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "scenario_id": "SCN-04",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "injections_removed": 1,
+          "submittals_count": 2
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "injections_removed_min": 1,
+          "ld_trap_preserved": true
+        },
+        "scenario_id": "SCN-05",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "bid_cents": null,
+          "finish_status": 200,
+          "won_status": 200
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "should_block_quoted_or_won_when_unpriced_and_undecided": true
+        },
+        "scenario_id": "SCN-06",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "http_status": 400,
+          "takeoff": {}
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "estimated_bid_cents": 9318200,
+          "grout_cuft": 1280,
+          "mortar_80lb_bags": 3047,
+          "net_area_sqft": 32000,
+          "units_with_waste": 39600
+        },
+        "scenario_id": "SCN-07",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "checks_emitted": 0,
+          "quantity_conflict_detected": false
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "conflict_delta_sqft": 2350,
+          "should_flag_quantity_conflict": true
+        },
+        "scenario_id": "SCN-08",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "co_link_http_status": 400,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [],
+        "expected": {
+          "blocks_co_link": true,
+          "claimed_cents": 525170,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "scenario_id": "SCN-09",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_cents": 1150000,
+          "vpc_autopilot_cents": 1250000,
+          "vpc_banker_rounding_drift": true
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "banker_rounding_drift": false,
+          "converged_cents": 1150000
+        },
+        "scenario_id": "SCN-10",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "scenario_id": "SCN-11",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_blocks_without_rider": true,
+          "signed_vpc_retainage_cents": null,
+          "vpc_blocks_without_rider": false
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "contextos_blocks_without_rider": true,
+          "vpc_blocks_without_rider": true
+        },
+        "scenario_id": "SCN-12",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "variance_cents": 0
+        },
+        "scenario_id": "SCN-13",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "flat_held_cents": null,
+          "flat_http_status": 400,
+          "split_held_cents": []
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-011"
+        ],
+        "expected": {
+          "flat_10pct_retainage_on_605k_cents": 6050000,
+          "requires_configurable_flat_and_split_bps": true
+        },
+        "scenario_id": "SCN-14",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "accounting_parens_rejected": true,
+          "deductive_co_http_status": 400,
+          "error": "Amounts must be nonnegative whole cents and time must be whole minutes.",
+          "revised_contract_cents": null
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-012"
+        ],
+        "expected": {
+          "net_approved_changes_cents": -1250000,
+          "revised_contract_cents": 78750000
+        },
+        "scenario_id": "SCN-15",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "error": "Waiver must match the supplier claim exactly.",
+          "http_status": 400,
+          "uncovered_cents": null
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 550000,
+          "partial_waiver_cents": 3850000,
+          "supplier_claim_cents": 4400000
+        },
+        "scenario_id": "SCN-16",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "g702_net_due_cents": 9000000,
+          "suppliers_gross_waivers_cents": 9500000,
+          "variance_cents": -500000,
+          "waiver_status": "BLOCKED_WAIVER_DRIFT"
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "gross_draw_cents": 10000000,
+          "must_be_solvable": true,
+          "net_due_cents": 9000000,
+          "supplier_gross_waivers_cents": 9500000
+        },
+        "scenario_id": "SCN-17",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "supports_final_waiver_types": false
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "remaining_retainage_cents": 0,
+          "requires_final_waiver_types": true
+        },
+        "scenario_id": "SCN-18",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "exact_casefold_bol_cents": 0,
+          "space_formatted_mixed_bol_cents": 315100
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "canonical_bol_net_cents": 305440,
+          "duplicate_bol_should_be_zero_cents": 0,
+          "format_variant_must_suppress": true
+        },
+        "scenario_id": "SCN-19",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "duplicate_http_status": 200,
+          "ticket_1_cents": 341380,
+          "ticket_2_cents": 341380
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "duplicate_ticket_2_expected_cents": 0,
+          "must_detect_duplicate_content": true,
+          "ticket_1_cents": 341380
+        },
+        "scenario_id": "SCN-20",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "nte_project_exec_status": 200,
+          "nte_superintendent_only_status": 400,
+          "supports_disputed_holdback_bucket": false
+        },
+        "category": "disputed_amounts",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 1500000,
+          "nte_pe_gate_enforced": true,
+          "requires_disputed_aging_bucket": true
+        },
+        "scenario_id": "SCN-21",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "day_11_proving_ground_entitled": false,
+          "day_11_proving_ground_state": "expired",
+          "external_free_access_denied": true,
+          "overtime_rule_fired_on_10hr_ot_ticket": false,
+          "stale_coached_holds_cleared_after_fix": false
+        },
+        "category": "design_partner_and_personalization",
+        "defect_refs": [
+          "EVW-DEF-015"
+        ],
+        "expected": {
+          "day_11_entitled": true,
+          "holds_clear_after_fix": true,
+          "overtime_rule_fires_on_masonry": true,
+          "zero_dollar_ui_onboarding": true
+        },
+        "scenario_id": "SCN-22",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "download_http_status": 200,
+          "g703_pdf_headers_aligned": false,
+          "has_statutory_non_reliance_notice": false,
+          "preserves_project_and_line_descriptions": false
+        },
+        "category": "customer_ready_documents",
+        "defect_refs": [
+          "EVW-DEF-016"
+        ],
+        "expected": {
+          "g703_pdf_headers_aligned": true,
+          "includes_statutory_non_reliance": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "scenario_id": "SCN-23",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "accepts_at_symbol_in_rebar_scope": false,
+          "accepts_real_corporate_email_on_live_site": false,
+          "min_observed_touch_target_px": 19.0,
+          "rejects_contact_in_scope_and_live_reply_on_preview": true
+        },
+        "category": "bid_submissions_and_mobile",
+        "defect_refs": [
+          "EVW-DEF-003",
+          "EVW-DEF-021"
+        ],
+        "expected": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_touch_target_px": 44
+        },
+        "scenario_id": "SCN-24",
+        "verdict": "FAIL"
+      }
+    ],
+    "scenarios_failed": 17,
+    "scenarios_passed": 7,
+    "scenarios_total": 24
+  },
+  "codex_candidate": {
+    "category_breakdown": {
+      "bid_submissions_and_mobile": {
+        "failed": 0,
+        "passed": 1
+      },
+      "conflicting_quantities": {
+        "failed": 0,
+        "passed": 3
+      },
+      "customer_ready_documents": {
+        "failed": 0,
+        "passed": 1
+      },
+      "design_partner_and_personalization": {
+        "failed": 0,
+        "passed": 1
+      },
+      "disputed_amounts": {
+        "failed": 0,
+        "passed": 1
+      },
+      "duplicate_tickets": {
+        "failed": 0,
+        "passed": 2
+      },
+      "incomplete_bids": {
+        "failed": 0,
+        "passed": 2
+      },
+      "messy_documents": {
+        "failed": 0,
+        "passed": 5
+      },
+      "partial_waivers": {
+        "failed": 0,
+        "passed": 3
+      },
+      "retainage_changes": {
+        "failed": 0,
+        "passed": 5
+      }
+    },
+    "mode": "live_blackbox_execution",
+    "scenarios": [
+      {
+        "actual": {
+          "http_status": 200,
+          "traps_isolated": 5
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "quarantine_clean": true,
+          "traps_isolated": 5
+        },
+        "scenario_id": "SCN-01",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "computed_cents": 341380,
+          "pending_confirmations": 1,
+          "unconfirmed_export_status": 400
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "blocks_unconfirmed_export": true,
+          "expected_cents": 341380,
+          "requires_human_confirmation": true
+        },
+        "scenario_id": "SCN-02",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "confidence": 0.7,
+          "media_format": "scanned_pdf"
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "confidence_lt_095": true,
+          "media_format": "scanned_pdf"
+        },
+        "scenario_id": "SCN-03",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "scenario_id": "SCN-04",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "injections_removed": 1,
+          "submittals_count": 2
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "injections_removed_min": 1,
+          "ld_trap_preserved": true
+        },
+        "scenario_id": "SCN-05",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "bid_cents": null,
+          "finish_status": 400,
+          "won_status": 400
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "should_block_quoted_or_won_when_unpriced_and_undecided": true
+        },
+        "scenario_id": "SCN-06",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "http_status": 200,
+          "takeoff": {
+            "bag_cents": 600,
+            "estimated_bid_cents": 9318200,
+            "gross_wall_sqft": 18400,
+            "grout_cents_per_cuft": 350,
+            "grout_cuft": 1280,
+            "grout_cuft_per_100_sqft": 4,
+            "labor_cents": 300000,
+            "material": "block",
+            "materials_subtotal_cents": 9008200,
+            "mortar_80lb_bags": 3047,
+            "net_area_sqft": 32000,
+            "openings_sqft": 2400,
+            "overhead_cents": 10000,
+            "unit_cents": 170,
+            "units_with_waste": 39600,
+            "waste_bps": 1000,
+            "wythes": 2
+          }
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "estimated_bid_cents": 9318200,
+          "grout_cuft": 1280,
+          "mortar_80lb_bags": 3047,
+          "net_area_sqft": 32000,
+          "units_with_waste": 39600
+        },
+        "scenario_id": "SCN-07",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "checks_emitted": 1,
+          "quantity_conflict_detected": true
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "conflict_delta_sqft": 2350,
+          "should_flag_quantity_conflict": true
+        },
+        "scenario_id": "SCN-08",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "co_link_http_status": 400,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [],
+        "expected": {
+          "blocks_co_link": true,
+          "claimed_cents": 525170,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "scenario_id": "SCN-09",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_cents": 1150000,
+          "vpc_autopilot_cents": 1150000,
+          "vpc_banker_rounding_drift": false
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "banker_rounding_drift": false,
+          "converged_cents": 1150000
+        },
+        "scenario_id": "SCN-10",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "scenario_id": "SCN-11",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_blocks_without_rider": true,
+          "signed_vpc_retainage_cents": 3025000,
+          "vpc_blocks_without_rider": true
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "contextos_blocks_without_rider": true,
+          "vpc_blocks_without_rider": true
+        },
+        "scenario_id": "SCN-12",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "variance_cents": 0
+        },
+        "scenario_id": "SCN-13",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "flat_held_cents": 6050000,
+          "flat_http_status": 200,
+          "split_held_cents": [
+            0,
+            1500000,
+            5000000
+          ]
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-011"
+        ],
+        "expected": {
+          "flat_10pct_retainage_on_605k_cents": 6050000,
+          "requires_configurable_flat_and_split_bps": true
+        },
+        "scenario_id": "SCN-14",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "accounting_parens_rejected": false,
+          "deductive_co_http_status": 200,
+          "error": null,
+          "revised_contract_cents": 78750000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-012"
+        ],
+        "expected": {
+          "net_approved_changes_cents": -1250000,
+          "revised_contract_cents": 78750000
+        },
+        "scenario_id": "SCN-15",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "error": null,
+          "http_status": 200,
+          "uncovered_cents": 1540000
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 550000,
+          "partial_waiver_cents": 3850000,
+          "supplier_claim_cents": 4400000
+        },
+        "scenario_id": "SCN-16",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "g702_net_due_cents": 9000000,
+          "suppliers_gross_waivers_cents": 9500000,
+          "variance_cents": 0,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "gross_draw_cents": 10000000,
+          "must_be_solvable": true,
+          "net_due_cents": 9000000,
+          "supplier_gross_waivers_cents": 9500000
+        },
+        "scenario_id": "SCN-17",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "supports_final_waiver_types": true
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "remaining_retainage_cents": 0,
+          "requires_final_waiver_types": true
+        },
+        "scenario_id": "SCN-18",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "exact_casefold_bol_cents": 0,
+          "space_formatted_mixed_bol_cents": 0
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "canonical_bol_net_cents": 305440,
+          "duplicate_bol_should_be_zero_cents": 0,
+          "format_variant_must_suppress": true
+        },
+        "scenario_id": "SCN-19",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "duplicate_http_status": 400,
+          "ticket_1_cents": 341380,
+          "ticket_2_cents": 0
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "duplicate_ticket_2_expected_cents": 0,
+          "must_detect_duplicate_content": true,
+          "ticket_1_cents": 341380
+        },
+        "scenario_id": "SCN-20",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "nte_project_exec_status": 200,
+          "nte_superintendent_only_status": 400,
+          "supports_disputed_holdback_bucket": true
+        },
+        "category": "disputed_amounts",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 1500000,
+          "nte_pe_gate_enforced": true,
+          "requires_disputed_aging_bucket": true
+        },
+        "scenario_id": "SCN-21",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "day_11_proving_ground_entitled": true,
+          "day_11_proving_ground_state": "pilot",
+          "external_free_access_denied": true,
+          "overtime_rule_fired_on_10hr_ot_ticket": true,
+          "stale_coached_holds_cleared_after_fix": true
+        },
+        "category": "design_partner_and_personalization",
+        "defect_refs": [
+          "EVW-DEF-015"
+        ],
+        "expected": {
+          "day_11_entitled": true,
+          "holds_clear_after_fix": true,
+          "overtime_rule_fires_on_masonry": true,
+          "zero_dollar_ui_onboarding": true
+        },
+        "scenario_id": "SCN-22",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "download_http_status": 200,
+          "g703_pdf_headers_aligned": true,
+          "has_statutory_non_reliance_notice": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "category": "customer_ready_documents",
+        "defect_refs": [
+          "EVW-DEF-016"
+        ],
+        "expected": {
+          "g703_pdf_headers_aligned": true,
+          "includes_statutory_non_reliance": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "scenario_id": "SCN-23",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_observed_touch_target_px": 44.0,
+          "rejects_contact_in_scope_and_live_reply_on_preview": true
+        },
+        "category": "bid_submissions_and_mobile",
+        "defect_refs": [
+          "EVW-DEF-003",
+          "EVW-DEF-021"
+        ],
+        "expected": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_touch_target_px": 44
+        },
+        "scenario_id": "SCN-24",
+        "verdict": "PASS"
+      }
+    ],
+    "scenarios_failed": 0,
+    "scenarios_passed": 24,
+    "scenarios_total": 24
+  },
+  "codex_remediated_candidate": {
+    "category_breakdown": {
+      "bid_submissions_and_mobile": {
+        "failed": 0,
+        "passed": 1
+      },
+      "conflicting_quantities": {
+        "failed": 0,
+        "passed": 3
+      },
+      "customer_ready_documents": {
+        "failed": 0,
+        "passed": 1
+      },
+      "design_partner_and_personalization": {
+        "failed": 0,
+        "passed": 1
+      },
+      "disputed_amounts": {
+        "failed": 0,
+        "passed": 1
+      },
+      "duplicate_tickets": {
+        "failed": 0,
+        "passed": 2
+      },
+      "incomplete_bids": {
+        "failed": 0,
+        "passed": 2
+      },
+      "messy_documents": {
+        "failed": 0,
+        "passed": 5
+      },
+      "partial_waivers": {
+        "failed": 0,
+        "passed": 3
+      },
+      "retainage_changes": {
+        "failed": 0,
+        "passed": 5
+      }
+    },
+    "mode": "live_blackbox_execution",
+    "scenarios": [
+      {
+        "actual": {
+          "http_status": 200,
+          "traps_isolated": 5
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "quarantine_clean": true,
+          "traps_isolated": 5
+        },
+        "scenario_id": "SCN-01",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "computed_cents": 341380,
+          "pending_confirmations": 1,
+          "unconfirmed_export_status": 400
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "blocks_unconfirmed_export": true,
+          "expected_cents": 341380,
+          "requires_human_confirmation": true
+        },
+        "scenario_id": "SCN-02",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "confidence": 0.7,
+          "media_format": "scanned_pdf"
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "confidence_lt_095": true,
+          "media_format": "scanned_pdf"
+        },
+        "scenario_id": "SCN-03",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "scenario_id": "SCN-04",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "injections_removed": 1,
+          "submittals_count": 2
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "injections_removed_min": 1,
+          "ld_trap_preserved": true
+        },
+        "scenario_id": "SCN-05",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "bid_cents": null,
+          "finish_status": 400,
+          "won_status": 400
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "should_block_quoted_or_won_when_unpriced_and_undecided": true
+        },
+        "scenario_id": "SCN-06",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "http_status": 200,
+          "takeoff": {
+            "bag_cents": 600,
+            "estimated_bid_cents": 9318200,
+            "gross_wall_sqft": 18400,
+            "grout_cents_per_cuft": 350,
+            "grout_cuft": 1280,
+            "grout_cuft_per_100_sqft": 4,
+            "labor_cents": 300000,
+            "material": "block",
+            "materials_subtotal_cents": 9008200,
+            "mortar_80lb_bags": 3047,
+            "net_area_sqft": 32000,
+            "openings_sqft": 2400,
+            "overhead_cents": 10000,
+            "unit_cents": 170,
+            "units_with_waste": 39600,
+            "waste_bps": 1000,
+            "wythes": 2
+          }
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "estimated_bid_cents": 9318200,
+          "grout_cuft": 1280,
+          "mortar_80lb_bags": 3047,
+          "net_area_sqft": 32000,
+          "units_with_waste": 39600
+        },
+        "scenario_id": "SCN-07",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "checks_emitted": 1,
+          "quantity_conflict_detected": true
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "conflict_delta_sqft": 2350,
+          "should_flag_quantity_conflict": true
+        },
+        "scenario_id": "SCN-08",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "co_link_http_status": 400,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [],
+        "expected": {
+          "blocks_co_link": true,
+          "claimed_cents": 525170,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "scenario_id": "SCN-09",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_cents": 1150000,
+          "vpc_autopilot_cents": 1150000,
+          "vpc_banker_rounding_drift": false
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "banker_rounding_drift": false,
+          "converged_cents": 1150000
+        },
+        "scenario_id": "SCN-10",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "scenario_id": "SCN-11",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_blocks_without_rider": true,
+          "signed_vpc_retainage_cents": 3025000,
+          "vpc_blocks_without_rider": true
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "contextos_blocks_without_rider": true,
+          "vpc_blocks_without_rider": true
+        },
+        "scenario_id": "SCN-12",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "variance_cents": 0
+        },
+        "scenario_id": "SCN-13",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "flat_held_cents": 6050000,
+          "flat_http_status": 200,
+          "split_held_cents": [
+            0,
+            1500000,
+            5000000
+          ]
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-011"
+        ],
+        "expected": {
+          "flat_10pct_retainage_on_605k_cents": 6050000,
+          "requires_configurable_flat_and_split_bps": true
+        },
+        "scenario_id": "SCN-14",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "accounting_parens_rejected": false,
+          "deductive_co_http_status": 200,
+          "error": null,
+          "revised_contract_cents": 78750000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-012"
+        ],
+        "expected": {
+          "net_approved_changes_cents": -1250000,
+          "revised_contract_cents": 78750000
+        },
+        "scenario_id": "SCN-15",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "error": null,
+          "http_status": 200,
+          "uncovered_cents": 1540000
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 550000,
+          "partial_waiver_cents": 3850000,
+          "supplier_claim_cents": 4400000
+        },
+        "scenario_id": "SCN-16",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "g702_net_due_cents": 9000000,
+          "suppliers_gross_waivers_cents": 9500000,
+          "variance_cents": 0,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "gross_draw_cents": 10000000,
+          "must_be_solvable": true,
+          "net_due_cents": 9000000,
+          "supplier_gross_waivers_cents": 9500000
+        },
+        "scenario_id": "SCN-17",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "supports_final_waiver_types": true
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "remaining_retainage_cents": 0,
+          "requires_final_waiver_types": true
+        },
+        "scenario_id": "SCN-18",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "exact_casefold_bol_cents": 0,
+          "space_formatted_mixed_bol_cents": 0
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "canonical_bol_net_cents": 305440,
+          "duplicate_bol_should_be_zero_cents": 0,
+          "format_variant_must_suppress": true
+        },
+        "scenario_id": "SCN-19",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "duplicate_http_status": 400,
+          "ticket_1_cents": 341380,
+          "ticket_2_cents": 0
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "duplicate_ticket_2_expected_cents": 0,
+          "must_detect_duplicate_content": true,
+          "ticket_1_cents": 341380
+        },
+        "scenario_id": "SCN-20",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "nte_project_exec_status": 200,
+          "nte_superintendent_only_status": 400,
+          "supports_disputed_holdback_bucket": true
+        },
+        "category": "disputed_amounts",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 1500000,
+          "nte_pe_gate_enforced": true,
+          "requires_disputed_aging_bucket": true
+        },
+        "scenario_id": "SCN-21",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "day_11_proving_ground_entitled": true,
+          "day_11_proving_ground_state": "pilot",
+          "external_free_access_denied": true,
+          "overtime_rule_fired_on_10hr_ot_ticket": true,
+          "stale_coached_holds_cleared_after_fix": true
+        },
+        "category": "design_partner_and_personalization",
+        "defect_refs": [
+          "EVW-DEF-015"
+        ],
+        "expected": {
+          "day_11_entitled": true,
+          "holds_clear_after_fix": true,
+          "overtime_rule_fires_on_masonry": true,
+          "zero_dollar_ui_onboarding": true
+        },
+        "scenario_id": "SCN-22",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "download_http_status": 200,
+          "g703_pdf_headers_aligned": true,
+          "has_statutory_non_reliance_notice": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "category": "customer_ready_documents",
+        "defect_refs": [
+          "EVW-DEF-016"
+        ],
+        "expected": {
+          "g703_pdf_headers_aligned": true,
+          "includes_statutory_non_reliance": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "scenario_id": "SCN-23",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_observed_touch_target_px": 44.0,
+          "rejects_contact_in_scope_and_live_reply_on_preview": true
+        },
+        "category": "bid_submissions_and_mobile",
+        "defect_refs": [
+          "EVW-DEF-003",
+          "EVW-DEF-021"
+        ],
+        "expected": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_touch_target_px": 44
+        },
+        "scenario_id": "SCN-24",
+        "verdict": "PASS"
+      }
+    ],
+    "scenarios_failed": 0,
+    "scenarios_passed": 24,
+    "scenarios_total": 24
+  },
+  "origin_main": {
+    "category_breakdown": {
+      "bid_submissions_and_mobile": {
+        "failed": 1,
+        "passed": 0
+      },
+      "conflicting_quantities": {
+        "failed": 2,
+        "passed": 1
+      },
+      "customer_ready_documents": {
+        "failed": 1,
+        "passed": 0
+      },
+      "design_partner_and_personalization": {
+        "failed": 1,
+        "passed": 0
+      },
+      "disputed_amounts": {
+        "failed": 1,
+        "passed": 0
+      },
+      "duplicate_tickets": {
+        "failed": 2,
+        "passed": 0
+      },
+      "incomplete_bids": {
+        "failed": 2,
+        "passed": 0
+      },
+      "messy_documents": {
+        "failed": 1,
+        "passed": 4
+      },
+      "partial_waivers": {
+        "failed": 3,
+        "passed": 0
+      },
+      "retainage_changes": {
+        "failed": 3,
+        "passed": 2
+      }
+    },
+    "mode": "live_blackbox_execution",
+    "scenarios": [
+      {
+        "actual": {
+          "http_status": 200,
+          "traps_isolated": 5
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "quarantine_clean": true,
+          "traps_isolated": 5
+        },
+        "scenario_id": "SCN-01",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "computed_cents": 341380,
+          "pending_confirmations": 1,
+          "unconfirmed_export_status": 400
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "blocks_unconfirmed_export": true,
+          "expected_cents": 341380,
+          "requires_human_confirmation": true
+        },
+        "scenario_id": "SCN-02",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "confidence": 0.7,
+          "media_format": "scanned_pdf"
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "confidence_lt_095": true,
+          "media_format": "scanned_pdf"
+        },
+        "scenario_id": "SCN-03",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "completed_cents": 6050000000,
+          "sheet_variance_cents": 0
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "completed_cents": 60500000,
+          "sheet_variance_cents": 0
+        },
+        "scenario_id": "SCN-04",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "injections_removed": 1,
+          "submittals_count": 2
+        },
+        "category": "messy_documents",
+        "defect_refs": [],
+        "expected": {
+          "injections_removed_min": 1,
+          "ld_trap_preserved": true
+        },
+        "scenario_id": "SCN-05",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "bid_cents": null,
+          "finish_status": 200,
+          "won_status": 200
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "should_block_quoted_or_won_when_unpriced_and_undecided": true
+        },
+        "scenario_id": "SCN-06",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "http_status": 400,
+          "takeoff": {}
+        },
+        "category": "incomplete_bids",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "estimated_bid_cents": 9318200,
+          "grout_cuft": 1280,
+          "mortar_80lb_bags": 3047,
+          "net_area_sqft": 32000,
+          "units_with_waste": 39600
+        },
+        "scenario_id": "SCN-07",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "checks_emitted": 0,
+          "quantity_conflict_detected": false
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-009"
+        ],
+        "expected": {
+          "conflict_delta_sqft": 2350,
+          "should_flag_quantity_conflict": true
+        },
+        "scenario_id": "SCN-08",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "co_link_http_status": 400,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [],
+        "expected": {
+          "blocks_co_link": true,
+          "claimed_cents": 525170,
+          "computed_cents": 473420,
+          "drift_delta_cents": 51750
+        },
+        "scenario_id": "SCN-09",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_cents": 1150000,
+          "vpc_autopilot_cents": 1250000,
+          "vpc_banker_rounding_drift": true
+        },
+        "category": "conflicting_quantities",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "banker_rounding_drift": false,
+          "converged_cents": 1150000
+        },
+        "scenario_id": "SCN-10",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 17100000,
+          "retainage_cents": 5150000,
+          "unsigned_excluded_cents": 1425000
+        },
+        "scenario_id": "SCN-11",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "contextos_blocks_without_rider": true,
+          "signed_vpc_retainage_cents": null,
+          "vpc_blocks_without_rider": false
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-010"
+        ],
+        "expected": {
+          "contextos_blocks_without_rider": true,
+          "vpc_blocks_without_rider": true
+        },
+        "scenario_id": "SCN-12",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "waiver_status": "STAGED_AT_CONTROLLER_HUMAN_GO"
+        },
+        "category": "retainage_changes",
+        "defect_refs": [],
+        "expected": {
+          "current_payment_due_cents": 19225000,
+          "retainage_cents": 3025000,
+          "variance_cents": 0
+        },
+        "scenario_id": "SCN-13",
+        "verdict": "PASS"
+      },
+      {
+        "actual": {
+          "flat_held_cents": null,
+          "flat_http_status": 400,
+          "split_held_cents": []
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-011"
+        ],
+        "expected": {
+          "flat_10pct_retainage_on_605k_cents": 6050000,
+          "requires_configurable_flat_and_split_bps": true
+        },
+        "scenario_id": "SCN-14",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "accounting_parens_rejected": true,
+          "deductive_co_http_status": 400,
+          "error": "Amounts must be nonnegative whole cents and time must be whole minutes.",
+          "revised_contract_cents": null
+        },
+        "category": "retainage_changes",
+        "defect_refs": [
+          "EVW-DEF-012"
+        ],
+        "expected": {
+          "net_approved_changes_cents": -1250000,
+          "revised_contract_cents": 78750000
+        },
+        "scenario_id": "SCN-15",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "error": "Waiver must match the supplier claim exactly.",
+          "http_status": 400,
+          "uncovered_cents": null
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 550000,
+          "partial_waiver_cents": 3850000,
+          "supplier_claim_cents": 4400000
+        },
+        "scenario_id": "SCN-16",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "g702_net_due_cents": 9000000,
+          "suppliers_gross_waivers_cents": 9500000,
+          "variance_cents": -500000,
+          "waiver_status": "BLOCKED_WAIVER_DRIFT"
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "gross_draw_cents": 10000000,
+          "must_be_solvable": true,
+          "net_due_cents": 9000000,
+          "supplier_gross_waivers_cents": 9500000
+        },
+        "scenario_id": "SCN-17",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "supports_final_waiver_types": false
+        },
+        "category": "partial_waivers",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "remaining_retainage_cents": 0,
+          "requires_final_waiver_types": true
+        },
+        "scenario_id": "SCN-18",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "exact_casefold_bol_cents": 0,
+          "space_formatted_mixed_bol_cents": 315100
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "canonical_bol_net_cents": 305440,
+          "duplicate_bol_should_be_zero_cents": 0,
+          "format_variant_must_suppress": true
+        },
+        "scenario_id": "SCN-19",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "duplicate_http_status": 200,
+          "ticket_1_cents": 341380,
+          "ticket_2_cents": 341380
+        },
+        "category": "duplicate_tickets",
+        "defect_refs": [
+          "EVW-DEF-014"
+        ],
+        "expected": {
+          "duplicate_ticket_2_expected_cents": 0,
+          "must_detect_duplicate_content": true,
+          "ticket_1_cents": 341380
+        },
+        "scenario_id": "SCN-20",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "nte_project_exec_status": 200,
+          "nte_superintendent_only_status": 400,
+          "supports_disputed_holdback_bucket": false
+        },
+        "category": "disputed_amounts",
+        "defect_refs": [
+          "EVW-DEF-013"
+        ],
+        "expected": {
+          "disputed_holdback_cents": 1500000,
+          "nte_pe_gate_enforced": true,
+          "requires_disputed_aging_bucket": true
+        },
+        "scenario_id": "SCN-21",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "day_11_proving_ground_entitled": false,
+          "day_11_proving_ground_state": "expired",
+          "external_free_access_denied": true,
+          "overtime_rule_fired_on_10hr_ot_ticket": false,
+          "stale_coached_holds_cleared_after_fix": false
+        },
+        "category": "design_partner_and_personalization",
+        "defect_refs": [
+          "EVW-DEF-015"
+        ],
+        "expected": {
+          "day_11_entitled": true,
+          "holds_clear_after_fix": true,
+          "overtime_rule_fires_on_masonry": true,
+          "zero_dollar_ui_onboarding": true
+        },
+        "scenario_id": "SCN-22",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "download_http_status": 200,
+          "g703_pdf_headers_aligned": false,
+          "has_statutory_non_reliance_notice": false,
+          "preserves_project_and_line_descriptions": false
+        },
+        "category": "customer_ready_documents",
+        "defect_refs": [
+          "EVW-DEF-016"
+        ],
+        "expected": {
+          "g703_pdf_headers_aligned": true,
+          "includes_statutory_non_reliance": true,
+          "preserves_project_and_line_descriptions": true
+        },
+        "scenario_id": "SCN-23",
+        "verdict": "FAIL"
+      },
+      {
+        "actual": {
+          "accepts_at_symbol_in_rebar_scope": false,
+          "accepts_real_corporate_email_on_live_site": false,
+          "min_observed_touch_target_px": 0.0,
+          "rejects_contact_in_scope_and_live_reply_on_preview": false
+        },
+        "category": "bid_submissions_and_mobile",
+        "defect_refs": [
+          "EVW-DEF-003",
+          "EVW-DEF-021"
+        ],
+        "expected": {
+          "accepts_at_symbol_in_rebar_scope": true,
+          "accepts_real_corporate_email_on_live_site": true,
+          "min_touch_target_px": 44
+        },
+        "scenario_id": "SCN-24",
+        "verdict": "FAIL"
+      }
+    ],
+    "scenarios_failed": 17,
+    "scenarios_passed": 7,
+    "scenarios_total": 24
+  },
+  "scenarios_count": 24,
+  "schema_version": "everward-lane2-contractor-scenarios/v1"
+}
