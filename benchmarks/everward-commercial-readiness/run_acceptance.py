@@ -14,10 +14,12 @@ and emits structured JSON + Markdown reports into reports/everward-commercial-re
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -52,6 +54,43 @@ def _git_ref_oid(checkout_dir: Path | None, ref: str = "HEAD") -> str | None:
         check=False,
     )
     return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+def passed_scenarios(report: dict[str, Any]) -> bool:
+    """Require every independent case, even if aggregate counts appear green."""
+    rows = report.get("scenarios", [])
+    return (
+        report.get("mode") == "live_blackbox_execution"
+        and report.get("scenarios_total") == report.get("scenarios_passed") == len(rows) == 24
+        and report.get("scenarios_failed") == 0
+        and {row["scenario_id"] for row in rows} == {f"SCN-{n:02d}" for n in range(1, 25)}
+        and all(row.get("verdict") == "PASS" for row in rows)
+    )
+
+
+def candidate_receipt(oids, scenarios, register):
+    """Record offline results separately from outstanding commercial obligations."""
+    projects = ("contextos", "contextos-vpc-iac", "smb-modernization-funnel", "everward-site")
+    heads = {repo: oids.get(repo + "_remediated_candidate", "") for repo in projects}
+    if (oids != register.get("tested_commit_oids")
+            or not all(isinstance(h, str) and re.fullmatch("[0-9a-f]{40}", h) for h in heads.values())):
+        raise ValueError("Expected four complete candidate revisions matching the register.")
+    rows = register["defects"]
+    if (len(rows) != 24 or {r["defect_id"] for r in rows} != {f"EVW-DEF-{n:03d}" for n in range(1, 25)}
+            or any(r.get("severity") not in {"P0", "P1", "P2"} for r in rows)):
+        raise ValueError("The defect register is incomplete or has changed scope.")
+    holds = sorted(
+        row["defect_id"] for row in rows if row["severity"] == "P0"
+        and row["status_on_codex_candidate"].split(maxsplit=1)[0] != "REMEDIATED_IN_UNMERGED_PR"
+    )
+    encoded = json.dumps([heads, scenarios, register], sort_keys=True, separators=(",", ":")).encode()
+    return {
+        "candidate_heads": heads,
+        "all_scenarios_passed": passed_scenarios(scenarios),
+        "commercial_p0_holds": holds,
+        "release_authorized": False,
+        "evidence_sha256": hashlib.sha256(encoded).hexdigest(),
+    }
 
 
 def _render_markdown_report(
@@ -420,6 +459,12 @@ def run_suite(
         ],
     }
 
+    if all((contextos_remediated, vpc_remediated, funnel_remediated, site_remediated)):
+        receipt = candidate_receipt(tested_oids, l2_rem, lane5_report)
+        verdict["candidate_receipt"] = receipt
+        if not receipt["all_scenarios_passed"] or receipt["commercial_p0_holds"]:
+            verdict["release_recommendation"] = "NO-GO_FOR_EXTERNAL_REVENUE_AND_UNATTENDED_AUTONOMY"
+
     _assert_readonly_checkouts_clean()
     out_dir.mkdir(parents=True, exist_ok=True)
     files_to_write = {
@@ -476,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         prospect_pack_dir=_env_path("EVERWARD_PROSPECT_PACK_DIR"),
     )
     print(json.dumps(verdict, indent=2, sort_keys=True))
+    if "candidate_receipt" in verdict and not verdict["candidate_receipt"]["all_scenarios_passed"]:
+        return 1
     return 0
 
 
