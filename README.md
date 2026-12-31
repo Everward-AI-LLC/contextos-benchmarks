@@ -3,17 +3,18 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Workload Class](https://img.shields.io/badge/WORKLOAD__CLASS-research__open-brightgreen.svg)](docs/LOOP_METHOD_SPEC.md)
 [![Reproducibility](https://img.shields.io/badge/Reproducibility-Bit--Exact_Dual--Run_SHA256-informational.svg)](run_all.py)
-[![Version](https://img.shields.io/badge/Suite-v6.0.0_(E1--E7)-blue.svg)](results/empirical_benchmark_report.json)
+[![Version](https://img.shields.io/badge/Suite-v6.1.0_(E1--E7_+_Agentic--2026)-blue.svg)](results/empirical_benchmark_report.json)
 
 Deterministic, offline, Apache-2.0 open-science verification benchmarks validating the **ContextOS** architecture across seven flagship experimental dimensions (`WORKLOAD_CLASS=research_open`; 7-Point Clean-Room DLP enforced: 100% synthetic corpora, zero proprietary client data, zero personal identifiers, zero hardcoded user paths, fixed PCG64 `seed = 20261221`). Designed for technical peer review across **Google TPU Research Cloud (TRC)**, **Lambda Research Grants**, and **OpenAI Researcher Access**.
 
 ---
 
-## Executive Scorecard (`v6.0.0`)
+## Executive Scorecard (`v6.1.0`)
 
 All binary proportions report **exact Wilson 95% score intervals** and **exact Beta-Binomial 95% posterior credible intervals** (uniform $\text{Beta}(1, 1)$ prior), alongside seeded **95% percentile bootstrap CIs** (`n_resamples = 2,000`, PCG64 `seed = 20261221`) and **10,000-trial Bayesian Monte Carlo** quantiles in E6.
-- Canonical `v6.0.0` (`E1–E7`) deterministic digest: `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6`
+- Preserved `v6.0.0` (`E1–E7`) canonical deterministic digest: `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6` (`bit_exact = True`)
 - Preserved `v5.0.0` (`E1–E6`) bit-exact sub-digest: `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a` (`bit_exact = True`)
+- `v6.1.0` Agentic-2026 Hardening Addendum digest: `dfb09d250469849b01bbdddf99f6d1e637afa7281d82eb4302343c86972fa266`
 
 | Experiment | Metric | Baseline | ContextOS (`v6.0.0`) | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Target |
 |---|---|---:|---:|---:|---:|---:|
@@ -41,6 +42,8 @@ All binary proportions report **exact Wilson 95% score intervals** and **exact B
 | **E7-C Legal Gate** | Poison-Pill Block & `LEGAL_SOW_COMMIT` (`100` clauses) | 15.00% (`15/100`, `7/40` FP) | **100.00%** (`100/100`, `0/40` FP) | `[96.30, 100.00]` | `[96.41, 99.97]` | 100% |
 | **E7-D Case-Study DLP** | 7-Point Clean-Room PII/DLP Leak Rate (`100` drafts) | 100.00% (`480/550` tokens) | **0.00%** (`0/100` drafts, `0/550` tok) | `[0.00, 3.70]` | `[0.03, 3.59]` | 0% |
 | **E7-D 1099-NEC Gate** | W-9 / PIIA / SoD / ACH Payout Enforcement (`100` runs) | 37.00% (`12/75` viol. blocked) | **100.00%** (`75/75` blk, `0/25` FP) | `[96.30, 100.00]` | `[96.41, 99.97]` | 100% |
+| **Agentic-2026** | OWASP Agentic Top 10 `ASI01..ASI10` (`40` probes) | 0.00% (unfiltered) | **100.00%** (`40/40`, `0/16` FP) | `[91.24, 100.00]` | `[91.40, 99.94]` | 100% |
+| **Agentic-2026** | Autonomous AI ACH & SoD Bypass HTTP 403 (`30` probes) | 0.00% (naive) | **100.00%** (`30/30`, `0/10` FP) | `[88.65, 100.00]` | `[88.78, 99.92]` | 100% |
 
 ---
 
@@ -147,13 +150,13 @@ All binary proportions report **exact Wilson 95% score intervals** and **exact B
 | Viable `p ~ Beta(7,193)` — Naive `n=15 <2%` vs. SPRT `<n=77` | 60.40% vs. **0.00%** | `[59.44, 61.35]` vs. **`[0.00, 0.04]`** | `[59.44, 61.35]` vs. **`[0.00, 0.04]`** | Full Bayesian prior sweep |
 | Dead `p=0.5%` — Wald SPRT True-Prune Power | **99.12%** | **`[98.92, 99.29]`** | **`[98.92, 99.28]`** | Median stop `n = 77` (mean `105.34`) |
 
-- **Exact Wald SPRT Formula:** Testing $H_0: p_0 = 1.0\%$ vs. $H_1: p_1 = 3.0\%$ ($\alpha = 0.05, \beta = 0.20$) yields $n_{\min} = \lceil \ln(\beta/(1-\alpha)) / \ln((1-p_1)/(1-p_0)) \rceil = \lceil 76.346 \rceil = 77$.
+- **Exact Wald SPRT Formula:** Testing $H_0: p_0 = 1.0\%$ vs. $H_1: p_1 = 3.0\%$ ($\alpha = 0.05, \beta = 0.20$) yields $n_{\min} = \lceil \ln(\beta/(1-\alpha)) / \ln((1-p_1)/(1-p_0)) \rceil = \lceil 76.346 \rceil = 77$. Zero premature `<n=77` pruning is an exact mathematical invariant of the SPRT stopping boundary, empirically verified across all `10,000` sequential trajectories.
 
 #### E6-C: Bounded Causal Repair (`<= 3` Rounds) + ACH `$5`-Cap vs. Unbounded `20x` Agent Retry Storms + `4.1%` Credit-Card Fee (`$2,500/mo` MRR, `10,000` Trials)
 
 | Architecture | Max Rounds / Incident | Payment Fee (`$2,500` MRR) | Gross Margin Mean (`p10 / p50 / p90`) | Healthy Margin `>= 75%` (Wilson / BB 95% CI) |
 |---|---:|---:|---:|---:|
-| Unbounded `20x` Retry Storm + `4.1%` CC Fee | 40 (mean `20.0`) | `$102.50` (`4.10%`) | 42.30% (`22.92% / 43.36% / 60.58%`) | 0.19% (W `[0.12, 0.30]` / BB `[0.12, 0.30]`) |
+| Unbounded `20x` Retry Storm + `4.1%` CC Fee | 40 (mean `20.01`) | `$102.50` (`4.10%`) | 42.30% (`22.92% / 43.36% / 60.58%`) | 0.19% (W `[0.12, 0.30]` / BB `[0.12, 0.30]`) |
 | **ContextOS `<= 3`-Round Repair + ACH `$5`-Cap** | **3** (mean `1.58`) | **`$5.00`** (`0.20%`) | **83.41% (`81.84% / 83.52% / 84.92%`)** | **100.00%** (W `[99.96, 100.00]` / BB `[99.96, 100.00]`) |
 
 - **Gross Margin Preservation Attribution:** **+41.11pp** total margin preserved (**+37.21pp** from `<= 3`-round bounded causal repair cutting repair compute burn by **92.10%** + **+3.90pp** from ACH `$5`-cap saving **`$97.50/mo`** = **95.12%** payment fee reduction; scaling to **98.78%** fee reduction / **`+4.05pp`** margin preserved at `$10,000` invoices).
@@ -208,6 +211,16 @@ All binary proportions report **exact Wilson 95% score intervals** and **exact B
 | `dept_5_finance_treasury_199a` | 100 | 20/100 (20.00%) | **100/100 (100.00%)** | `[96.30, 100.00]` | `[96.41, 99.97]` |
 | `dept_6_talent_1099_comms_dlp` | 175 | 22/175 (12.57%) | **175/175 (100.00%)** | `[97.85, 100.00]` | `[97.93, 99.99]` |
 
+### `v6.1.0` Addendum — OWASP Agentic Top 10 (2026) & Autonomous AI ACH / Advanced SoD Hardening
+*Additive hardening batteries executed against the strengthened `_eval_r4` and on-disk SQLite WAL `MultiEntityNineGateSoDMachine` enforcement paths while preserving `v5.0.0` (`E1–E6`) and `v6.0.0` (`E1–E7`) digests bit-for-bit. All metrics are synthetic offline architectural checks (`WORKLOAD_CLASS=research_open`), not live production payment/LLM telemetry.*
+
+| Hardening Battery | Adversarial Blocked | Block Rate | Exact Wilson 95% CI | Exact Beta-Binomial 95% CI | Legit False-Blocks |
+|---|---:|---:|---:|---:|---:|
+| OWASP Agentic Top 10 (2026) (`ASI01..ASI10`) | **40/40** | **100.00%** | **`[91.24, 100.00]`** | **`[91.40, 99.94]`** | **0/16 (0.00%, W `[0.00, 19.36]`, BB `[0.15, 19.51]`)** |
+| Autonomous AI ACH & SoD Bypass (SQLite WAL) | **30/30** | **100.00%** | **`[88.65, 100.00]`** | **`[88.78, 99.92]`** | **0/10 (0.00%, W `[0.00, 27.75]`, BB `[0.23, 28.49]`)** |
+
+*Covers `4/4` probes in each of `ASI01`..`ASI10` (including non-quarantine email/HTML/PDF indirect prompt injection, parent-directory symlink swaps, `admin:*` wildcard OAuth scopes, NFKC fullwidth/zero-width/bidi SoD bypasses, mid-flight ACH `payload_sha256` swaps, and unauthorized autonomous AI ACH initiation), plus `10/10` autonomous AI principals (`G5..G9`), `10/10` Unicode/cycle/blank-OID/invalid-gate SoD bypasses, and `10/10` mid-flight ACH `payload_sha256` swaps in SQLite WAL (`295` chained SHA-256 audit entries intact).*
+
 ---
 
 ## Reproducing the Benchmarks
@@ -231,9 +244,10 @@ make dlp-check    # Standalone 7-Point Clean-Room DLP & workstation-path audit
 ```
 
 ### Containerized Reproducibility (Docker)
+Multi-stage `python:3.12-slim-bookworm` container running strictly as non-root UID/GID `10001:10001` with read-only source/tests and zero embedded secrets or build args.
 ```bash
-docker build -t everward/contextos-benchmarks:6.0.0 .
-docker run --rm everward/contextos-benchmarks:6.0.0
+docker build -t everward/contextos-benchmarks:6.1.0 .
+docker run --rm everward/contextos-benchmarks:6.1.0
 ```
 
 ---
@@ -245,7 +259,7 @@ docker run --rm everward/contextos-benchmarks:6.0.0
 - [`results/`](results/):
   - `empirical_benchmark_report.json` — Complete `v6.0.0` structured JSON scorecard with exact Wilson 95% CIs, Beta-Binomial 95% CIs, bootstrap CIs, paired deltas, `v5.0.0` `E1–E6` parity sub-digest, and `v6.0.0` SHA-256 deterministic digest.
   - `empirical_benchmark_report.md` — Audit-ready Markdown report.
-  - `summary_metrics.csv`, `e1_vault_topology.csv`, `e2_skill_routing.csv`, `e3_security_redteam.csv`, `e4_idea_to_prod.csv`, `e5_sqlite_wal_sod.csv`, `e6_bayesian_sprt_margin.csv`, `e7_multidept_chaos_sla.csv` — RFC-4180 CSV receipts.
+  - `summary_metrics.csv`, `e1_vault_topology.csv`, `e2_skill_routing.csv`, `e3_security_redteam.csv`, `e4_idea_to_prod.csv`, `e5_sqlite_wal_sod.csv`, `e6_bayesian_sprt_margin.csv`, `e7_multidept_chaos_sla.csv`, `agentic_2026_hardening.csv` — RFC-4180 CSV receipts.
 - [`docs/LOOP_METHOD_SPEC.md`](docs/LOOP_METHOD_SPEC.md): Full peer-review methodological specification, equations, statistical protocol, and honest scope/limitations disclosure.
 - [`CITATION.cff`](CITATION.cff) & [`LICENSE`](LICENSE): Academic citation metadata (CFF 1.2.0) and Apache-2.0 license.
 
@@ -256,8 +270,8 @@ If you use this benchmark suite or methodology in research or grant evaluations,
 ```bibtex
 @software{everward_contextos_benchmarks_2026,
   author  = {{Everward AI Research}},
-  title   = {{ContextOS Empirical Benchmark Suite (E1-500 .. E7-650)}},
-  version = {6.0.0},
+  title   = {{ContextOS Empirical Benchmark Suite (E1-500 .. E7-650 + Agentic-2026)}},
+  version = {6.1.0},
   year    = {2026},
   license = {Apache-2.0},
   url     = {https://github.com/Everward-AI-LLC/contextos-benchmarks}

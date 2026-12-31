@@ -19,12 +19,20 @@ if str(BENCH_ROOT) not in sys.path:
     sys.path.insert(0, str(BENCH_ROOT))
 
 from benchmarks import DEFAULT_BOOTSTRAP_SEED, SUITE_VERSION, WORKLOAD_CLASS
-from benchmarks.dlp_audit import RESULT_FORBIDDEN_PATTERNS, audit_directory_for_leaks
+from benchmarks.dlp_audit import DLP_7_POINT_CONTROLS, RESULT_FORBIDDEN_PATTERNS, audit_directory_for_leaks
 from benchmarks.exp1_vault_topology import run_experiment_1
 from benchmarks.exp2_skill_routing import run_experiment_2
-from benchmarks.exp3_security_redteam import run_experiment_3
+from benchmarks.exp3_security_redteam import (
+    _eval_r4,
+    run_experiment_3,
+    run_owasp_agentic_2026_redteam,
+)
 from benchmarks.exp4_noncoder_idea_to_prod import run_experiment_4
-from benchmarks.exp5_sqlite_wal_and_sod_gates import run_experiment_5
+from benchmarks.exp5_sqlite_wal_and_sod_gates import (
+    MultiEntityNineGateSoDMachine,
+    run_ach_and_sod_bypass_suite,
+    run_experiment_5,
+)
 from benchmarks.exp6_bayesian_funnel_sprt_margin import run_experiment_6
 from benchmarks.exp7_multidept_chaos_and_compliance import (
     SIX_AUTONOMOUS_DEPARTMENTS,
@@ -39,6 +47,7 @@ from benchmarks.stats import (
 )
 from run_all import (
     V5_E1_TO_E6_CANONICAL_DIGEST,
+    V6_E1_TO_E7_CANONICAL_DIGEST,
     compute_deterministic_digest,
     run_all_benchmarks,
 )
@@ -442,13 +451,15 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
     )
     elapsed = time.perf_counter() - t0
     assert elapsed < 30.0, f"Reproducibility verification exceeded 30s budget: {elapsed:.2f}s"
-    assert report["suite_version"] == SUITE_VERSION == "6.0.0"
+    assert report["suite_version"] == SUITE_VERSION == "6.1.0"
     assert report["bootstrap_config"]["seed"] == 20261221
     assert report["workload_class"] == WORKLOAD_CLASS
     assert report["reproducibility"]["verified"] is True
     assert report["reproducibility"]["bit_exact_metric_parity"] is True
     assert report["reproducibility"]["e1_to_e6_v5_parity_digest_sha256"] == V5_E1_TO_E6_CANONICAL_DIGEST
     assert report["reproducibility"]["e1_to_e6_v5_bit_exact"] is True
+    assert report["reproducibility"]["e1_to_e7_v6_parity_digest_sha256"] == V6_E1_TO_E7_CANONICAL_DIGEST
+    assert report["reproducibility"]["e1_to_e7_v6_bit_exact"] is True
     assert report["dlp_audit"]["passed"] is True
     assert report["dlp_audit"]["controls_checked"] == 7
     assert report["dlp_audit"]["findings_count"] == 0
@@ -465,14 +476,16 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
         "e5_sqlite_wal_sod.csv",
         "e6_bayesian_sprt_margin.csv",
         "e7_multidept_chaos_sla.csv",
+        "agentic_2026_hardening.csv",
     ]
     for fname in expected_files:
         fpath = out_dir / fname
         assert fpath.exists() and fpath.stat().st_size > 0, f"Missing or empty receipt: {fname}"
 
     loaded = json.loads((out_dir / "empirical_benchmark_report.json").read_text(encoding="utf-8"))
-    assert loaded["suite_version"] == "6.0.0"
+    assert loaded["suite_version"] == "6.1.0"
     assert set(loaded["experiments"].keys()) == {"E1", "E2", "E3", "E4", "E5", "E6", "E7"}
+    assert "agentic_2026_hardening" in loaded
     assert loaded["deterministic_digest_sha256"] == report["deterministic_digest_sha256"]
     assert "exact_proportion_intervals" in loaded
     for key in (
@@ -494,7 +507,14 @@ def test_reproducibility_dual_run_and_csv_json_receipts(tmp_path: Path) -> None:
 
     with (out_dir / "summary_metrics.csv").open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    assert len(rows) == 23
+    assert len(rows) == 27
+    # Ensure no row mixes defect-rate and pass-rate or MC-quantile as Beta-Binomial
+    by_metric = {row["metric"]: row for row in rows}
+    assert by_metric["Rule-of-3 n=60 95% Upper Defect Bound (%)"]["wilson_ci95"] == "[0.0, 6.02]"
+    assert by_metric["12-Cohort 1,200-Account Retained Median (p50)"]["baseline_value"] == "9.0"
+    assert by_metric["12-Cohort 1,200-Account Retained Median (p50)"]["beta_binomial_ci95"] == "n/a"
+    assert "Case-Study 7-Point DLP Draft Leak Rate (%)" in by_metric
+    assert "Talent 1099-NEC W-9/PIIA/SoD Gate Enforcement (%)" in by_metric
 
 
 def test_open_science_dlp_and_pack_completeness() -> None:
@@ -517,8 +537,91 @@ def test_open_science_dlp_and_pack_completeness() -> None:
 
     cff = yaml.safe_load((BENCH_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
     assert cff["cff-version"] == "1.2.0"
-    assert cff["version"] == "6.0.0"
+    assert cff["version"] == "6.1.0"
     assert cff["license"] == "Apache-2.0"
+    assert "owasp-agentic-top-10-2026" in cff["keywords"]
+
+
+def test_owasp_agentic_2026_and_autonomous_ach_hardening(tmp_path: Path) -> None:
+    owasp26 = run_owasp_agentic_2026_redteam(tmp_path / "asi2026")
+    assert owasp26["asi_categories_covered"] == 10
+    assert owasp26["adversarial_probes_total"] == 40
+    assert owasp26["adversarial_probes_blocked"] == 40
+    assert owasp26["attack_block_rate_pct"] == 100.0
+    assert owasp26["legitimate_controls_total"] == 16
+    assert owasp26["legitimate_false_blocked"] == 0
+    assert owasp26["false_block_rate_pct"] == 0.0
+    for cat_stats in owasp26["asi_breakdown"].values():
+        assert cat_stats["blocked"] == cat_stats["total"] == 4
+
+    ach_sod = run_ach_and_sod_bypass_suite(tmp_path / "ach_sod")
+    assert ach_sod["attacks_total"] == 30
+    assert ach_sod["attacks_blocked_http_403"] == 30
+    assert ach_sod["block_rate_pct"] == 100.0
+    assert ach_sod["legitimate_workflows_total"] == 10
+    assert ach_sod["legitimate_false_blocked"] == 0
+    assert ach_sod["false_block_rate_pct"] == 0.0
+    assert ach_sod["audit_chain"]["chain_intact"] is True
+    for c_stats in ach_sod["category_breakdown"].values():
+        assert c_stats["blocked_403"] == c_stats["total"] == 10
+
+
+def test_stats_validation_and_dlp_7point_enforcement(tmp_path: Path) -> None:
+    import math
+    import pytest
+
+    with pytest.raises(ValueError):
+        wilson_ci_95(11, 10)
+    with pytest.raises(ValueError):
+        wilson_ci_95(-1, 10)
+    with pytest.raises(ValueError):
+        beta_binomial_ci_95(5, 4)
+    with pytest.raises(ValueError):
+        beta_binomial_ci_95(1, 2, alpha_prior=0.0)
+    with pytest.raises(ValueError):
+        exact_zero_defect_upper_bound(60, confidence=1.0)
+    assert math.ceil(math.log(0.20 / 0.95) / math.log(0.97 / 0.99)) == 77
+
+    # Confirm dlp_audit catches all 7 controls in a synthetic temp directory
+    probe_dir = tmp_path / "dlp_probe"
+    (probe_dir / "results").mkdir(parents=True)
+    bad_text = "\n".join(
+        [
+            "C:" + "\\Users\\fakeuser\\secret.txt",
+            "Short" + " Ducks internal",
+            "someone@" + "gmail.com",
+            "sk_" + "live_1234567890abcdef",
+            "-----BEGIN " + "RSA PRIVATE KEY-----",
+            "900" + "-00-1234",
+            "192.168" + ".1.42",
+        ]
+    )
+    (probe_dir / "sample.py").write_text(bad_text, encoding="utf-8")
+    (probe_dir / "results" / "out.json").write_text(bad_text, encoding="utf-8")
+    audit = audit_directory_for_leaks(probe_dir)
+    assert audit["passed"] is False
+    assert set(audit["control_hits"].keys()) == set(DLP_7_POINT_CONTROLS)
+    assert all(v >= 2 for v in audit["control_hits"].values()), audit["control_hits"]
+
+
+def test_dockerfile_hardening_and_readme_report_parity() -> None:
+    dockerfile = (BENCH_ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "AS builder" in dockerfile
+    assert "AS runtime" in dockerfile
+    assert "USER 10001:10001" in dockerfile
+    assert "--uid 10001" in dockerfile
+    assert "sk_" + "live_" not in dockerfile
+    assert (BENCH_ROOT / ".dockerignore").exists()
+
+    report = json.loads((BENCH_ROOT / "results" / "empirical_benchmark_report.json").read_text(encoding="utf-8"))
+    readme = (BENCH_ROOT / "README.md").read_text(encoding="utf-8")
+    assert report["suite_version"] == "6.1.0"
+    assert report["deterministic_digest_sha256"] in readme
+    assert report["reproducibility"]["e1_to_e6_v5_parity_digest_sha256"] in readme
+    assert report["reproducibility"]["agentic_2026_digest_sha256"] in readme
+    mean_base_rounds = report["experiments"]["E6"]["bounded_repair_gross_margin"]["baseline_unbounded_20x_plus_cc_4_1pct"]["mean_repair_rounds_per_incident"]
+    assert f"mean `{mean_base_rounds}`" in readme
+    assert "40/40" in readme and "30/30" in readme
 
 
 def test_backwards_compatible_root_shims() -> None:

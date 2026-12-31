@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: "ContextOS Empirical Benchmark Suite: Deterministic Open-Science Evaluation of Agentic Memory, Hierarchical Skill Routing, Multi-Regime Security, Guided Synthesis, SQLite WAL Concurrency, Bayesian/SPRT Governance, and Multi-Department Chaos Resilience"
 message: "If you use this benchmark suite, synthetic corpora, or methodology in academic research or technical evaluations, please cite it using the metadata below."
 type: software
-version: "6.0.0"
-date-released: "2026-12-21"
+version: "6.1.0"
+date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/Everward-AI-LLC/contextos-benchmarks"
 url: "https://everward.ai/research/"
@@ -16,7 +16,10 @@ keywords:
   - salsa-incremental-computation
   - hierarchical-skill-routing
   - owasp-llm01
+  - owasp-agentic-top-10-2026
   - lethal-trifecta
+  - toctou-preimage-lock
+  - autonomous-ach-guardrail
   - sqlite-wal-concurrency
   - segregation-of-duties
   - bayesian-bootstrap
@@ -42,5 +45,8 @@ abstract: >-
   load spanning 200 30-day pilot churn/PQL trajectories, 150 HTTP 503/429 regional LLM outages and
   SQLite WAL cold-restore drills with RTO <5,000ms, 100 adversarial MSA/DPA/IRC-199A poison-pill clauses
   with LEGAL_SOW_COMMIT escalation, and 100 case-study DLP anonymizations + 100 contractor 1099-NEC
-  W-9/PIIA/SoD compliance workflows), complete with exact Wilson 95% score intervals, Beta-Binomial 95%
-  credible intervals, and dual-run bit-exact reproducibility verification.
+  W-9/PIIA/SoD compliance workflows), plus the v6.1.0 additive OWASP Top 10 for Agentic
+  Applications (2026) (ASI01..ASI10) and Autonomous AI ACH / Advanced SoD Bypass hardening
+  batteries (40 ASI probes + 16 controls and 30 ACH/SoD probes + 10 controls), complete with
+  exact Wilson 95% score intervals, Beta-Binomial 95% credible intervals, and dual-run
+  bit-exact reproducibility verification preserving v5.0.0 (E1-E6) and v6.0.0 (E1-E7) digests.

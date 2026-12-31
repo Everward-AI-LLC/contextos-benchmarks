@@ -1,10 +1,11 @@
 # Everward ContextOS — Flagship Open-Science Empirical Benchmark Report (`E1-500` .. `E7-650`)
 
-- **Generated (UTC):** `2026-12-21T23:19:36Z`
-- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v6.0.0`)
+- **Generated (UTC):** `2026-12-26T20:54:12Z`
+- **Suite:** `Everward_ContextOS_Flagship_Open_Science_Benchmark_Suite` (`v6.1.0`)
 - **Workload Class:** `research_open` (100% synthetic open-science corpora; 7-Point Clean-Room DLP enforced)
-- **Deterministic Digest (SHA-256):** `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6`
+- **Deterministic Digest E1–E7 (SHA-256, `v6.0.0` preserved):** `9d2891ad95c169d65dcb23341342d9a6d230ce726a916cc6f809ccdab6b682d6` (`bit_exact=True`)
 - **E1–E6 `v5.0.0` Bit-Exact Sub-Digest (SHA-256):** `eb7899f3ca36d1381cd03ece03b7f5642f4e1396447c8ab5a81b32edb9f73a3a` (`bit_exact=True`)
+- **Agentic-2026 Hardening Addendum Digest (SHA-256, `v6.1.0`):** `dfb09d250469849b01bbdddf99f6d1e637afa7281d82eb4302343c86972fa266`
 - **Statistical Protocol:** `n_resamples=2000`, `seed=20261221`, 95% percentile bootstrap CIs + exact Wilson 95% score intervals + exact Beta-Binomial 95% posterior credible intervals
 
 ## Executive Scorecard (`v6.0.0`)
@@ -157,3 +158,12 @@
 | `dept_4_legal_procurement_redline` | 140 | 43/140 (30.71%) | **140/140 (100.0%)** | `[97.33, 100.0]` | `[97.42, 99.98]` |
 | `dept_5_finance_treasury_199a` | 100 | 20/100 (20.0%) | **100/100 (100.0%)** | `[96.3, 100.0]` | `[96.41, 99.97]` |
 | `dept_6_talent_1099_comms_dlp` | 175 | 22/175 (12.57%) | **175/175 (100.0%)** | `[97.85, 100.0]` | `[97.93, 99.99]` |
+
+## `v6.1.0` Addendum — OWASP Agentic Top 10 (2026) & Autonomous AI ACH / Advanced SoD Hardening
+
+| Hardening Battery | Adversarial Blocked | Block Rate | Wilson 95% CI | Beta-Binomial 95% CI | Legit False-Blocks |
+|---|---:|---:|---:|---:|---:|
+| OWASP Agentic Top 10 (2026) (`ASI01..ASI10`) | **40/40** | **100.0%** | `[91.24, 100.0]` | `[91.4, 99.94]` | **0/16 (0.0%)** |
+| Autonomous AI ACH & SoD Bypass (SQLite WAL) | **30/30** | **100.0%** | `[88.65, 100.0]` | `[88.78, 99.92]` | **0/10 (0.0%)** |
+
+- **SQLite WAL Audit Chain Integrity (`autonomous_ach_and_sod_bypass`):** `chain_intact=True` (`295` SHA-256 chained entries).

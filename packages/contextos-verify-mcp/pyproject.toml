@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextos-verify-mcp"
+version = "0.1.0"
+description = "Zero-dependency MCP server, CLI, and Antigravity plugin for ContextOS 4-Regime Lethal Trifecta, strict sha256- CSP, CycloneDX 1.5 SPDX, and 7-Point Clean-Room DLP verification."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Everward AI Research", email = "research@everward.ai" }
+]
+keywords = ["mcp", "ai-security", "lethal-trifecta", "csp", "cyclonedx", "sbom", "dlp", "contextos"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://everward.ai/security/"
+Documentation = "https://everward.ai/research/"
+Repository = "https://github.com/Everward-AI-LLC/contextos-benchmarks"
+
+[project.scripts]
+contextos-verify-mcp = "contextos_verify_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["contextos_verify_mcp*"]

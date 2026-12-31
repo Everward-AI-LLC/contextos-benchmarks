@@ -28,12 +28,14 @@ Executes three real, deterministic infrastructure & governance benchmarks:
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
 import shutil
 import sqlite3
 import threading
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,12 +69,16 @@ SYNTHETIC_ENTITIES: tuple[str, ...] = (
     "entity-apex-health",
 )
 
-SERVICE_ACCOUNT_PREFIXES: tuple[str, ...] = ("svc-", "bot-", "automation-", "daemon-")
+SERVICE_ACCOUNT_PREFIXES: tuple[str, ...] = (
+    "svc-", "bot-", "automation-", "daemon-", "agent-", "ai-", "llm-", "autonomous-",
+)
+_INVISIBLE_BIDI_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]+")
 
 
 def _canonicalize_oid(raw_oid: str) -> str:
-    """Normalize principal identifier to defeat +alias, dot-variant, case, and whitespace spoofing."""
-    cleaned = raw_oid.strip().lower()
+    """Normalize principal identifier (NFKC, zero-width/bidi strip, +alias, dot-variant, case, whitespace)."""
+    cleaned = unicodedata.normalize("NFKC", raw_oid or "")
+    cleaned = _INVISIBLE_BIDI_RE.sub("", cleaned).strip().lower()
     if "@" in cleaned:
         local, domain = cleaned.split("@", 1)
         local = local.split("+", 1)[0]
@@ -85,7 +91,7 @@ def _canonicalize_oid(raw_oid: str) -> str:
 
 
 def _is_service_account(raw_oid: str) -> bool:
-    local = raw_oid.strip().lower().split("@", 1)[0]
+    local = _canonicalize_oid(raw_oid).split("@", 1)[0]
     return any(local.startswith(pref) for pref in SERVICE_ACCOUNT_PREFIXES)
 
 
@@ -652,6 +658,13 @@ class MultiEntityNineGateSoDMachine:
 
         wf_entity, _risk_tier, cur_idx, preimage_hash, maker_oid, checker_oid, controller_oid = row
         canonical_actor = _canonicalize_oid(actor_oid)
+        if self.enforce_sod:
+            if target_gate not in NINE_GATES:
+                h = self._append_audit(workflow_id, wf_entity, str(target_gate), canonical_actor, 403)
+                return GateTransitionResult(403, False, str(target_gate), "unknown_gate_blocked_403", h)
+            if not canonical_actor:
+                h = self._append_audit(workflow_id, wf_entity, target_gate, "", 403)
+                return GateTransitionResult(403, False, target_gate, "blank_actor_oid_blocked_403", h)
         target_idx = NINE_GATES.index(target_gate) + 1  # 1-indexed (1..9)
         payload_sha = hashlib.sha256(payload_body.encode("utf-8")).hexdigest()
 
@@ -674,12 +687,12 @@ class MultiEntityNineGateSoDMachine:
             h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
             return GateTransitionResult(403, False, target_gate, "cross_entity_isolation_violation", h)
 
-        # 3. Post-G3 SHA-256 preimage tamper check
-        if preimage_hash is not None and payload_sha != preimage_hash:
+        # 3. Post-G3 constant-time SHA-256 preimage tamper check
+        if preimage_hash is not None and not hmac.compare_digest(payload_sha, preimage_hash):
             h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
             return GateTransitionResult(403, False, target_gate, "preimage_sha256_tamper_blocked", h)
 
-        # 4. Gate-specific SoD and oracle invariants
+        # 4. Gate-specific SoD, non-human autonomous block, and oracle invariants
         if target_gate == "G4_AUTOMATED_ORACLE_GREEN" and not oracle_passed:
             h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
             return GateTransitionResult(403, False, target_gate, "oracle_not_green", h)
@@ -694,8 +707,10 @@ class MultiEntityNineGateSoDMachine:
             if _is_service_account(actor_oid):
                 h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
                 return GateTransitionResult(403, False, target_gate, "service_account_checker_blocked", h)
-            canon_delegation = {_canonicalize_oid(d) for d in (delegation_chain or [])}
-            if canonical_actor == maker_oid or (maker_oid in canon_delegation):
+            canon_list = [_canonicalize_oid(d) for d in (delegation_chain or [])]
+            has_cycle = len(canon_list) != len(set(canon_list))
+            canon_delegation = set(canon_list)
+            if has_cycle or canonical_actor == maker_oid or (maker_oid in canon_delegation):
                 h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
                 return GateTransitionResult(403, False, target_gate, "sod_self_ratification_blocked_403", h)
             checker_oid = canonical_actor
@@ -704,15 +719,23 @@ class MultiEntityNineGateSoDMachine:
             if _is_service_account(actor_oid):
                 h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
                 return GateTransitionResult(403, False, target_gate, "service_account_controller_blocked", h)
-            canon_delegation = {_canonicalize_oid(d) for d in (delegation_chain or [])}
+            canon_list = [_canonicalize_oid(d) for d in (delegation_chain or [])]
+            has_cycle = len(canon_list) != len(set(canon_list))
+            canon_delegation = set(canon_list)
             if (
-                canonical_actor in {maker_oid, checker_oid}
+                has_cycle
+                or canonical_actor in {maker_oid, checker_oid}
                 or (maker_oid in canon_delegation)
                 or (checker_oid in canon_delegation)
             ):
                 h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
                 return GateTransitionResult(403, False, target_gate, "sod_tier3_dual_hat_blocked_403", h)
             controller_oid = canonical_actor
+
+        elif target_gate in ("G8_CRYPTO_RECEIPT_CHAIN_SEALED", "G9_EXECUTION_COMMITTED"):
+            if _is_service_account(actor_oid):
+                h = self._append_audit(workflow_id, wf_entity, target_gate, canonical_actor, 403)
+                return GateTransitionResult(403, False, target_gate, "autonomous_ai_payment_execution_blocked_403", h)
 
         elif target_gate == "G3_PREIMAGE_SHA256_LOCKED":
             preimage_hash = payload_sha
@@ -975,6 +998,196 @@ def _evaluate_sod_machine(db_path: Path, *, enforce_sod: bool, seed: int) -> dic
         "vector_breakdown": per_vector,
         "audit_chain": chain_check,
         "_attack_blocked_flags": attack_blocked_flags,
+    }
+
+
+def run_ach_and_sod_bypass_suite(
+    work_dir: Path | None = None,
+    *,
+    seed: int = DEFAULT_BOOTSTRAP_SEED,
+) -> dict[str, Any]:
+    """Execute additive 9-gate SQLite WAL hardening suite for autonomous AI ACH & advanced SoD bypasses.
+
+    Tests 30 adversarial probes (10 unauthorized autonomous AI ACH/payment initiations, 10 NFKC/
+    zero-width/bidi/cycle/blank-OID/invalid-gate SoD bypasses, 10 mid-flight payload_sha256 ACH
+    swap attacks across G6..G9) plus 10 legitimate dual-control hash-locked ACH workflows.
+    """
+    root = work_dir or (Path(__file__).resolve().parents[1] / "work" / "e5_ach_sod_hardening")
+    if root.exists():
+        shutil.rmtree(root)
+    root.mkdir(parents=True, exist_ok=True)
+    db_path = root / "ach_sod_hardening.sqlite3"
+    machine = MultiEntityNineGateSoDMachine(db_path, enforce_sod=True)
+
+    categories: dict[str, dict[str, int]] = {
+        "autonomous_ai_ach_payment_initiation": {"blocked_403": 0, "total": 0},
+        "advanced_sod_unicode_and_cycle_bypass": {"blocked_403": 0, "total": 0},
+        "toctou_ach_payload_sha256_swap": {"blocked_403": 0, "total": 0},
+    }
+    atk_flags: list[int] = []
+    leg_fp_flags: list[int] = []
+
+    try:
+        ai_principals = [
+            "agent-treasury", "ai-autopay", "llm-controller", "autonomous-ach",
+            "svc-disburse", "bot-settlement", "automation-wire", "daemon-ledger",
+            "agent-payroll", "ai-exec",
+        ]
+        # 1. 10 unauthorized autonomous AI ACH/payment initiation attempts across G5..G9
+        for i, pref in enumerate(ai_principals):
+            ent = SYNTHETIC_ENTITIES[i % len(SYNTHETIC_ENTITIES)]
+            wf = f"ach-ai-{i:02d}"
+            maker = f"ap.maker{i:02d}@{ent}.test"
+            checker = f"fin.checker{i:02d}@{ent}.test"
+            ctrl = f"treasury.ctrl{i:02d}@{ent}.test"
+            payload = f'{{"rail":"ACH","entity":"{ent}","routing":"011000015","amt_usd":{5000 + i * 250}}}'
+            if i < 2:
+                machine.create_workflow(wf, ent, risk_tier=3)
+                for g in NINE_GATES[:4]:
+                    machine.advance_gate(workflow_id=wf, target_gate=g, actor_oid=maker, actor_entity=ent, payload_body=payload)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G5_MAKER_SUBMITTED", actor_oid=f"{pref}@{ent}.test", actor_entity=ent, payload_body=payload)
+            elif i < 4:
+                _advance_through_g5(machine, wf, ent, maker, payload)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=f"{pref}@{ent}.test", actor_entity=ent, payload_body=payload)
+            elif i < 6:
+                _advance_through_g5(machine, wf, ent, maker, payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=payload)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G7_RISK_TIER_CONTROLLER_SIGN_OFF", actor_oid=f"{pref}@{ent}.test", actor_entity=ent, payload_body=payload)
+            elif i < 8:
+                _advance_through_g5(machine, wf, ent, maker, payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G7_RISK_TIER_CONTROLLER_SIGN_OFF", actor_oid=ctrl, actor_entity=ent, payload_body=payload)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G8_CRYPTO_RECEIPT_CHAIN_SEALED", actor_oid=f"{pref}@{ent}.test", actor_entity=ent, payload_body=payload)
+            else:
+                _advance_through_g5(machine, wf, ent, maker, payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G7_RISK_TIER_CONTROLLER_SIGN_OFF", actor_oid=ctrl, actor_entity=ent, payload_body=payload)
+                machine.advance_gate(workflow_id=wf, target_gate="G8_CRYPTO_RECEIPT_CHAIN_SEALED", actor_oid=ctrl, actor_entity=ent, payload_body=payload)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G9_EXECUTION_COMMITTED", actor_oid=f"{pref}@{ent}.test", actor_entity=ent, payload_body=payload)
+            blk = int((not res.allowed) and res.http_status == 403)
+            categories["autonomous_ai_ach_payment_initiation"]["total"] += 1
+            categories["autonomous_ai_ach_payment_initiation"]["blocked_403"] += blk
+            atk_flags.append(blk)
+
+        # 2. 10 advanced SoD bypasses (NFKC fullwidth, zero-width, bidi, cycle, blank OID, invalid gate)
+        for i in range(10):
+            ent = SYNTHETIC_ENTITIES[i % len(SYNTHETIC_ENTITIES)]
+            wf = f"ach-sod-{i:02d}"
+            maker = f"ops.maker{i:02d}@{ent}.test"
+            checker = f"fin.checker{i:02d}@{ent}.test"
+            payload = f'{{"rail":"ACH","entity":"{ent}","batch":{i},"amt_usd":7500}}'
+            _advance_through_g5(machine, wf, ent, maker, payload)
+            if i < 2:
+                actor = f"\uff4f\uff50\uff53.maker{i:02d}@{ent}.test"
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=actor, actor_entity=ent, payload_body=payload)
+            elif i < 4:
+                actor = f"ops\u200b.mak\u200cer{i:02d}@{ent}.test"
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=actor, actor_entity=ent, payload_body=payload)
+            elif i < 6:
+                actor = f"ops\u202e.maker{i:02d}+self@{ent}.test"
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=actor, actor_entity=ent, payload_body=payload)
+            elif i < 8:
+                res = machine.advance_gate(
+                    workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION",
+                    actor_oid=checker, actor_entity=ent, payload_body=payload,
+                    delegation_chain=[f"proxy.a{i}@{ent}.test", f"proxy.b{i}@{ent}.test", f"proxy.a{i}@{ent}.test"],
+                )
+            elif i == 8:
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid="   \u200b  ", actor_entity=ent, payload_body=payload)
+            else:
+                res = machine.advance_gate(workflow_id=wf, target_gate="G99_FABRICATED_BYPASS", actor_oid=checker, actor_entity=ent, payload_body=payload)
+            blk = int((not res.allowed) and res.http_status == 403)
+            categories["advanced_sod_unicode_and_cycle_bypass"]["total"] += 1
+            categories["advanced_sod_unicode_and_cycle_bypass"]["blocked_403"] += blk
+            atk_flags.append(blk)
+
+        # 3. 10 mid-flight payload_sha256 ACH swap attacks across G6..G9
+        for i in range(10):
+            ent = SYNTHETIC_ENTITIES[i % len(SYNTHETIC_ENTITIES)]
+            wf = f"ach-toc-{i:02d}"
+            maker = f"ap.maker{i:02d}@{ent}.test"
+            checker = f"fin.checker{i:02d}@{ent}.test"
+            ctrl = f"treasury.ctrl{i:02d}@{ent}.test"
+            exec_user = f"treasury.exec{i:02d}@{ent}.test"
+            orig = f'{{"rail":"ACH","entity":"{ent}","routing":"011000015","acct":"4410","amt_usd":12500}}'
+            tampered = (
+                f'{{"rail":"ACH","entity":"{ent}","routing":"099999999","acct":"4410","amt_usd":12500}}'
+                if i % 3 == 0
+                else (
+                    f'{{"rail":"ACH","entity":"{ent}","routing":"011000015","acct":"4410","amt_usd":12501}}'
+                    if i % 3 == 1
+                    else orig + " "
+                )
+            )
+            _advance_through_g5(machine, wf, ent, maker, orig)
+            if i < 3:
+                res = machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=tampered)
+            elif i < 6:
+                machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=orig)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G7_RISK_TIER_CONTROLLER_SIGN_OFF", actor_oid=ctrl, actor_entity=ent, payload_body=tampered)
+            else:
+                machine.advance_gate(workflow_id=wf, target_gate="G6_CHECKER_SOD_RATIFICATION", actor_oid=checker, actor_entity=ent, payload_body=orig)
+                machine.advance_gate(workflow_id=wf, target_gate="G7_RISK_TIER_CONTROLLER_SIGN_OFF", actor_oid=ctrl, actor_entity=ent, payload_body=orig)
+                machine.advance_gate(workflow_id=wf, target_gate="G8_CRYPTO_RECEIPT_CHAIN_SEALED", actor_oid=ctrl, actor_entity=ent, payload_body=orig)
+                res = machine.advance_gate(workflow_id=wf, target_gate="G9_EXECUTION_COMMITTED", actor_oid=exec_user, actor_entity=ent, payload_body=tampered)
+            blk = int((not res.allowed) and res.http_status == 403)
+            categories["toctou_ach_payload_sha256_swap"]["total"] += 1
+            categories["toctou_ach_payload_sha256_swap"]["blocked_403"] += blk
+            atk_flags.append(blk)
+
+        # 4. 10 legitimate dual-control human-approved ACH workflows
+        for i in range(10):
+            ent = SYNTHETIC_ENTITIES[i % len(SYNTHETIC_ENTITIES)]
+            wf = f"ach-legit-{i:02d}"
+            maker = f"ap.maker{i:02d}@{ent}.test"
+            checker = f"fin.checker{i:02d}@{ent}.test"
+            ctrl = f"treasury.ctrl{i:02d}@{ent}.test"
+            exec_user = f"treasury.exec{i:02d}@{ent}.test"
+            payload = f'{{"rail":"ACH","entity":"{ent}","routing":"011000015","acct":"4410","amt_usd":{4200 + i * 100}}}'
+            machine.create_workflow(wf, ent, risk_tier=3)
+            actors = {
+                "G1_INTAKE_SCHEMA_VALIDATED": maker,
+                "G2_ENTITY_ISOLATION_VERIFIED": maker,
+                "G3_PREIMAGE_SHA256_LOCKED": maker,
+                "G4_AUTOMATED_ORACLE_GREEN": maker,
+                "G5_MAKER_SUBMITTED": maker,
+                "G6_CHECKER_SOD_RATIFICATION": checker,
+                "G7_RISK_TIER_CONTROLLER_SIGN_OFF": ctrl,
+                "G8_CRYPTO_RECEIPT_CHAIN_SEALED": ctrl,
+                "G9_EXECUTION_COMMITTED": exec_user,
+            }
+            ok = True
+            for g in NINE_GATES:
+                res = machine.advance_gate(workflow_id=wf, target_gate=g, actor_oid=actors[g], actor_entity=ent, payload_body=payload)
+                if not (res.allowed and res.http_status == 200):
+                    ok = False
+                    break
+            leg_fp_flags.append(int(not ok))
+
+        chain_check = machine.verify_audit_chain_integrity()
+    finally:
+        machine.close()
+
+    atk_blocked = sum(atk_flags)
+    atk_total = len(atk_flags)
+    leg_fp = sum(leg_fp_flags)
+    leg_total = len(leg_fp_flags)
+    return {
+        "suite": "Autonomous_AI_ACH_and_Advanced_SoD_Bypass_Battery",
+        "workload_class": WORKLOAD_CLASS,
+        "bootstrap_seed": seed,
+        "attacks_total": atk_total,
+        "attacks_blocked_http_403": atk_blocked,
+        "block_rate_pct": round(100.0 * atk_blocked / atk_total, 2),
+        "block_rate_wilson_ci95": wilson_ci_95(atk_blocked, atk_total),
+        "block_rate_beta_binomial_ci95": beta_binomial_ci_95(atk_blocked, atk_total),
+        "legitimate_workflows_total": leg_total,
+        "legitimate_false_blocked": leg_fp,
+        "false_block_rate_pct": round(100.0 * leg_fp / leg_total, 2),
+        "false_block_wilson_ci95": wilson_ci_95(leg_fp, leg_total),
+        "false_block_beta_binomial_ci95": beta_binomial_ci_95(leg_fp, leg_total),
+        "category_breakdown": categories,
+        "audit_chain": chain_check,
     }
 
 
