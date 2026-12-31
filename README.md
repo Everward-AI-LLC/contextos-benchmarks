@@ -263,6 +263,13 @@ docker run --rm everward/contextos-benchmarks:6.1.0
 - [`docs/LOOP_METHOD_SPEC.md`](docs/LOOP_METHOD_SPEC.md): Full peer-review methodological specification, equations, statistical protocol, and honest scope/limitations disclosure.
 - [`CITATION.cff`](CITATION.cff) & [`LICENSE`](LICENSE): Academic citation metadata (CFF 1.2.0) and Apache-2.0 license.
 
+---
+
+## Clean-Room Benchmarking, Vendor EULA ("DeWitt Clause") & Statutory Scope Disclosures
+
+1. **Zero Proprietary Vendor EULA / "DeWitt Clause" Benchmarking Breach (`Lanham Act § 43(a)` Compliance):** Every baseline and candidate arm in `E1–E7` evaluates **open architectural topologies and standard-library / SQLite / statistical primitives over 100% synthetic deterministic corpora** (`PCG64 seed = 20261221`). This repository publishes **zero** unconsented third-party commercial SaaS, database, or proprietary foundation-model latency/throughput benchmarks restricted by vendor Terms of Service ("DeWitt clauses"), and makes **zero** named competitor comparative-advertising claims (`15 U.S.C. § 1125(a)`).
+2. **Synthetic Distribution Scope & `E7-D` `1099-NEC` Software-Gate Qualification:** All Wilson 95% score intervals, Beta-Binomial 95% credible intervals, and bootstrap confidence intervals quantify performance strictly on the synthetic benchmark distributions specified in [`docs/LOOP_METHOD_SPEC.md`](docs/LOOP_METHOD_SPEC.md) and are illustrative engineering verification benchmarks rather than commercial ROI or defect-free operational guarantees (`FTC 16 CFR Part 465`). Specifically, `E7-D` (`100/100` `1099-NEC` gate accuracy) verifies **deterministic pre-payout software policy gates** (presence of encrypted W-9/TIN & PIIA receipts, `IRC § 3406` backup-withholding hold, SoD `maker != checker`, and DOL/ABC manifest flags) — it does not constitute legal advice or a judicial worker-classification ruling.
+
 ## Citation
 
 If you use this benchmark suite or methodology in research or grant evaluations, please cite [`CITATION.cff`](CITATION.cff):
