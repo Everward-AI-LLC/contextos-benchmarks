@@ -1,0 +1,145 @@
+{
+  "dlp_sanitization": {
+    "auto_send_enabled_count": 0,
+    "identifiable_records_committed": 0,
+    "outreach_emails_sent": 0,
+    "recipient_email_addresses_populated": 0
+  },
+  "mode": "sanitized_full_100_cohort_audit",
+  "personalization_and_copy_audit": {
+    "article_an_consonant_grammar_defect_count": 6,
+    "clean_defect_free_bundles_without_remediation": 52,
+    "cliff_truncated_9word_bullet_count": 1,
+    "cross_vertical_minivault_card_mismatches": [
+      {
+        "lead_id": "EVW-LEAD-008",
+        "mismatch": "industrial_manufacturer_assigned_aia_g702_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-010",
+        "mismatch": "industrial_manufacturer_assigned_aia_g702_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-046",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-059",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-061",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-082",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-088",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      },
+      {
+        "lead_id": "EVW-LEAD-089",
+        "mismatch": "healthcare_clinic_assigned_cpa_coi_cards"
+      }
+    ],
+    "cross_vertical_minivault_card_mismatches_count": 8,
+    "incompatible_rfc8058_unsubscribe_header_bundles": 100,
+    "malformed_touch1_salutation_count": 25,
+    "shared_css_palettes_across_100_previews": 0,
+    "total_touch1_emails_with_copy_defects": 30
+  },
+  "population_counts": {
+    "disqualified_logged": 31,
+    "duplicate_domains_across_all_145": 0,
+    "duplicate_domains_in_top_100": 0,
+    "duplicate_normalized_names_across_all_145": 0,
+    "overflow_waitlist": 14,
+    "qualified_top_100": 100,
+    "total_candidates_evaluated": 145
+  },
+  "preview_security_invariants": {
+    "forbidden_parent_brand_leaks": 0,
+    "robots_noindex_verified_bundles": 100,
+    "unsafe_inline_occurrences": 0
+  },
+  "qualification_scoring_audit": {
+    "pillar4_substring_inflated_count": 65,
+    "pillar5_staffing_score_stdev": 0.0,
+    "reported_score_max": 95,
+    "reported_score_mean": 82.81,
+    "reported_score_median": 82.0,
+    "reported_score_min": 73,
+    "sub_70_leads_after_word_boundary_fix": [
+      {
+        "lead_id": "EVW-LEAD-087",
+        "reported_score": 76,
+        "word_boundary_score": 68
+      },
+      {
+        "lead_id": "EVW-LEAD-094",
+        "reported_score": 75,
+        "word_boundary_score": 69
+      },
+      {
+        "lead_id": "EVW-LEAD-096",
+        "reported_score": 74,
+        "word_boundary_score": 68
+      },
+      {
+        "lead_id": "EVW-LEAD-098",
+        "reported_score": 73,
+        "word_boundary_score": 64
+      }
+    ],
+    "verified_staffing_citations_count": 0
+  },
+  "schema_version": "everward-lane3-sanitized-cohort/v1",
+  "vertical_mix": {
+    "construction_and_specialty_trades_count": 42,
+    "hipaa_adjacent_healthcare_clinic_count": 6,
+    "hipaa_adjacent_healthcare_clinic_ids": [
+      "EVW-LEAD-046",
+      "EVW-LEAD-059",
+      "EVW-LEAD-061",
+      "EVW-LEAD-082",
+      "EVW-LEAD-088",
+      "EVW-LEAD-089"
+    ],
+    "masonry_lead_ids": [
+      "EVW-LEAD-002",
+      "EVW-LEAD-023",
+      "EVW-LEAD-028",
+      "EVW-LEAD-085"
+    ],
+    "masonry_leads_count": 4,
+    "non_construction_count": 58
+  },
+  "website_probe_integrity": {
+    "false_broken_ssl_actually_https_redirect_count": 9,
+    "false_broken_ssl_actually_https_redirect_ids": [
+      "EVW-LEAD-009",
+      "EVW-LEAD-013",
+      "EVW-LEAD-014",
+      "EVW-LEAD-020",
+      "EVW-LEAD-028",
+      "EVW-LEAD-033",
+      "EVW-LEAD-047",
+      "EVW-LEAD-050",
+      "EVW-LEAD-067"
+    ],
+    "http_403_waf_blocked_unparsed_count": 5,
+    "http_403_waf_blocked_unparsed_ids": [
+      "EVW-LEAD-002",
+      "EVW-LEAD-017",
+      "EVW-LEAD-045",
+      "EVW-LEAD-078",
+      "EVW-LEAD-093"
+    ],
+    "verified_true_http_only_count": 1,
+    "verified_true_http_only_ids": [
+      "EVW-LEAD-003"
+    ]
+  }
+}

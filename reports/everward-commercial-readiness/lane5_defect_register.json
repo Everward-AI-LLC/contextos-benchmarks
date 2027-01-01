@@ -1,0 +1,586 @@
+{
+  "defect_counts_by_severity": {
+    "P0": 7,
+    "P1": 13,
+    "P2": 4
+  },
+  "defects": [
+    {
+      "actual_behavior": "Open on origin/main (775b540c) and partial on 46bca2db; remediated and verified in isolated black-box probe on codex/ev28-operations (7646cd62), pending PR ratification onto main.",
+      "customer_impact": "Without merging 7646cd62, non-director roles on main can mutate governance and general ledger state.",
+      "defect_id": "EVW-DEF-001",
+      "executable_acceptance_criteria": "Black-box probe asserting False across non_director_can_unlock_locked_rfc, non_director_can_delete_work_item, non_director_can_revert_milestone, and non_director_can_post_gl_journal plus RS256 JWKS verification.",
+      "expected_behavior": "All mutating Board OS, GL, quote, factory, and payout routes enforce director/role allowlists and derive actor identity solely from verified session/RS256 tokens; non-production Edge HQ fails closed.",
+      "lane": "Lane 1",
+      "owner_role": "security-director",
+      "repo_and_files": [
+        "contextos: src/contextos/server.py",
+        "contextos: src/contextos/board_os.py",
+        "contextos: edge-hq/worker.mjs"
+      ],
+      "reproduction_steps": [
+        "Authenticate as non-director role design-partner-rw or viewer.",
+        "Call BoardOSService.delete_work_item(), verify_or_update_milestone(status='not_started'), or FinanceAccountingService.post_journal_entry().",
+        "Inspect edge-hq/worker.mjs for RS256 Cf-Access-Jwt-Assertion JWKS verification and fail-closed non-production auth."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "PARTIAL (46bca2db locked RFCs against non-directors, but delete_work_item, revert_milestone, GL journal, and Edge HQ RS256 remained open)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 denies design-partner-rw across Board OS/GL/Quote/Payout mutations and adds RS256 JWKS + fail-closed auth in edge-hq/worker.mjs; unmerged to main)",
+      "status_on_origin_main": "OPEN (non-director unlocks LOCKED RFCs, deletes work items, reverts milestones, posts GL journals)",
+      "title": "RBAC privilege escalation across Board OS, GL journal/contracts, quotes, and Edge HQ auth proxy"
+    },
+    {
+      "actual_behavior": "Offline container/IaC defects are fixed in unmerged PRs 7646cd62 + c9f60819, while multi-tenant/enterprise PostgreSQL 18 RLS and live cloud deployment remain unbuilt.",
+      "customer_impact": "Blocks live hosted SaaS HQ and enterprise AWS/Azure VPC production deployments.",
+      "defect_id": "EVW-DEF-002",
+      "executable_acceptance_criteria": "Live container + cloud smoke test passing /api/health over TLS with durable Litestream/PostgreSQL 18 RLS persistence.",
+      "expected_behavior": "Permanent Cloud HQ (M2) and single-tenant client VPC (M3/M7) boot live health-checked containers backed by verified Litestream or PostgreSQL 18 FORCE RLS.",
+      "lane": "Lane 5",
+      "owner_role": "security-director",
+      "repo_and_files": [
+        "contextos: Dockerfile",
+        "contextos: scripts/docker_entrypoint.sh",
+        "contextos-vpc-iac: terraform/aws-bedrock-vpc/ecs.tf",
+        "contextos-vpc-iac: terraform/aws-bedrock-vpc/rds.tf"
+      ],
+      "reproduction_steps": [
+        "Inspect contextos@775b540c Dockerfile (missing litestream) vs contextos@7646cd62 (bundled litestream).",
+        "Inspect contextos-vpc-iac@c9f60819: container parity fixed for single-writer SQLite rehearsal, but Python runtime has zero PostgreSQL driver and AWS production remains hard-locked."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "PARTIAL (7646cd62 bundles checksummed litestream and c9f60819 mounts /data, aligns port 8443, pins desired_count=1, and adds ECR pull IAM, but explicitly locks production behind missing Python PostgreSQL 18 RLS driver and zero live cloud deployment)",
+      "status_on_origin_main": "OPEN (missing litestream binary, readonlyRootFilesystem EROFS without /data volume, port 8443 vs 8787 mismatch, 2-replica SQLite split-brain)",
+      "title": "Container & VPC production stack: Dockerfile/ECS runtime fixed in candidate PRs, but AWS production remains locked on missing PostgreSQL 18 RLS driver and undeployed cloud HQ"
+    },
+    {
+      "actual_behavior": "Fails on main (6caab293) and 762709a5; passes all 5 boundary checks on feat/founder-daily-operations (8b82b6ab), pending merge to main.",
+      "customer_impact": "Unmerged on main; without 8b82b6ab, real general contractors cannot submit masonry bids.",
+      "defect_id": "EVW-DEF-003",
+      "executable_acceptance_criteria": "SCN-24 passes live Node/Playwright execution in contractor_scenarios.py.",
+      "expected_behavior": "Offline previews restrict to test+*@example.com aliases, while live customer site intake accepts real RFC 5322 corporate domains and dimensional '@' rebar callouts.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "smb-modernization-funnel: src/redesign/bids.ts",
+        "smb-modernization-funnel: src/redesign/contactSafety.ts"
+      ],
+      "reproduction_steps": [
+        "Submit a bid via submitBid() with destination='site', simulated=false, a real corporate domain email, and scope='Rebar #5 @ 24 in on center'."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN on 762709a5 (hardcodes /\\.example$/i even when destination==='site' and forbids '@' in scope text)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (8b82b6ab accepts real corporate domains and '#5 @ 24 in' rebar spacing on live site while blocking .example on live site, real emails on preview, and contact leaks in scope; SCN-24 PASS)",
+      "status_on_origin_main": "MISSING (no masonry bid intake on main 6caab293)",
+      "title": "Public/site masonry bid intake corporate email domain & '@' rebar spacing notation handling"
+    },
+    {
+      "actual_behavior": "Open on main and 46bca2db; remediated and verified False across all bypass probes on 7646cd62 + 8b82b6ab, pending merge.",
+      "customer_impact": "Prevents unbookable funnel quotes and expired W1 credit redemptions once 7646cd62 + 8b82b6ab merge.",
+      "defect_id": "EVW-DEF-004",
+      "executable_acceptance_criteria": "probe_lane4_commercial_and_roi asserts caller_backdated_quote_date_bypasses_30d_expiry == False and day29_applied_quote_issues_expired_ach_mandate == False.",
+      "expected_behavior": "All repos enforce >= $6,050 net Edition I rollover floor and server-clock 30-day W1 expiration at quote creation, approval, checkout session, and webhook settlement.",
+      "lane": "Lane 4",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/customer_zero.py",
+        "smb-modernization-funnel: src/roi/calculator.ts",
+        "everward-site: src/pages/pricing.astro"
+      ],
+      "reproduction_steps": [
+        "Register a $3,500 W1 order ($3,200 credit), test under-floor $4,900 quote rejection, test Day-88 backdated quote_date, and test Day-29 quote approved/mandated on Day 105."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN (quote_date backdating fixed, but Day-29 quote still issued expired Day-105 ACH mandate and funnel $4,900 deadlock persisted)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 + 8b82b6ab align standalone pilot floor >= $6,500 gross / $6,050 net and block expired W1 quotes at quote, approval, mandate issuance, and settlement)",
+      "status_on_origin_main": "OPEN (backdated quote_date and Day-29->Day-105 W1 expiry bypasses succeed; funnel $4,900 default deadlocks against $6,050 floor)",
+      "title": "Cross-repo Edition I pricing ($4,900 vs $6,050 floor) and 30-day W1 rollover expiration enforcement"
+    },
+    {
+      "actual_behavior": "Offline return/conversion accounting now reconciles to the cent on 7646cd62, but real live Stripe payment collection remains hard-disabled in code.",
+      "customer_impact": "Everward cannot collect $1.00 of real live Stripe ACH revenue from paying customers until live Stripe event parsing and M1/M6 gates are enabled.",
+      "defect_id": "EVW-DEF-005",
+      "executable_acceptance_criteria": "Environment-gated production Stripe adapter test accepting real Stripe API v2026 us_bank_account payment_intent & balance_transaction fee lookups under M6 HUMAN-GO.",
+      "expected_behavior": "Offline rehearsal rejects livemode=True in pre-formation mode, while post-M1 production configuration accepts standard live Stripe payment_intent / charge.dispute / payout events without code rewrites.",
+      "lane": "Lane 4",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/ach.py",
+        "contextos: src/contextos/customer_zero.py",
+        "contextos: src/contextos/recurring.py",
+        "contextos: src/contextos/finance_accounting_engine.py"
+      ],
+      "reproduction_steps": [
+        "Send signed Stripe webhook with livemode=True to CustomerZeroService.ach_webhook() -> rejected with HTTP 400 ('Invalid offline Stripe ACH event envelope').",
+        "Inspect ach.py:208-257 -> hardcodes envelope.get('livemode') is not False and custom settlement_rail/fee_cents envelope rules."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "PARTIAL (7646cd62 fixes R01/R29 ACH return W1 credit restoration, -$5.00 processor fee retention, and Day 10..30 customer conversion, BUT src/contextos/ach.py:208 still hard-rejects livemode=True and requires non-Stripe custom fields)",
+      "status_on_origin_main": "OPEN (livemode=True rejected, W1 credit burned on R01 return, $5 fee reversed overstating 1010 cash, Day-11 conversion blocked)",
+      "title": "Live Stripe ACH livemode hard-locked off (blocks real revenue), while offline ACH R01/R29 return accounting and Day 10..30 conversion are remediated in candidate PR"
+    },
+    {
+      "actual_behavior": "Site intake and copy fixes exist on unmerged PR #2 (637df868); CISO Fast-Pass bundle remains blocked on M7 live OCI signing.",
+      "customer_impact": "Inbound leads on origin/main remain exposed until PR #2 merges and D1 is bound; enterprise CISO Fast-Pass export remains unavailable until M7.",
+      "defect_id": "EVW-DEF-006",
+      "executable_acceptance_criteria": "Merged everward-site Worker test asserting HTTP 503 without D1 + signed CISO bundle export verification at M7.",
+      "expected_behavior": "Merged everward-site fails closed without D1, sends valid RFC 5322 EmailMessage receipts, labels target vs deployed controls truthfully, and CISO Fast-Pass exports verifiable signed OCI bundles once M7 ships.",
+      "lane": "Lane 5",
+      "owner_role": "security-director",
+      "repo_and_files": [
+        "everward-site: functions/api/intake.js",
+        "everward-site: workers/send-receipt.js",
+        "everward-site: src/pages/security/index.astro",
+        "contextos-vpc-iac: scripts/export_ciso_fastpass_bundle.py"
+      ],
+      "reproduction_steps": [
+        "Verify everward-site@b22b6b85 vs 637df868 /api/intake without EVERWARD_INTAKE_DB.",
+        "Run export_ciso_fastpass_bundle.py without deployed OCI Cosign artifacts -> raises RuntimeError."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "PARTIAL (everward-site@637df868 fails closed with HTTP 503 without D1, uses cloudflare:email EmailMessage, and labels Postgres 18 RLS/Cosign as target architecture, but export_ciso_fastpass_bundle.py still raises RuntimeError without live signed OCI artifacts and PR #2 is unmerged)",
+      "status_on_origin_main": "OPEN (/api/intake returns 200 OK without D1, omits EmailMessage, and /security/ overclaims live Postgres 18 RLS; CISO exporter raises RuntimeError)",
+      "title": "Marketing site /api/intake D1/EmailMessage handling (remediated in PR #2) and CISO Fast-Pass exporter runtime evidence dependency"
+    },
+    {
+      "actual_behavior": "Open on main and 46bca2db; remediated and verified on 7646cd62, pending merge.",
+      "customer_impact": "Prevents stale/dead quote approval cards in the director ceremony queue once 7646cd62 merges.",
+      "defect_id": "EVW-DEF-007",
+      "executable_acceptance_criteria": "probe_contextos_checkout asserts superseded_quote_still_pending_in_ceremony == False and rfc_ceremony_approve_attribute_error_crash == False.",
+      "expected_behavior": "Superseding, refunding, voiding, or countersigning a quote/RFC atomically transitions its ceremony card out of pending.",
+      "lane": "Lane 1",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/agentic_company_daemon.py",
+        "contextos: src/contextos/customer_zero.py",
+        "contextos: src/contextos/pilot_journey.py"
+      ],
+      "reproduction_steps": [
+        "Create quote Q1 (enqueues pending ceremony card), call PilotJourney.supersede(conn, Q1), and inspect list_ceremony_queue()."
+      ],
+      "severity": "P0",
+      "status_on_codex_autonomous_ops": "OPEN (RFC AttributeError fixed in 46bca2db, but superseded quote cards remained pending)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 atomically transitions superseded quote cards out of pending inside the write transaction; verified False in Lane 1 probe)",
+      "status_on_origin_main": "OPEN (also crashes with AttributeError on RFC ceremony approval)",
+      "title": "Superseded quotes and edited RFCs leaving stale pending HUMAN-GO cards in /ceremony Queue"
+    },
+    {
+      "actual_behavior": "Open on main and 46bca2db; remediated and verified on 7646cd62, pending merge.",
+      "customer_impact": "Preserves accurate DEC-014 Class B-Rev revenue-contribution cap-table math once merged.",
+      "defect_id": "EVW-DEF-008",
+      "executable_acceptance_criteria": "probe_lane4_commercial_and_roi asserts tranches_awarded_for_300_usd_receipt == 0 and tranches_awarded_for_cumulative_900_plus_900_usd == 1.",
+      "expected_behavior": "Contribution credits compute cumulative net settled USD // $1,000 ($300 -> 0 tranches; $900 + $900 -> 1 tranche) and restrict W1 settlement registration to authorized directors.",
+      "lane": "Lane 4",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/finance_accounting_engine.py",
+        "contextos: src/contextos/customer_zero.py"
+      ],
+      "reproduction_steps": [
+        "Record a $300.00 payment and two $900.00 payments in FinanceAccountingService.record_customer_contract_and_payment()."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 awards 0 tranches for $300, unlocks 1 cumulative tranche across $900 + $900 receipts, and blocks non-director register_w1_settlement)",
+      "status_on_origin_main": "OPEN ($300 payment awards 1 full $1,000 tranche via max(1, cents // 100_000))",
+      "title": "Class B-Rev equity ledger sub-$1,000 tranche inflation, cumulative remainder accumulation, and W1 settlement role guard"
+    },
+    {
+      "actual_behavior": "Fails on main and 46bca2db; passes on 7646cd62, pending merge.",
+      "customer_impact": "Enables in-product Division 04 takeoff pricing and prevents unreviewed bids from being marked Won.",
+      "defect_id": "EVW-DEF-009",
+      "executable_acceptance_criteria": "SCN-06, SCN-07, and SCN-08 pass in contractor_scenarios.py.",
+      "expected_behavior": "Estimator computes net units/mortar/grout + dollar bid from wall dimensions & openings, flags conflicting drawing quantities, and blocks Quoted/Won until bid_cents > 0 and all 'Review' traps are dispositioned.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/masonry.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-06, SCN-07, and SCN-08 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-06, SCN-07, SCN-08 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 implements action='takeoff', blocks unpriced/undecided Quoted/Won transitions, and flags 2,350 SF A-401 vs S-201 conflicts; SCN-06..08 PASS)",
+      "status_on_origin_main": "OPEN (SCN-06, SCN-07, SCN-08 FAIL)",
+      "title": "Masonry quantity-takeoff/pricing engine, unpriced/undecided bid completion guard, and drawing quantity conflict detection"
+    },
+    {
+      "actual_behavior": "Fails on vpc-main (b8b8e156); passes with 0-cent variance on codex/ev28-cloud-vpc (c9f60819), pending merge.",
+      "customer_impact": "Eliminates $1,000 T&M and $21,250 retainage discrepancies between SaaS and VPC workloads once merged.",
+      "defect_id": "EVW-DEF-010",
+      "executable_acceptance_criteria": "SCN-10 and SCN-12 pass in contractor_scenarios.py.",
+      "expected_behavior": "Single integer-cent half-up 15% Division 04 calculation, mandatory SHA-256 surety rider enforcement, and authenticated HTTP role gates across SaaS and VPC.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos-vpc-iac: workloads/specialty_masonry_autopilot/app.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-10 and SCN-12 against isolated vpc_iac_root checkouts (b8b8e156 vs c9f60819)."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (c9f60819 converges on $11,500 / 5c half-up math, enforces SHA-256 surety rider on step-down retainage, and adds HTTP role auth; SCN-10 & SCN-12 PASS)",
+      "status_on_origin_main": "OPEN ($12,500 vs $11,500 T&M divergence, banker's rounding 4c vs 5c, unconsented 5% retainage drop, zero HTTP auth)",
+      "title": "VPC specialty_masonry_autopilot HTTP role auth, 15% integer half-up T&M convergence, and mandatory SHA-256 surety rider check"
+    },
+    {
+      "actual_behavior": "Fails on main and 46bca2db; passes on 7646cd62, pending merge.",
+      "customer_impact": "Allows billing standard flat-10% and split-retainage commercial masonry subcontracts.",
+      "defect_id": "EVW-DEF-011",
+      "executable_acceptance_criteria": "SCN-14 passes in contractor_scenarios.py.",
+      "expected_behavior": "Masonry supports flat retainage (10% throughout), Mode A/B step-down, and per-line bond/material retainage.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/masonry.py",
+        "contextos: src/contextos/pay_application.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-14 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-14 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 supports flat_bps=1000 and mixed 0%/5%/10% line retainage_bps; SCN-14 PASS)",
+      "status_on_origin_main": "OPEN (SCN-14 FAIL)",
+      "title": "Configurable flat 10% retainage and mixed per-line retainage schedules in Masonry pay-app engine"
+    },
+    {
+      "actual_behavior": "Crashes with ValueError on main and 46bca2db; passes on 7646cd62, pending merge.",
+      "customer_impact": "Enables AIA G702 pay applications on projects with owner credits or deductive scope changes.",
+      "defect_id": "EVW-DEF-012",
+      "executable_acceptance_criteria": "SCN-15 passes in contractor_scenarios.py.",
+      "expected_behavior": "Approved deductive COs adjust Revised Contract Sum and parse parenthesized accounting credits cleanly.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/pay_application.py",
+        "contextos: src/contextos/paperwork_extractor.py",
+        "contextos: src/contextos/masonry.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-15 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-15 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 supports negative CO-04 -$12,500.00 and parenthesized credits ($12,500.00) -> $787,500.00 revised contract; SCN-15 PASS)",
+      "status_on_origin_main": "OPEN (SCN-15 FAIL)",
+      "title": "Deductive (negative) Change Orders and accounting parentheses ($12,500.00) in pay_application and paperwork_extractor"
+    },
+    {
+      "actual_behavior": "Fails on main and 46bca2db; passes all 4 scenarios on 7646cd62, pending merge.",
+      "customer_impact": "Unblocks material-heavy Draw #1, supplier short-pay exceptions, and 100% retainage closeout.",
+      "defect_id": "EVW-DEF-013",
+      "executable_acceptance_criteria": "SCN-16, SCN-17, SCN-18, and SCN-21 pass in contractor_scenarios.py.",
+      "expected_behavior": "Supports partial progress waivers with uncovered hold tracking, gross-basis material-heavy draws, statutory final closeout waivers, and disputed G703 holdbacks.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/masonry.py",
+        "contextos: src/contextos/div04_intake.py",
+        "contextos: src/contextos/pay_application.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-16, SCN-17, SCN-18, and SCN-21 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-16, SCN-17, SCN-18, SCN-21 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 tracks uncovered partial waiver balances, supports waiver_basis='gross', final_conditional/final_unconditional waivers, and disputed_cents holdbacks; SCN-16..18 & SCN-21 PASS)",
+      "status_on_origin_main": "OPEN (SCN-16, SCN-17, SCN-18, SCN-21 FAIL)",
+      "title": "Partial supplier waivers, gross-basis material-heavy Draw #1 tie-out, final closeout waivers, and disputed holdbacks"
+    },
+    {
+      "actual_behavior": "Double-bills on main and 46bca2db; suppressed cleanly on 7646cd62, pending merge.",
+      "customer_impact": "Prevents double-billed T&M change orders submitted to general contractors.",
+      "defect_id": "EVW-DEF-014",
+      "executable_acceptance_criteria": "SCN-19 and SCN-20 pass in contractor_scenarios.py.",
+      "expected_behavior": "Canonicalize alphanumeric BOL identifiers, zero entire duplicate BOL tickets, and block duplicate non-BOL T&M tickets.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/div04_intake.py",
+        "contextos: src/contextos/masonry.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-19 and SCN-20 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-19, SCN-20 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 canonicalizes BOL strings across mixed labor+material tickets and rejects duplicate non-BOL T&M content; SCN-19 & SCN-20 PASS)",
+      "status_on_origin_main": "OPEN (SCN-19, SCN-20 FAIL)",
+      "title": "BOL whitespace variant ('BOL 88412' vs 'BOL-88412') and duplicate non-BOL T&M field ticket suppression"
+    },
+    {
+      "actual_behavior": "Fails on main and 46bca2db; passes on 7646cd62, pending merge.",
+      "customer_impact": "Unblocks Deployment #0 free design-partner validation past Day 10.",
+      "defect_id": "EVW-DEF-015",
+      "executable_acceptance_criteria": "SCN-22 passes in contractor_scenarios.py.",
+      "expected_behavior": "design-partner-rw ($0 proving ground) stays entitled past Day 10, evaluates overtime rules on Masonry tickets, and clears stale holds once corrected.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/recurring.py",
+        "contextos: src/contextos/masonry.py",
+        "contextos: src/contextos/tenant_ai_and_rules.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-22 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-22 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 preserves Day-11+ design-partner-rw entitlement while denying external free access, fires >8h overtime holds, and clears resolved holds; SCN-22 PASS)",
+      "status_on_origin_main": "OPEN (SCN-22 FAIL)",
+      "title": "Free design-partner-rw Day-11+ continuity and Point-to-Coach overtime (>8h) & hold-clearing lifecycle"
+    },
+    {
+      "actual_behavior": "Misaligned and stripped on main and 46bca2db; aligned and preserved on 7646cd62, pending merge.",
+      "customer_impact": "Makes exported AIA G702/G703 PDF packets submittable to GC accounting.",
+      "defect_id": "EVW-DEF-016",
+      "executable_acceptance_criteria": "SCN-23 passes in contractor_scenarios.py.",
+      "expected_behavior": "Customer-facing G702/G703 PDF renders aligned 9-column G703 headers, preserves tenant-local project/GC/line descriptions, and prints statutory non-reliance language.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/masonry.py"
+      ],
+      "reproduction_steps": [
+        "Run SCN-23 in contractor_scenarios.py."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (SCN-23 FAIL)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 renders aligned 9-column G703 table, preserves tenant-local _local_labels project/GC/line descriptions, and prints statutory non-reliance notice; SCN-23 PASS)",
+      "status_on_origin_main": "OPEN (SCN-23 FAIL)",
+      "title": "Exported AIA G702/G703 PDF 9-column header alignment, tenant-local project/line description preservation, and statutory non-reliance notice"
+    },
+    {
+      "actual_behavior": "Local deterministic SQLite queue, lease recovery, monthly_close, and recurring invoice issuance work on 7646cd62, while autonomous skill execution and cloud scheduling remain unshipped.",
+      "customer_impact": "Everward cannot yet claim unattended cloud-hosted autonomous departmental operations.",
+      "defect_id": "EVW-DEF-017",
+      "executable_acceptance_criteria": "Deployed M2 cloud timer receipt + end-to-end pod execution trace invoking pinned SKILL.md workflows under ZDR model routing.",
+      "expected_behavior": "Scheduled operations run unattended on permanent Cloud HQ (M2) with deterministic ledger safety gates AND real model-backed skill execution where judgment/synthesis is claimed.",
+      "lane": "Lane 1",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/operations.py",
+        "contextos: src/contextos/agentic_company_daemon.py"
+      ],
+      "reproduction_steps": [
+        "Inspect AgenticCompanyDaemon and Operations in contextos@7646cd62: all 11 pod handlers run deterministic Python SQLite checks with zero LLM/model invocation and zero deployed cloud timer."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "PARTIAL (durable queue & lease recovery added in 46bca2db, but recurring.run_due() not called, monthly_close failed, 0 LLM skill executions)",
+      "status_on_codex_candidate": "PARTIAL (7646cd62 invokes RecurringService.run_due() via service_due and passes cold-start monthly_close healthy=True, BUT 0 of 566 SKILL.md/ROLE.md dossiers execute via any LLM and no cloud cron/supervisor is deployed)",
+      "status_on_origin_main": "OPEN (no durable queue, unreachable pods, cold-start monthly_close fails, recurring billing never called, 0 LLM skill executions)",
+      "title": "Autonomous daemon pods execute zero SKILL.md/LLM work and have no deployed cloud scheduler (while recurring billing & cold-start monthly_close are fixed in 7646cd62)"
+    },
+    {
+      "actual_behavior": "Open on main and 46bca2db; remediated and verified on 7646cd62, pending merge.",
+      "customer_impact": "Protects audit-trail and general-ledger immutability against direct SQL truncation.",
+      "defect_id": "EVW-DEF-018",
+      "executable_acceptance_criteria": "probe_contextos_checkout asserts prov_receipt_deletion_blocked == True, gl_journal_mutation_blocked == True, and chart_of_accounts_has_1050_tax_reserve == True.",
+      "expected_behavior": "SQLite triggers block mutation/deletion of prov_receipts and finance_journal_entries, and CoA includes 1050 Dedicated Tax Reserve.",
+      "lane": "Lane 1",
+      "owner_role": "security-director",
+      "repo_and_files": [
+        "contextos: src/contextos/cqrs_store.py",
+        "contextos: src/contextos/finance_accounting_engine.py",
+        "contextos: src/contextos/settlement_evidence.py"
+      ],
+      "reproduction_steps": [
+        "Attempt DELETE FROM prov_receipts and DELETE/UPDATE on finance_journal_entries, and inspect get_chart_of_accounts()['accounts']."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN (recurring invoice bank matching added, but prov_receipts deletion still passed open and CoA omitted 1050)",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (7646cd62 enforces SQLite BEFORE UPDATE/DELETE triggers on prov_receipts and finance_journal_entries and adds CoA 1050 Dedicated Tax Reserve)",
+      "status_on_origin_main": "OPEN (DELETE FROM prov_receipts passes verify_prov_chain()==True; CoA omits 1050)",
+      "title": "W3C PROV-O & GL journal SQLite append-only triggers and Chart of Accounts 1050 Tax Reserve wiring"
+    },
+    {
+      "actual_behavior": "Only 52/100 raw bundles pass content/probe checks before HMAC token signing, and only 4/100 leads match the built Masonry wedge.",
+      "customer_impact": "Sending false 'broken SSL' claims to HTTPS contractors or COI cards to medical clinics would damage outbound acquisition credibility once M4 opens.",
+      "defect_id": "EVW-DEF-019",
+      "executable_acceptance_criteria": "Regenerated sanitized cohort audit showing 0 false broken-SSL flags, 0 HTTP-403 unparsed tearsheets, 100/100 word-boundary scores >= 70, 0 cross-vertical card mismatches, 0 Touch-1 copy defects, and 100/100 HMAC-signed RFC 8058 headers.",
+      "expected_behavior": "HTTP probes follow https:// redirects and quarantine 403 WAF blocks; Pillar 4 uses word-boundary regexes; Mini-Vault cards map by vertical (excluding pre-BAA clinical healthcare); Touch-1 copy passes salutation/grammar lint; List-Unsubscribe carries HMAC tokens; cohort concentrates on Division 04 Masonry & specialty trades.",
+      "lane": "Lane 3",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "smb-modernization-funnel: src/leads/qualificationRubric.ts",
+        "smb-modernization-funnel: src/deliverability/rfc8058Unsubscribe.ts"
+      ],
+      "reproduction_steps": [
+        "Run evaluate_lane3_sanitized_cohort() against the private 100-lead pack."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "OPEN_IN_RAW_COHORT_PACK (29/100 offline drafts held in separate draft filter, but raw 100-lead pack still has 14 unparsed HTTP probes, 65 substring-inflated scores [4 sub-70], 6 clinics + 2 manufacturers with mismatched cards, 30 Touch-1 copy defects, 100 unsigned preview List-Unsubscribe headers, and only 4/100 Masonry contractors)",
+      "status_on_origin_main": "OPEN",
+      "title": "100-lead Gemini cohort retains 14 unparsed/misflagged HTTP probes (5 WAF 403 + 9 HTTPS redirects), 65 substring-inflated Pillar-4 scores, 8 cross-vertical card mismatches, 30 Touch-1 copy defects, and only 4/100 Masonry leads"
+    },
+    {
+      "actual_behavior": "Formula parity is fixed in unmerged candidate PRs, while empirical external contractor ROI evidence awaits Deployment #0 (M3).",
+      "customer_impact": "Synthetic single-batch task minutes alone ($679.25) do not justify a $6,050-$6,500 pilot to a skeptical contractor CFO without annualized multi-project volume and Deployment #0 baseline proof.",
+      "defect_id": "EVW-DEF-020",
+      "executable_acceptance_criteria": "0.50x parity merged to main + signed Deployment #0 Day-10 baseline/realized ROI dossier from a real design-partner contractor.",
+      "expected_behavior": "All ROI calculators enforce 0.50x across labor and seats, and commercial value justification is anchored by measured Deployment #0 (design-partner-rw) annualized draw/ticket volume and caught billing leaks.",
+      "lane": "Lane 4",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "smb-modernization-funnel: src/roi/calculator.ts",
+        "everward-site: src/scripts/roi.js",
+        "contextos: src/contextos/div04_intake.py",
+        "contextos: src/contextos/day10_value.py"
+      ],
+      "reproduction_steps": [
+        "Run probe_lane4_commercial_and_roi(): calculator.ts and roi.js apply 0.50x on candidate branches, while Golden Corpus 12-task single batch produces 67,925c ($679.25) vs 605,000c ($6,050.00) pilot floor."
+      ],
+      "severity": "P1",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "PARTIAL (8b82b6ab, 637df868, and 7646cd62 unify exact 0.50x CFO haircut across labor and seats and remove overrun clamping, BUT single-batch 12-task Golden Corpus still yields $679.25 vs $6,050 pilot floor [-$5,370.75 net] and 0 real external customer case studies exist pre-M3)",
+      "status_on_origin_main": "OPEN (0.65x funnel multiplier, unhaircut seats, clamped overruns, -$5,370.75 single-batch delta, 0 real case studies)",
+      "title": "CFO 0.50x slack haircut unified across repos in candidate PRs, but single-batch Day-10 Golden Corpus yields -$5,370.75 net vs $6,050 pilot fee with 0 real customer case studies"
+    },
+    {
+      "actual_behavior": "20px-36px on main; 44px minimum verified across all 3 UIs on remediated candidate PRs, pending merge.",
+      "customer_impact": "Prevents gloved jobsite mis-taps once merged.",
+      "defect_id": "EVW-DEF-021",
+      "executable_acceptance_criteria": "SCN-24 asserts min_observed_touch_target_px >= 44 across Funnel, VPC, and ContextOS stylesheets.",
+      "expected_behavior": "All interactive controls meet WCAG 2.2 / Fitts's Law >=44x44px hit targets on 375px mobile viewports.",
+      "lane": "Lane 2",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "smb-modernization-funnel: public/styles.css",
+        "contextos: src/contextos/web/styles.css",
+        "contextos-vpc-iac: workloads/specialty_masonry_autopilot/web/styles.css"
+      ],
+      "reproduction_steps": [
+        "Run SCN-24 headless Chromium 375x812 bounding-box measurement across Funnel, VPC Masonry, and ContextOS stylesheets."
+      ],
+      "severity": "P2",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "REMEDIATED_IN_UNMERGED_PR (8b82b6ab, 7646cd62, and c9f60819 enforce >=44x44px touch targets across all 3 stylesheets at 375x812; verified min_observed_touch_target_px == 44.0 in SCN-24)",
+      "status_on_origin_main": "OPEN (20x20px funnel checkboxes, 36px .btn-sm, 31px VPC buttons)",
+      "title": "375px mobile touch targets >=44x44px across Funnel, ContextOS, and VPC Masonry UIs"
+    },
+    {
+      "actual_behavior": "STEP-02 still budgets $328 ($164x2) under 'FL Entities A & D' while DEC-003 forbids Entity D inside Everward, and SBG-15 external review has not occurred.",
+      "customer_impact": "Pre-formation DEC-003 governance drift in wizard copy and unreviewed legal/tax templates.",
+      "defect_id": "EVW-DEF-022",
+      "executable_acceptance_criteria": "Unit test asserting zero 'Entities A & D' references in jan2_formation_wizard.py, exact sum of copy-block filing fees == cost_usd, and recorded SBG-15 counsel/CPA receipts.",
+      "expected_behavior": "Formation wizard completely excludes air-gapped Entity D per DEC-003, reconciles exact per-entity filing blocks (HoldCo DE $229 + Entity A FL $164 = $393 Day-1, plus staged Entity B FL $164 at M4), and records SBG-15 licensed counsel/CPA sign-off receipts before external SOWs or tax elections.",
+      "lane": "Lane 5",
+      "owner_role": "founder-architect",
+      "repo_and_files": [
+        "contextos: src/contextos/jan2_formation_wizard.py"
+      ],
+      "reproduction_steps": [
+        "Inspect src/contextos/jan2_formation_wizard.py lines 104-143 on contextos@7646cd62."
+      ],
+      "severity": "P2",
+      "status_on_codex_autonomous_ops": "PARTIAL",
+      "status_on_codex_candidate": "OPEN (7646cd62 sets STEP-02 cost_usd=328.00 [$164x2 -> $557], but step_id/title still read 'STEP-02-NORTHWEST-FL-ENTITIES-A-AND-D' in tension with DEC-003 air-gap while providing only one Entity A $164 copy block; SBG-15 counsel/CPA sign-off remains open)",
+      "status_on_origin_main": "OPEN ($164/$557 vs $328/$721 contradiction, missing step RBAC, SBG-15 open)",
+      "title": "Jan-2 Formation Wizard STEP-02 still titles air-gapped 'Entities A & D' ($328 vs single Entity A $164 copy block) and external Counsel/CPA sign-off (SBG-15) remains open"
+    },
+    {
+      "actual_behavior": "HEAD is 100% SHA-256 clean, but 3 early commits retain legacy cleartext tokens.",
+      "customer_impact": "Entity B / parent-brand isolation leak only if raw git history is shared externally.",
+      "defect_id": "EVW-DEF-023",
+      "executable_acceptance_criteria": "Squashed/rewritten clean-history clone returning 0 forbidden cleartext strings across git rev-list --all prior to external repo sharing.",
+      "expected_behavior": "Before granting any external contractor or buyer access to smb-modernization-funnel repository history, rewrite/squash historical commits so full-history scans find 0 banned identifiers.",
+      "lane": "Lane 3",
+      "owner_role": "security-director",
+      "repo_and_files": [
+        "smb-modernization-funnel: .git history (.confidential.json prior commits)"
+      ],
+      "reproduction_steps": [
+        "Inspect historical blob f4bc2ca3:.confidential.json in smb-modernization-funnel."
+      ],
+      "severity": "P2",
+      "status_on_codex_autonomous_ops": "OPEN in git history",
+      "status_on_codex_candidate": "OPEN in git history (HEAD is clean SHA-256, but historical commits retain cleartext strings)",
+      "status_on_origin_main": "OPEN in git history (HEAD uses SHA-256 hashes)",
+      "title": "Legacy cleartext internal/parent terms remain in historical smb-modernization-funnel git commits (f4bc2ca3, a8fa1564, 5626f98f)"
+    },
+    {
+      "actual_behavior": "Exact-slot string checks and SQLite-only comment persistence leave calendar duration and HTML re-render incomplete.",
+      "customer_impact": "Friction during live prospect self-scheduling and 1-pass Mini-Vault revision previews.",
+      "defect_id": "EVW-DEF-024",
+      "executable_acceptance_criteria": "Integration test asserting HTTP 409 on overlapping booking intervals, valid VEVENT DTEND, and authenticated HTML re-render on Mini-Vault Pass 1.",
+      "expected_behavior": "Discovery booking rejects overlapping intervals, emits RFC 5545 DTEND, and Mini-Vault Pass-1 comments re-render tenant-authenticated preview HTML.",
+      "lane": "Lane 1",
+      "owner_role": "delivery-director",
+      "repo_and_files": [
+        "contextos: src/contextos/customer_zero.py",
+        "contextos: src/contextos/studio_wedge.py",
+        "contextos: src/contextos/server.py"
+      ],
+      "reproduction_steps": [
+        "Book overlapping 45-minute and 30-minute discovery slots 30 minutes apart and inspect generated .ics for DTEND; submit Pass-1 Mini-Vault comment and check static HTML preview output."
+      ],
+      "severity": "P2",
+      "status_on_codex_autonomous_ops": "OPEN",
+      "status_on_codex_candidate": "OPEN (local SQLite booking and 1-pass Mini-Vault comment storage work, but partial-interval overlap, RFC 5545 DTEND, public booking UI, and Pass-1 HTML recompile remain open)",
+      "status_on_origin_main": "OPEN",
+      "title": "Discovery booking partial-interval overlap / ICS DTEND & Mini-Vault Pass-1 HTML recompile / tenant auth polish"
+    }
+  ],
+  "formation_and_infrastructure_audit": {
+    "ciso_fastpass_exporter_runtime_crash_without_live_oci": true,
+    "dockerfile_bundles_litestream": true,
+    "external_legal_cpa_review_completed_sbg15": false,
+    "formation_target_date": "2027-01-02",
+    "live_cloud_hq_or_vpc_deployed": false,
+    "marketing_site_intake_fails_closed_503_without_d1": true,
+    "marketing_site_labels_postgres18_as_target": true,
+    "marketing_site_uses_cloudflare_email_message": true,
+    "pre_formation_status": "clean_room_rehearsal_only_zero_filings_executed",
+    "vpc_ecs_configured_ports": [
+      "8443",
+      "8443",
+      "8443"
+    ],
+    "vpc_ecs_has_writable_data_mount": true
+  },
+  "remediated_candidate_disposition_counts": {
+    "OPEN": 4,
+    "PARTIAL": 5,
+    "REMEDIATED_IN_UNMERGED_PR": 15
+  },
+  "schema_version": "everward-lane5-readiness-defects/v1",
+  "software_replacement_audit": {
+    "headline_claimed_monthly_saas_avoided_usd_on_codex_candidate": null,
+    "headline_claimed_monthly_saas_avoided_usd_on_main": 3979,
+    "not_yet_replaceable_external_dependencies": [
+      "Stripe ACH & Mercury live banking rails (DEP-07/DEP-08 simulated offline; livemode=True rejected)",
+      "AWS SES / Cloudflare Email live outbound & inbound deliverability rails (DEP-06/DEP-10 undeployed)",
+      "Counsel-verified state-specific statutory lien-waiver & subcontract templates (SBG-15 open)",
+      "Cloudflare Access RS256 / AWS ECS Fargate + Litestream/PostgreSQL 18 RLS live production hosting"
+    ],
+    "verified_replaceable_internal_tools": [
+      "Static Markdown/Wiki knowledge base & 7-gate lint governance (replaces Notion/Confluence for internal SOPs)",
+      "Local dual-book SQLite ledger & deterministic tax-shield worksheets (replaces spreadsheets for pre-CPA draft tie-out)",
+      "Offline static HTML/CSS preview & DLP anonymization compiler (replaces manual mockup assembly)"
+    ]
+  },
+  "tested_commit_oids": {
+    "contextos-benchmarks_base_main": "ef86768db2573a56d1f304d43b8ea409f1f179a0",
+    "contextos-vpc-iac_origin_main": "b8b8e1566ee6958966b7597f95dd0ebb47ce6e7a",
+    "contextos-vpc-iac_remediated_candidate": "c9f60819cc4f324add49090cd40032ae8b9c21a5",
+    "contextos_autonomous_ops_candidate": "46bca2dbaae5a5d6be3a2badc7dbd4907f84ff21",
+    "contextos_founder_daily_ops_candidate": "299db4b0087fc48552d57c7f98435d18277ad5a8",
+    "contextos_origin_main": "775b540ce854f278eecd410a9ff4bb1cffb4f4b6",
+    "contextos_remediated_candidate": "7646cd627f0a5f022dbd9226f35f7abfa119432e",
+    "everward-site_origin_main": "b22b6b85d53e5cb6e24acd7e6b0e94ef4aabb315",
+    "everward-site_remediated_candidate": "637df8685f369c2b66911f82e608d0b1b650929b",
+    "everward-vault-hr_origin_main": "fe724faf1ae9a36c00a35aa0068fc5b1c4228c0e",
+    "everward-vault-legal_origin_main": "da98ef474d33a96c6de40c222a9984810cd79837",
+    "everward-vault_origin_main": "5c272014a97a642dc588f1b07272a17e2862613f",
+    "smb-modernization-funnel_autonomous_ops_candidate": "762709a5fad6cfc27d950dbbb61d1c78a4d73146",
+    "smb-modernization-funnel_origin_main": "6caab2930aafb31584d99907fc189e963c9b02fc",
+    "smb-modernization-funnel_remediated_candidate": "8b82b6abc19ed4a78efabb425cc035864537202a"
+  },
+  "total_defects": 24
+}
